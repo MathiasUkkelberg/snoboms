@@ -23,7 +23,8 @@ describe('publiser.yml', () => {
   });
 
   test('the afternoon run is after 16:00 in Norway every day of two years, leap day included', () => {
-    const sent = crons.find((c) => c.time === 15)!;
+    // The fourth run, whatever time it has been given.
+    const sent = crons[3]!;
     const tider = Array.from({ length: 731 }, (_, dag) => oslo(dag, sent.time, sent.min));
     expect(Math.min(...tider)).toBeGreaterThanOrEqual(16);
     // Both winter and summer time occur, so the sweep really crossed the changes.
