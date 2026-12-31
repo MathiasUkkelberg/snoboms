@@ -1,0 +1,184 @@
+// SAFETY rule 6 on screen, and the things that go wrong out there: a phone that loses the network, files from two
+// runs, garbage from the server, links that are not links.
+import type { Page } from '@playwright/test';
+import { lister, samletTrinn, svar, trinnFor, type Datasett } from '../../scripts/lib/forventet.ts';
+import {
+  alderMeta, apneAlle, expect, ider, kort, kunMobil, les, medMeta, ordtest, server, test, velgDag, vis, visBratte,
+} from './hjelp.ts';
+
+// The alder/ files are made for 12:00Z. The `normal` set was fetched at 15:45Z, so it is read at 16:00Z.
+const NA = '2026-12-31T12:00:00Z';
+const NA_NORMAL = '2026-12-31T16:00:00Z';
+const melding = (page: Page) => page.locator('.melding');
+
+/** Notice, sentence, order, greying and badges, all as the age of each source demands. */
+async function sjekkAlder(page: Page, d: Datasett, na: Date): Promise<void> {
+  const samlet = samletTrinn(d.meta, na);
+  const varsom = trinnFor(d.meta, 'varsom', na);
+  const dato = d.prognose.dager[0]!;
+  const l = lister(d, dato, na);
+
+  if (samlet === 'fersk') await expect(melding(page)).toHaveCount(0);
+  if (samlet === 'gammel') await expect(melding(page)).toContainText(/^Gamle data, sist hentet .+ kl\. \d\d:\d\d\./);
+  if (samlet === 'skjul') {
+    await expect(melding(page)).toContainText(/Dataene er for gamle|Vi har ikke fått hentet ferske data/);
+    await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
+    await expect(page.locator('section.svar .sjanse')).toHaveCount(0);
+  } else {
+    const s = svar(d, dato, na);
+    if (s) await expect(page.locator('h1')).toHaveText(s.tekst);
+  }
+
+  const turer = await kort(page, '#lista');
+  expect(ider(turer), 'order').toEqual(ider(l.turer.rangert));
+  expect(turer.every((k) => k.gammel === (samlet === 'skjul')), 'greyed exactly when hidden').toBe(true);
+  if (samlet === 'skjul') {
+    await expect(page.locator('section[aria-labelledby="urangert"]')).toHaveCount(0);
+    // Old numbers are still there, but each says that it is old.
+    const tall = await page.locator('article .sjanse').allInnerTexts();
+    expect(tall.length).toBeGreaterThan(0);
+    for (const t of tall) expect(t).toContain('Gammelt tall');
+  }
+  // A warning that was fetched too long ago says so where its level stands.
+  const utdatert = turer.filter((k) => k.fareTekst.includes('Kan være utdatert.')).length;
+  // It names the time it was fetched, so there is none to name for a region that never was.
+  const medTid = turer.filter((k) => d.varsom.regioner.find((r) => r.id === d.steder.find((s) => s.id === k.id)!.varsomRegion)?.hentet);
+  expect(utdatert, 'badges that say the warning may be out of date').toBe(varsom === 'fersk' ? 0 : medTid.length);
+}
+
+for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-varsom-11t', 'meta-bare-varsom-13t',
+  'meta-bare-varsom-29t', 'meta-bare-varsom-31t', 'meta-varsom-aldri', 'meta-nve-aldri', 'meta-bare-met-og-regobs-31t']) {
+  test(`age: ${navn}`, async ({ page, vakt }, info) => {
+    kunMobil(info);
+    const d = medMeta(les('sikkerhet'), alderMeta(navn));
+    await vis(page, vakt, d, NA);
+    if (navn === 'meta-bare-met-og-regobs-31t') expect(samletTrinn(d.meta, new Date(NA))).toBe('fersk');
+    await sjekkAlder(page, d, new Date(NA));
+    await ordtest(page, d);
+    await visBratte(page);
+    await apneAlle(page);
+    await ordtest(page, d);
+  });
+}
+
+test('a tab left open turns old, then hides the ranking', async ({ page, vakt }) => {
+  const d = les('normal');
+  const kjort = Date.parse(d.meta.kjort);
+  const om = (timer: number) => new Date(kjort + timer * 3_600_000);
+  await vis(page, vakt, d, om(11.9).toISOString());
+  await expect(melding(page)).toHaveCount(0);
+  await page.clock.fastForward('12:00');
+  await expect(melding(page)).toContainText('Gamle data, sist hentet');
+  await page.clock.fastForward('18:00:00');
+  await expect(melding(page)).toContainText('Dataene er for gamle');
+  await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
+  await expect(page.locator('article.er-gammel').first()).toBeVisible();
+});
+
+test('data from two days ago never pass as today’s', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  const na = new Date(Date.parse(d.meta.kjort) + 48 * 3_600_000);
+  await vis(page, vakt, d, na.toISOString());
+  await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
+  // Only days from today on can be picked, so no day-old warning stands under today.
+  await expect(page.locator('.dagvelger button')).toHaveCount(7);
+  await expect(page.locator('.dagvelger button').first()).toHaveAccessibleName('I dag 2');
+  await velgDag(page, d.prognose.dager.slice(2), d.prognose.dager[2]!);
+  await apneAlle(page);
+  for (const k of await kort(page, '#lista')) if (k.fareStatus === 'varslet') expect(k.fareTekst).toContain('Kan være utdatert.');
+  await ordtest(page, d);
+});
+
+test('when every day in the data has passed, nothing is shown as current', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  await vis(page, vakt, d, '2027-02-01T12:00:00Z');
+  await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
+  await expect(page.locator('.dagvelger')).toHaveCount(0);
+  await expect(page.locator('article')).toHaveCount(0);
+  await ordtest(page, d);
+});
+
+test('a phone that goes offline in the middle', async ({ page, vakt, context }) => {
+  vakt.tillat.push(/Failed to load resource/, /internet|network|access control/i);
+  const d = les('normal');
+  const s = await server(page, vakt, d);
+  await page.clock.install({ time: new Date(NA_NORMAL) });
+  // The network drops while the data is on the way.
+  s.svikt = 'nett';
+  await page.goto('./');
+  await expect(page.getByText('Fikk ikke hentet dataene. Sjekk dekningen og prøv igjen.')).toBeVisible();
+  await expect(page.locator('footer [data-tekst="sikkerhet.fast"]')).toBeVisible();
+  await ordtest(page, null);
+  // Back on the network: the page tries again by itself.
+  s.svikt = null;
+  // Said again if the page had not started listening yet.
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(page.locator('.forside')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Gone again: what is loaded keeps working.
+  await context.setOffline(true);
+  await velgDag(page, d.prognose.dager, d.prognose.dager[4]!);
+  await visBratte(page);
+  await apneAlle(page);
+  await expect(page.locator('h1')).toBeVisible();
+  await context.setOffline(false);
+});
+
+for (const svikt of ['500', 'soppel', 'mangler'] as const) {
+  test(`the data can't be read (${svikt}): an explanation, not a blank page`, async ({ page, vakt }, info) => {
+    kunMobil(info);
+    vakt.tillat.push(/Failed to load resource/);
+    const s = await server(page, vakt, les('normal'));
+    s.svikt = svikt;
+    await page.clock.install({ time: new Date(NA_NORMAL) });
+    await page.goto('./');
+    await expect(page.getByText('Fikk ikke hentet dataene.')).toBeVisible();
+    await expect(page.locator('article')).toHaveCount(0);
+  });
+}
+
+test('files from different runs are not mixed', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  d.varsom.kjort = '2026-12-31T09:00:00Z';
+  const s = await server(page, vakt, d);
+  await page.clock.install({ time: new Date(NA_NORMAL) });
+  await page.goto('./');
+  await expect(page.getByText('Dataene henger ikke sammen. Last siden på nytt.')).toBeVisible();
+  await expect(page.locator('article')).toHaveCount(0);
+  // It asked once more past the browser cache before giving up.
+  expect(s.kall.filter((k) => k === 'varsom.json').length).toBe(2);
+  await ordtest(page, null);
+});
+
+test('strange content in the files can neither make a link to code nor look harmless', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  const sted = d.steder.find((x) => x.type !== 'bratt')!;
+  sted.navn = '<img src=x onerror=alert(1)>';
+  sted.anlegg = 'javascript:alert(1)';
+  sted.kilder = [...(sted.kilder as { hva: string; url: string }[]), { hva: 'navn', url: 'javascript:alert(2)' }];
+  // A status the page has never heard of.
+  for (const dag of d.prognose.steder[sted.id]!.dager) dag.fare = { ...dag.fare, status: 'ufarlig', niva: 1 };
+  await vis(page, vakt, d, NA_NORMAL);
+  await apneAlle(page);
+  await expect(page.locator('img[src="x"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
+  const k = (await kort(page, 'urangert')).find((x) => x.id === sted.id);
+  expect(k?.tittel).toBe('Varselet kunne ikke hentes');
+  expect(k?.sjanse).toBeNull();
+});
+
+test('one broken file of places does not leave half a page', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  vakt.tillat.push(/TypeError|Cannot read|undefined is not|null is not/);
+  const d = les('normal');
+  (d as { steder: unknown }).steder = { ikke: 'en liste' };
+  await server(page, vakt, d);
+  await page.clock.install({ time: new Date(NA_NORMAL) });
+  await page.goto('./');
+  await expect(page.getByText('Dataene henger ikke sammen. Last siden på nytt.')).toBeVisible();
+});

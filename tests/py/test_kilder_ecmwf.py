@@ -1,6 +1,7 @@
 """ECMWF: the 06-06 window, which runs are used, throttling, and that what is decoded is what was asked for. No network."""
 import datetime as dt
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -87,7 +88,9 @@ def test_only_00z_and_12z_and_no_later_time_is_mixed():
 def test_a_cached_run_fetches_nothing_new_and_a_dead_source_keeps_its_stamp(tmp_path, opptak):
     nett = Nett(opptak)
     _, st = ecmwf.hent(nett, tmp_path, NA, I_DAG)
-    assert st == {"id": "ecmwf", "ok": True, "hentet": NA_TEKST, "utgitt": "2026-12-31T00:00:00Z", "feil": None}
+    # the recording has no 09 UTC fields: ok, but never silent about it
+    assert st == {"id": "ecmwf", "ok": True, "hentet": NA_TEKST, "utgitt": "2026-12-31T00:00:00Z",
+                  "feil": "78 of 330 optional fields missing (0 earlier wind, 78 at 09 UTC)"}
     nett = Nett(opptak)
     _, st = ecmwf.hent(nett, tmp_path, NA + dt.timedelta(hours=1), I_DAG)
     # index look-ups only: the newer run, the cached one, and the 09 UTC steps the recording does not have
@@ -229,7 +232,7 @@ def test_a_source_that_hangs_is_given_up_within_its_budget():
                 nett.hent(kilde, "GET", "u", forsok=5, timeout=90)
         assert na[0] - start <= budsjett + 0.001
     assert max(tidsgrenser) == 90 and min(tidsgrenser) > 0
-    assert sum(nettmodul.FRIST.values()) <= 8 * 60             # of the workflow's 12 minutes
+    assert sum(nettmodul.FRIST.values()) <= 11 * 60            # of the workflow's 12 minutes, about 40 s of them set-up
 
 
 def test_a_hanging_ecmwf_gives_up_and_the_cache_is_used(tmp_path, opptak):
@@ -245,3 +248,54 @@ def test_a_hanging_ecmwf_gives_up_and_the_cache_is_used(tmp_path, opptak):
     vaer, st = ecmwf.hent(nett, tmp_path, NA + dt.timedelta(hours=2), I_DAG)
     assert na[0] <= nettmodul.FRIST["ecmwf"] + 0.001 and len(kall) < 10
     assert not st["ok"] and st["hentet"] == NA_TEKST and np.isfinite(vaer.ved(*PUNKT)["u"]).any()
+
+
+# ───────── The budget runs out ─────────
+
+class Tregt:
+    """The recording, but every request takes one second of a fake clock."""
+
+    def __init__(self, transport):
+        self.transport, self.na, self.urler = transport, 0.0, []
+
+    def __call__(self, metode, url, **kw):
+        self.na += 1
+        self.urler.append(url)
+        return self.transport(metode, url, **kw)
+
+    def nett(self):
+        return Nett(self, klokke=lambda: self.na)
+
+
+def test_every_index_is_fetched_once_and_earlier_wind_comes_before_09_utc(tmp_path, opptak):
+    urler = []
+
+    def treg_indeks(metode, url, **kw):
+        if url.endswith(".index"):
+            urler.append(url)
+            time.sleep(0.02)                                   # long enough for the other two threads to want it too
+        return opptak(metode, url, **kw)
+
+    ecmwf.hent(Nett(treg_indeks), tmp_path, NA, I_DAG)
+    dobbelt = {u for u in urler if urler.count(u) > 1}
+    assert urler and not dobbelt, sorted(dobbelt)[:5]
+    _, ekstra = ecmwf.behov(K00, I_DAG)
+    gamle = ecmwf.historikk(K00, I_DAG)
+    assert ekstra[:len(gamle)] == gamle and gamle[0][:3] == (K00 - dt.timedelta(hours=12), "oper", "6")
+    assert {f[2] for f in ekstra[len(gamle):]} == {"9", "33", "57", "81", "105", "129"}
+
+
+@pytest.mark.parametrize("sekunder,ok", [(500, True), (200, False)])
+def test_when_time_runs_out_the_status_says_so_and_the_next_run_goes_on(tmp_path, opptak, monkeypatch, sekunder, ok):
+    """500 requests: every required field, not all earlier wind. 200: not even the required ones."""
+    monkeypatch.setitem(nettmodul.FRIST, "ecmwf", sekunder)
+    tregt = Tregt(opptak)
+    vaer, st = ecmwf.hent(tregt.nett(), tmp_path, NA, I_DAG)
+    assert st["ok"] is ok and not vaer.komplett and st["feil"]
+    if ok:
+        assert "earlier wind" in st["feil"] and "(0 earlier" not in st["feil"] and "budget used up" in st["feil"]
+    monkeypatch.setitem(nettmodul.FRIST, "ecmwf", 2000)
+    neste = Tregt(opptak)
+    vaer, st = ecmwf.hent(neste.nett(), tmp_path, NA, I_DAG)
+    assert st["ok"] and vaer.komplett and "(0 earlier wind" in st["feil"]
+    assert len(neste.urler) < 800 - len(tregt.urler) + 40      # what the first run got is not fetched again

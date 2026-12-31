@@ -1,0 +1,109 @@
+/* Tokens. Two colour worlds that never mix: the blue scale (snow) and the official colours (badge only).
+   Light is made for a chairlift in sun: white ground, near-black ink, dark blues. Dark is for a car at night.
+   Archivo (SIL OFL 1.1, skrift/OFL.txt): instanced to wght 400–800 and wdth 62–100, subset to Latin-1, Sami letters and punctuation. */
+@font-face {
+  font-family: 'Archivo Snoboms';
+  src: url('./skrift/archivo-snoboms.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 62% 100%;
+  font-display: swap;
+}
+
+:root,
+[data-tema='lys'] {
+  color-scheme: light;
+  --bunn: #ffffff;
+  --bunn-2: #eef1f3;
+  --blekk: #0b1117;
+  --blekk-svak: #404b56;
+  --strek: #6f7b87;
+  --valgt: #e3e8ec;
+  /* Actions only. Away from both scales, and never the only signal. */
+  --handling: #9c1458;
+  --handling-blekk: #ffffff;
+  /* Snow: one hue (about 212°), dull grey to deep blue. */
+  --sno-gammel: #bcc3ca;
+  --sno-gammel-tegn: #66727e;
+  --sno-los: #5b95d0;
+  --sno-los-tegn: #0a2c52;
+  --sno-ny: #0b4a8f;
+  --sno-ny-tegn: #ffffff;
+  --sno-vind: #7f93a8;
+  --sno-vind-tegn: #27394d;
+  --sno-skare: #d4dbe2;
+  --sno-skare-tegn: #27394d;
+  /* Stale data (SAFETY rule 6). A pale straw, clearly not the official yellow. */
+  --gul: #f7e7a1;
+  --gul-blekk: #1f1a00;
+  --skravur: #7b848d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='lys']) {
+    color-scheme: dark;
+    --bunn: #0c1116;
+    --bunn-2: #161d25;
+    --blekk: #eef3f7;
+    --blekk-svak: #aab7c4;
+    --strek: #74818e;
+    --valgt: #212c38;
+    --handling: #ff94c4;
+    --handling-blekk: #24000f;
+    --sno-gammel: #465260;
+    --sno-gammel-tegn: #9aa7b5;
+    --sno-los: #3f82cc;
+    --sno-los-tegn: #e4f1ff;
+    --sno-ny: #a9d4ff;
+    --sno-ny-tegn: #06264a;
+    --sno-vind: #5f7389;
+    --sno-vind-tegn: #dbe6f0;
+    --sno-skare: #2b3643;
+    --sno-skare-tegn: #dbe6f0;
+    --gul: #e9d27a;
+    --gul-blekk: #1f1a00;
+    --skravur: #8a949e;
+  }
+}
+[data-tema='morkt'] {
+  color-scheme: dark;
+  --bunn: #0c1116;
+  --bunn-2: #161d25;
+  --blekk: #eef3f7;
+  --blekk-svak: #aab7c4;
+  --strek: #74818e;
+  --valgt: #212c38;
+  --handling: #ff94c4;
+  --handling-blekk: #24000f;
+  --sno-gammel: #465260;
+  --sno-gammel-tegn: #9aa7b5;
+  --sno-los: #3f82cc;
+  --sno-los-tegn: #e4f1ff;
+  --sno-ny: #a9d4ff;
+  --sno-ny-tegn: #06264a;
+  --sno-vind: #5f7389;
+  --sno-vind-tegn: #dbe6f0;
+  --sno-skare: #2b3643;
+  --sno-skare-tegn: #dbe6f0;
+  --gul: #e9d27a;
+  --gul-blekk: #1f1a00;
+  --skravur: #8a949e;
+}
+
+/* The official EAWS colours (avalanches.org/downloads). Used by .faremerke and nothing else. Same in both themes. */
+.faremerke {
+  --eaws-1: #ccff66;
+  --eaws-2: #ffff00;
+  --eaws-3: #ff9900;
+  --eaws-4: #ff0000;
+  --eaws-svart: #000000;
+}
+
+:root {
+  --skrift: 'Archivo Snoboms', 'Arial Narrow', system-ui, sans-serif;
+  --tekst-liten: 0.875rem;
+  --tekst: 1rem;
+  --tekst-stor: 1.25rem;
+  --tittel: 1.75rem;
+  --mellom: 1rem;
+  --hjorne: 2px;
+}

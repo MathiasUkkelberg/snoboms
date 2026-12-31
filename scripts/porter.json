@@ -1,5 +1,5 @@
 {
-  "fase": 0,
+  "fase": 1,
   "porter": [
     { "id": "build", "fra": 0, "kommando": ["{bin}/vite", "build"] },
     { "id": "tsc", "fra": 0, "teller": "tsc", "kommando": ["{bin}/tsc", "--noEmit", "-p", ".", "--listFiles"] },
@@ -22,6 +22,7 @@
     { "id": "check:publisering:utdata", "fra": 1, "teller": "antall", "trenger": "utdata", "kommando": ["node", "scripts/check-publisering.mjs", "--nekt", ".check/data"] },
     { "id": "budsjett:liste", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/budsjett.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/budsjett.spec.ts", "--grep", "@liste", "--reporter=line,json"] },
     { "id": "e2e:rangering", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/rangering.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/rangering.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:sikkerhet", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/sikkerhet.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/sikkerhet.spec.ts", "--reporter=line,json"] },
     { "id": "e2e:dagbytte", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/dagbytte.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/dagbytte.spec.ts", "--reporter=line,json"] },
     { "id": "e2e:gamle-data", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/gamle-data.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/gamle-data.spec.ts", "--reporter=line,json"] },
     { "id": "e2e:morkt-tema", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/morkt-tema.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/morkt-tema.spec.ts", "--reporter=line,json"] },

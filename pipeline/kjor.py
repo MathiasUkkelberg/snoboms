@@ -6,6 +6,9 @@
 A dead source never stops a run: its last good answer is used and meta.json says how old it is. The run stops with
 exit code 1, and leaves --ut untouched, only when NVE has no usable data at all or the ranking table is broken.
 
+A day's archive file is never rewritten. It needs up-to-date NVE data, and before 15:00 Oslo time also complete ECMWF data;
+from 15:00 it is written with what there is, so that an ECMWF outage can't lose the day.
+
 Options for tests and the drill: --brudd nve-gts=500 (or SNOBOMS_BRUDD="nve-gts=500,varsom=tom"; kinds 500,
 tidsavbrudd, soppel, tom), --cache <dir>, --arkiv <dir>, --steder <dir>. An offline run uses a temporary cache and
 writes no archive unless those are given.
@@ -34,6 +37,7 @@ CACHE = ROT / ".cache" / "kilder"
 ARKIV = ROT / ".arkiv"
 OSLO, UTC = ZoneInfo("Europe/Oslo"), dt.timezone.utc
 KONTRAKT = 1
+SISTE_SJANSE = 15        # Oslo hour from which the archive no longer waits for complete ECMWF data
 # The fields of the contract (contracts.ts). Anything else in the place files, `merknad` first of all, stays out.
 FAKTA = ("id", "navn", "type", "omrade", "land", "lat", "lon", "status", "parkering", "omtale", "anlegg", "vinterstengt",
          "hensyn", "stengt", "kilder", "kontrollert")
@@ -136,8 +140,8 @@ def lag_treff(kjort: str, modell: dict) -> dict | None:
     return funksjon(kjort, modell)
 
 
-def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: bool) -> tuple[dict, dict, dict]:
-    """(files for --ut, ArkivDag, {source: status}). Raises Stopp."""
+def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: bool) -> tuple[dict, dict, dict, bool]:
+    """(files for --ut, ArkivDag, {source: status}, ECMWF data is complete). Raises Stopp."""
     kjort = na.strftime("%Y-%m-%dT%H:%M:%SZ")
     i_dag = na.astimezone(OSLO).date()
     dager = [str(i_dag + dt.timedelta(q)) for q in range(9)]
@@ -191,7 +195,7 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
     if treff is not None:
         filer["treff.json"] = treff
     dag = arkiv.lag_dag(KONTRAKT, kjort, modell["versjon"], dager, rader)
-    return filer, dag, {s["id"]: s for s in meta["kilder"]}
+    return filer, dag, {s["id"]: s for s in meta["kilder"]}, vaer.komplett
 
 
 def skriv_ut(ut: Path, filer: dict) -> None:
@@ -250,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
         steder, utelatt = les_steder(steder_mappe)
         for linje in utelatt:
             print(f"left out: {linje}", file=sys.stderr)
-        filer, dag, status = kjor(nett, na, cache, steder, fixture=a.opptak is not None)
+        filer, dag, status, ec_komplett = kjor(nett, na, cache, steder, fixture=a.opptak is not None)
         skriv_ut(a.ut, filer)
     except (Stopp, OSError, ValueError) as e:
         print(f"STOPPED, nothing written: {e}", file=sys.stderr)
@@ -260,11 +264,13 @@ def main(argv: list[str] | None = None) -> int:
             shutil.rmtree(midlertidig, ignore_errors=True)
 
     for s in status.values():
-        print(f"{'OK  ' if s['ok'] else 'FAIL'} {s['id']}: hentet {s['hentet']}, utgitt {s['utgitt']}{'' if s['ok'] else ': ' + str(s['feil'])}")
+        print(f"{'OK  ' if s['ok'] else 'FAIL'} {s['id']}: hentet {s['hentet']}, utgitt {s['utgitt']}{': ' + s['feil'] if s['feil'] else ''}")
     print(f"published: {len(filer['steder.json'])} approved places, {len(filer['varsom.json']['regioner'])} regions")
     if arkiv_mappe:
         if not status["nve-gts"]["ok"]:
             print("archive: not written, NVE is not up to date (a later run can still write today's file)")
+        elif not ec_komplett and na.astimezone(OSLO).hour < SISTE_SJANSE:
+            print("archive: not written, ECMWF data is incomplete (a later run can still write today's file)")
         else:
             fil = arkiv.skriv(arkiv_mappe, dag)
             print(f"archive: {f'{len(dag['steder'])} places to {fil}' if fil else 'today already has a file'}")

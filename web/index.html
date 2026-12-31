@@ -6,25 +6,24 @@
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="%t:app.beskrivelse%" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/ikoner/ikon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/ikoner/ikon-180.png" />
     <title>%t:app.navn%</title>
-    <style>
-      :root { font-family: system-ui, sans-serif; line-height: 1.5; color: #14181f; background: #f6f7f9; }
-      @media (prefers-color-scheme: dark) { :root { color: #e8ebf0; background: #12151a; } a { color: #9cc4ff; } }
-      body { margin: 0 auto; max-width: 34rem; padding: 2rem 1.25rem; }
-      h1 { font-size: 2.5rem; line-height: 1.1; margin: 0 0 0.5rem; }
-      .status { font-weight: 700; }
-      footer { border-top: 1px solid currentColor; margin-top: 3rem; font-size: 0.95rem; }
-    </style>
+    <noscript><style>#app > p { display: none; }</style></noscript>
   </head>
   <body>
-    <main>
-      <h1>%t:app.navn%</h1>
-      <p class="status">%t:side.underBygging%</p>
-      <p>%t:side.ingress%</p>
+    <header class="ramme topp">
+      <p class="navn">%t:app.navn%</p>
+      <p class="utprove">%t:app.utprove%</p>
+    </header>
+    <main class="ramme" id="app">
+      <noscript><div>%t:app.noscript%</div></noscript>
+      <p>%t:laster%</p>
     </main>
-    <footer>
-      <p data-tekst="sikkerhet.fast">%t:sikkerhet.fast%</p>
+    <footer class="ramme bunn">
+      <p class="fast-linje" data-tekst="sikkerhet.fast">%t:sikkerhet.fast%</p>
+      <div id="kilder"></div>
     </footer>
+    <script type="module" src="./src/app/main.tsx"></script>
   </body>
 </html>

@@ -155,8 +155,8 @@
   "land": "NO",
   "lat": 62.75418,
   "lon": 9.33232,
-  "status": "sjekkes",
-  "merknad": "Mangler en andre skikilde. Skiturbeskrivelsen på ut.no er eneste kilde.",
+  "status": "godkjent",
+  "merknad": "Andre skikilde er en turartikkel på peakbook (skitur 4. april 2014). Parkeringsbevis: B (NVDB FV6514 DkE + ut.no).",
   "parkering": {
    "lat": 62.68007,
    "lon": 9.14876,
@@ -232,6 +232,10 @@
    {
     "hva": "restriksjon",
     "url": "https://faktaark.naturbase.no/?id=VV00000745"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/80746/Min+aller+dr%C3%B8yeste+dagstur+p%C3%A5+ski....html"
    }
   ],
   "kontrollert": "2026-12-31"
@@ -3200,10 +3204,20 @@
   "land": "NO",
   "lat": 63.39612,
   "lon": 11.61151,
-  "status": "sjekkes",
-  "merknad": "Skiturbeskrivelse på ut.no (Mannlibekken), men mangler en andre skikilde.",
-  "parkering": null,
-  "omtale": null,
+  "status": "godkjent",
+  "merknad": "Satt til bratt fordi ingen kilde oppgir terrengklasse. Parkeringsbevis: B (ut.no Mannseterbakken: bil hele året + ut.no skiside; samme punkt som Mannfjellet).",
+  "parkering": {
+   "lat": 63.36032,
+   "lon": 11.6808,
+   "tekst": {
+    "nb": "Mannlibekken, 7,5 km fra E14 i Meråker. Veien til Mannseterbakken lenger inn er åpen for bil hele året.",
+    "en": "Mannlibekken, 7.5 km from the E14 in Meråker. The road on to Mannseterbakken is open to cars all year."
+   }
+  },
+  "omtale": {
+   "nb": "Fonnfjellet (1100 moh.) i Meråker gås på ski fra Mannlibekken, sesong januar til mai. Turen regnes som middels krevende. Ingen av kildene oppgir terrengklasse.",
+   "en": "Fonnfjellet (1100 m) in Meråker is skied from Mannlibekken, in season from January to May. The tour is rated moderately demanding. None of the sources give a terrain class."
+  },
   "anlegg": null,
   "vinterstengt": null,
   "hensyn": [
@@ -3236,6 +3250,30 @@
    {
     "hva": "restriksjon",
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.39412,11.60951,63.39812,11.61351&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/156305/Fonnfjellet+-+Mer%C3%A5ker.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/117424/pa-ski-til-fonnfjellet"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/117424/pa-ski-til-fonnfjellet"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/hytte/101178088"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/1356976583"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/117424/pa-ski-til-fonnfjellet"
    }
   ],
   "kontrollert": "2026-12-31"
@@ -3473,14 +3511,24 @@
   "id": "omnfjellet",
   "navn": "Omnfjellet",
   "type": "bratt",
-  "omrade": "Nordmøre",
+  "omrade": "Orkland",
   "land": "NO",
   "lat": 63.28155,
   "lon": 9.48274,
-  "status": "sjekkes",
-  "merknad": "Turforslag for ski finnes på ut.no, men siden er ikke kontrollert, og en andre skikilde mangler.",
-  "parkering": null,
-  "omtale": null,
+  "status": "godkjent",
+  "merknad": "Satt til bratt fordi ingen kilde oppgir terrengklasse. Parkeringsbevis: A (peakbook: plassen var brøytet; NVDB FV6432 DkC).",
+  "parkering": {
+   "lat": 63.31289,
+   "lon": 9.49889,
+   "tekst": {
+    "nb": "Parkeringsplassen i Langlidalen, avgift. Veien brøytes.",
+    "en": "The car park in Langlidalen, fee. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Omnfjellet (822 moh.) i Orkland gås på ski fra Langlidalen, sesong desember til april. Turen regnes som middels krevende. Ingen av kildene oppgir terrengklasse.",
+   "en": "Omnfjellet (822 m) in Orkland is skied from Langlidalen, in season from December to April. The tour is rated medium-demanding. None of the sources give a terrain class."
+  },
   "anlegg": null,
   "vinterstengt": null,
   "hensyn": [],
@@ -3501,6 +3549,38 @@
    {
     "hva": "restriksjon",
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.27955,9.48074,63.28355,9.48474&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/116666/tur-til-omnfjellet"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/155220/Omnsfjellet.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/116666/tur-til-omnfjellet"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/116666/tur-til-omnfjellet"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/no/tour/155220/Omnsfjellet.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/no/peakbook-element/61699/no/Langlidalen+parkeringsplass.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.18869355@72501&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/116666/tur-til-omnfjellet"
    }
   ],
   "kontrollert": "2026-12-31"
@@ -5101,13 +5181,13 @@
  {
   "id": "heimdalhaugen",
   "navn": "Heimdalhaugen",
-  "type": "tur",
+  "type": "bratt",
   "omrade": "Grong",
   "land": "NO",
   "lat": 64.60313,
   "lon": 12.72714,
   "status": "sjekkes",
-  "merknad": "Visit Namdalen omtaler fin vintertur fra Solem i Nesådalen, men mangler andre skikilde og bekreftelse på at bomveien brøytes.",
+  "merknad": "To skikilder (Visit Namdalen, ut.no), men må settes til bratt (bratt siste parti til fots). Mangler posisjon for parkeringen i Rognbudalen og vinterbrøyting av bomveien er ukjent.",
   "parkering": null,
   "omtale": null,
   "anlegg": null,
@@ -5146,6 +5226,10 @@
    {
     "hva": "restriksjon",
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=64.60113,12.72514,64.60513,12.72914&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/117435/topptur-til-heimdalhaugen-i-grong"
    }
   ],
   "kontrollert": "2026-12-31"
@@ -7003,9 +7087,16 @@
   "land": "NO",
   "lat": 62.28788,
   "lon": 8.22667,
-  "status": "sjekkes",
-  "merknad": "Mangler kilde for parkering ved skisenteret. Terreng utenfor løypene er omtalt av to kilder.",
-  "parkering": null,
+  "status": "godkjent",
+  "merknad": "Terreng utenfor løypene er omtalt av to kilder. Parkeringsbevis: C (friflyt og peakbook: parker ved skisenteret; ingen brøyteopplysning).",
+  "parkering": {
+   "lat": 62.2603595,
+   "lon": 8.2164527,
+   "tekst": {
+    "nb": "Parkeringen ved Bjorli skisenter, avgift. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park at Bjorli ski centre, fee. We have not found confirmation of snow clearing."
+   }
+  },
   "omtale": {
    "nb": "Bjorli skisenter øverst i Romsdalen omtales med gode muligheter for kjøring utenfor løypene. Stedet nås også med tog på Raumabanen.",
    "en": "The Bjorli ski centre at the head of Romsdalen is described as having good off-piste opportunities. It can also be reached by train on the Rauma Line."
@@ -7066,6 +7157,1210 @@
    {
     "hva": "restriksjon",
     "url": "https://faktaark.naturbase.no/?id=BV00004035"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-toppen-1251"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/tour/447638/Toppen%2C+og+jakten+p%C3%A5+sn%C3%B8en.html"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "tarloysa",
+  "navn": "Tarløysa",
+  "type": "bratt",
+  "omrade": "Romsdal",
+  "land": "NO",
+  "lat": 62.63215,
+  "lon": 7.58015,
+  "status": "sjekkes",
+  "merknad": "To skikilder (friflyt, randofolk), satt til bratt i tvil: randofolk oppgir et bratt siste parti. Mangler posisjon for parkeringen ved Nysetra.",
+  "parkering": null,
+  "omtale": null,
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=739664&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-tarloeysa-torvloeysa"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.randofolk.no/artikler/tarloysa-1086-moh-en-fin-nybegynnertur-i-romsdalen/"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-tarloeysa-torvloeysa"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.randofolk.no/artikler/tarloysa-1086-moh-en-fin-nybegynnertur-i-romsdalen/"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=7.58015,62.63215&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=7.58015,62.63215&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.63015,7.57815,62.63415,7.58215&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "sandhornet-orsta",
+  "navn": "Sandhornet",
+  "type": "tur",
+  "omrade": "Sunnmøre",
+  "land": "NO",
+  "lat": 62.21227,
+  "lon": 6.21059,
+  "status": "sjekkes",
+  "merknad": "Mangler bare posisjon for parkeringen på Brudavollen (gården er ikke parkeringsplassen). KAST 1 hos Fri Flyt, to skikilder.",
+  "parkering": null,
+  "omtale": null,
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=496088&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-sunnmoere/turbeskrivelse-sandhornet-kolaashalvoeya"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/251357/Sandhornet,+%C3%98rsta+-+en+flott+og+kjapp+en+:-).html"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/randone/enkle-og-fine-toppturer-paa-sunnmoere"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=6.21059,62.21227&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=6.21059,62.21227&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.21027,6.20859,62.21427,6.21259&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "storviglen",
+  "navn": "Storviglen",
+  "type": "tur",
+  "omrade": "Røros",
+  "land": "NO",
+  "lat": 62.53871,
+  "lon": 12.06026,
+  "status": "godkjent",
+  "merknad": "Type tur: ut.no oppgir KAST-klasse 1, enkelt terreng. Parkeringsbevis: B (NVDB FV6530 DkE 3 m fra punktet + skiside).",
+  "parkering": {
+   "lat": 62.56679,
+   "lon": 11.8507,
+   "tekst": {
+    "nb": "Parkeringen ved Feragen, der veien mot Ljøsnåvollen tar av. Veien brøytes.",
+    "en": "The car park at Feragen, where the road towards Ljøsnåvollen starts. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Storviglen (1561 moh.) er den høyeste toppen i Femundsmarka og gås på ski fra Feragen. Turen er lang og krever god form, selv om terrenget regnes som enkelt (KAST 1). Høyt oppe kan det være hardt og skavlete føre.",
+   "en": "Storviglen (1561 m) is the highest summit in Femundsmarka and is skied from Feragen. The tour is long and demands good fitness, although the terrain is rated simple (KAST 1). Higher up the snow is often hard and wind-packed, with cornices."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Toppen ligger i verneområdet Femundsmarka nasjonalpark. Verneforskriften gjelder, og dyrelivet skal ikke forstyrres.",
+     "en": "The summit is inside the protected area Femundsmarka nasjonalpark. Its regulations apply, and wildlife must not be disturbed."
+    },
+    "url": "https://faktaark.naturbase.no/?id=VV00001943"
+   },
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Femund). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Femund). Keep well away from reindeer."
+    },
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.53671,12.05826,62.54071,12.06226&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=497293&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155527/storviglen-1561-fra-feragen-rros-topptur-ski"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/tour/256540/Storviglen.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155527/storviglen-1561-fra-feragen-rros-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/tour/256540/Storviglen.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/1112155527/storviglen-1561-fra-feragen-rros-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/4994008588"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.99718477@72588&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/1112155527/storviglen-1561-fra-feragen-rros-topptur-ski"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=12.06026,62.53871&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=12.06026,62.53871&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.53671,12.05826,62.54071,12.06226&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=VV00001943"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "krakfjellet",
+  "navn": "Kråkfjellet",
+  "type": "tur",
+  "omrade": "Trondheim",
+  "land": "NO",
+  "lat": 63.16317,
+  "lon": 10.63236,
+  "status": "godkjent",
+  "merknad": "Type tur: ut.no oppgir KAST-klasse 1, enkelt terreng. Lang tur, ikke en kveldstur. Parkeringsbevis: C (ut.no navngir plassen; ingen brøyteopplysning).",
+  "parkering": {
+   "lat": 63.24984,
+   "lon": 10.50951,
+   "tekst": {
+    "nb": "Parkeringsplassen for Brungmarka ved Brøttem, der Selbusjøen renner ut. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park for Brungmarka at Brøttem, by the outlet of Selbusjøen. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Kråkfjellet (817 moh.) sør for Selbusjøen gås på ski fra desember til april. Turen fra Brøttem har KAST 1, enkelt terreng, men den er lang: rundt 15 km hver vei. Det finnes også brattere partier i terrenget.",
+   "en": "Kråkfjellet (817 m) south of Selbusjøen is skied from December to April. The tour from Brøttem is rated KAST 1, simple terrain, but it is long: about 15 km each way. There are also steeper sections in the terrain."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=12838&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155515/krakfjellet-817-fra-brttem-trondheim-topptur-ski"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/tour/55348/S%C3%B8ndagstur+til+Kr%C3%A5kfjellet+%28Kl%C3%A6bu%29+og+Rensfjellet+%28Melhus%29.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155515/krakfjellet-817-fra-brttem-trondheim-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/1112155515/krakfjellet-817-fra-brttem-trondheim-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/41431428"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/1112155515/krakfjellet-817-fra-brttem-trondheim-topptur-ski"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=10.63236,63.16317&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=10.63236,63.16317&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.16117,10.63036,63.16517,10.63436&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "roksdalskammen",
+  "navn": "Roksdalskammen",
+  "type": "tur",
+  "omrade": "Oppdal",
+  "land": "NO",
+  "lat": 62.6092,
+  "lon": 9.16728,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt oppgir KAST 1 og under 25 grader på den enkleste ruta. Parkeringsbevis: C (friflyt navngir parkeringen ved Klevgardan; ingen brøyteopplysning).",
+  "parkering": {
+   "lat": 62.58362,
+   "lon": 9.19715,
+   "tekst": {
+    "nb": "P-plassen ved Klevgardan, langs riksvei 70 mellom Lønset og Gjøra. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park at Klevgardan, off road 70 between Lønset and Gjøra. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Roksdalskammen (1590 moh.) vest for Oppdal er en lang skitur med rundt 1000 høydemeter. Fri Flyt oppgir KAST 1 og under 25 grader på den enkleste veien. Det er meldt om skred ned mot elva Svorunda, og det kan henge skavler langs ryggen.",
+   "en": "Roksdalskammen (1590 m) west of Oppdal is a long ski tour with about 1000 m of ascent. Fri Flyt rates the easiest way KAST 1, under 25 degrees. Avalanches have been reported towards the Svorunda river, and cornices can hang along the ridge."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Toppen ligger i verneområdet Trollheimen landskapsvernområde. Verneforskriften gjelder, og dyrelivet skal ikke forstyrres.",
+     "en": "The summit is inside the protected area Trollheimen landskapsvernområde. Its regulations apply, and wildlife must not be disturbed."
+    },
+    "url": "https://faktaark.naturbase.no/?id=VV00000745"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=618977&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/randone/topptur-paa-roksdalskammen-ved-oppdal"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.outdooractive.com/en/route/ski-touring/oppdal/roksdalskammen/56007792/"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/randone/topptur-paa-roksdalskammen-ved-oppdal"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/randone/topptur-paa-roksdalskammen-ved-oppdal"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.outdooractive.com/en/route/ski-touring/oppdal/roksdalskammen/56007792/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/3145090310"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=9.16728,62.6092&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=9.16728,62.6092&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.60720,9.16528,62.61120,9.16928&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=VV00000745"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "storhesten",
+  "navn": "Storhesten",
+  "type": "tur",
+  "omrade": "Romsdal",
+  "land": "NO",
+  "lat": 62.54763,
+  "lon": 7.79613,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt oppgir KAST 1 og 25 grader. Parkeringsbevis: B (morotur.no: veien til Vengedalen er vinterbrøytet).",
+  "parkering": {
+   "lat": 62.53632,
+   "lon": 7.82597,
+   "tekst": {
+    "nb": "P-plassen ved Venjesdalssetrene. Veien er vinterbrøytet, bom.",
+    "en": "The car park at Venjesdalssetrene. The road is ploughed in winter, with a toll."
+   }
+  },
+  "omtale": {
+   "nb": "Storhesten (1023 moh.) over Vengedalen er en kort skitur med rundt 650 høydemeter. Fri Flyt oppgir KAST 1 og 25 grader på det bratteste for den beskrevne ruta. Toppryggen er vindutsatt.",
+   "en": "Storhesten (1023 m) above Vengedalen is a short ski tour with about 650 m of ascent. Fri Flyt rates the described route KAST 1, at most 25 degrees. The summit ridge is exposed to wind."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=254102&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-storhesten-med-flere-rutealternativer"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/78948/Storhesten+-+endelig+p%C3%A5+ski+igjen..html"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-storhesten-med-flere-rutealternativer"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/6-enkle-toppturer-for-nybegynnere-i-romsdalen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://morotur.no/tur/Hurrungen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/hytte/10153515/venjesdalsbu"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-storhesten-med-flere-rutealternativer"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/705279319"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=7.79613,62.54763&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=7.79613,62.54763&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.54563,7.79413,62.54963,7.79813&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "jolifjellet",
+  "navn": "Jolifjellet",
+  "type": "tur",
+  "omrade": "Orkland",
+  "land": "NO",
+  "lat": 63.18302,
+  "lon": 9.41186,
+  "status": "godkjent",
+  "merknad": "Type tur: ut.no oppgir KAST-klasse 1, enkelt terreng. Parkeringsbevis: B (NVDB FV6170 DkE 6 m fra punktet + peakbook skitur: brøytet P-lomme).",
+  "parkering": {
+   "lat": 63.18508,
+   "lon": 9.46349,
+   "tekst": {
+    "nb": "P-lomme ved fylkesveien i Lomunddalen. Veien brøytes.",
+    "en": "Lay-by on the county road in Lomunddalen. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Jolifjellet (766 moh.) i Orkland er en kort skitur med KAST 1, enkelt terreng. Det finnes noen korte partier brattere enn 30 grader. Langs ryggen nord for ruta er det et stup.",
+   "en": "Jolifjellet (766 m) in Orkland is a short ski tour rated KAST 1, simple terrain. There are a few short sections steeper than 30 degrees. There is a drop along the ridge north of the route."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=437599&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155521/jolifjellet-766-fra-lomunddalen-orkland-topptur-ski"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/199463/Jolifjellet,+Slettfjellet,+Gimsh%C3%B8gda+(Orkdal+PF100).html"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155521/jolifjellet-766-fra-lomunddalen-orkland-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/1112155521/jolifjellet-766-fra-lomunddalen-orkland-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/no/tour/199463/Jolifjellet,+Slettfjellet,+Gimsh%C3%B8gda+(Orkdal+PF100).html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/no/peakbook-element/71109/no/Lomunddalen+P-lomme.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.93387098@72873&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/1112155521/jolifjellet-766-fra-lomunddalen-orkland-topptur-ski"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=9.41186,63.18302&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=9.41186,63.18302&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.18102,9.40986,63.18502,9.41386&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "kaldtinden",
+  "navn": "Kaldtinden",
+  "type": "bratt",
+  "omrade": "Romsdal",
+  "land": "NO",
+  "lat": 62.5251,
+  "lon": 7.33952,
+  "status": "godkjent",
+  "merknad": "Satt til bratt i tvil: Fri Flyt oppgir KAST 1, men morotur.no beskriver en kvass egg like før toppen. Parkeringsbevis: C (morotur: privat parkering på Moen / tilrettelagt plass over gården; punktet er en OSM-parkering ovenfor Moen).",
+  "parkering": {
+   "lat": 62.526575,
+   "lon": 7.3997882,
+   "tekst": {
+    "nb": "Parkering ovenfor gården Moen i Måndalen. Oppgitt som privat. Vi har ikke funnet bekreftet brøyting.",
+    "en": "Parking above Moen farm in Måndalen. Described as private. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Kaldtinden (1115 moh.) over Måndalen er et mye brukt skifjell med rundt 1000 høydemeter. Fri Flyt oppgir KAST 1 og under 30 grader for den beskrevne ruta, men en annen kilde beskriver en kvass egg like før toppen.",
+   "en": "Kaldtinden (1115 m) above Måndalen is a popular ski mountain with about 1000 m of ascent. Fri Flyt rates the described route KAST 1, under 30 degrees, but another source describes a sharp ridge just below the summit."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Parkeringen ved Moen er privat. Vis hensyn til gården og følg skiltingen.",
+     "en": "The parking at Moen is private. Respect the farm and follow the signs."
+    },
+    "url": "https://morotur.no/tur/Kaldtinden"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=862418&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/kaldtinden"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://morotur.no/tur/Kaldtinden"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/kaldtinden"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/6-enkle-toppturer-for-nybegynnere-i-romsdalen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://morotur.no/tur/Kaldtinden"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://morotur.no/tur/Kaldtinden2"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/1466070061"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=7.33952,62.5251&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=7.33952,62.5251&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.52310,7.33752,62.52710,7.34152&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://morotur.no/tur/Kaldtinden"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "nonshoa",
+  "navn": "Nonshøa",
+  "type": "tur",
+  "omrade": "Oppdal",
+  "land": "NO",
+  "lat": 62.71483,
+  "lon": 9.53678,
+  "status": "godkjent",
+  "merknad": "Det finnes flere Nonshøa; dette er den lave i Skaret (register 1200 moh., Fri Flyt oppgir 1295, Outdooractive 1194–1213). Parkeringsbevis: B (NVDB FV6516 DkE 10 m fra punktet + outdooractive/Oppdal Skiheiser med koordinat).",
+  "parkering": {
+   "lat": 62.71846,
+   "lon": 9.55709,
+   "tekst": {
+    "nb": "Parkeringsplassen i Skardalen ved nordenden av Skarvatnet. Veien brøytes.",
+    "en": "The car park in Skardalen at the north end of Skarvatnet. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Nonshøa i Skaret er en kort skitur som regnes som god for nybegynnere. Fri Flyt oppgir KAST 1 og under 30 grader på det bratteste.",
+   "en": "Nonshøa in Skaret is a short ski tour regarded as good for beginners. Fri Flyt rates it KAST 1, with the steepest point under 30 degrees."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Trollheimen). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Trollheimen). Keep well away from reindeer."
+    },
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.71283,9.53478,62.71683,9.53878&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=315613&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-oppdal/turbeskrivelse-nonshoea"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-oppdal/turbeskrivelse-nonshoea"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-oppdal/turbeskrivelse-nonshoea"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=9.53678,62.71483&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=9.53678,62.71483&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.71283,9.53478,62.71683,9.53878&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.outdooractive.com/en/route/winter-sports/oppdal/nonshoa-in-skaret/56007626/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.outdooractive.com/en/route/winter-sports/oppdal/nonshoa-in-skaret/56007626/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.96313501@72874&inkluder=egenskaper&antall=5"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "hogenibba",
+  "navn": "Høgenibba",
+  "type": "bratt",
+  "omrade": "Sunnmøre",
+  "land": "NO",
+  "lat": 62.01846,
+  "lon": 6.50567,
+  "status": "godkjent",
+  "merknad": "Satt til bratt i tvil: Fri Flyts oversiktsartikkel oppgir KAST 1, men Fri Flyts egen turbeskrivelse merker ruta «Utfordrande» og nevner at skred kan forekomme i siste heng. Parkeringsbevis: C (friflyt og peakbook: start ved skisenteret; ingen brøyteopplysning).",
+  "parkering": {
+   "lat": 62.0070948,
+   "lon": 6.5635009,
+   "tekst": {
+    "nb": "Parkeringen ved Hornindal skisenter, avgift. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park at Hornindal ski centre, fee. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Høgenibba (1189 moh.) i Volda gås på ski fra Hornindal skisenter, med rundt 800 høydemeter. Fri Flyt regner ruta som utfordrende og nevner at skred kan forekomme i den siste bakken under toppen.",
+   "en": "Høgenibba (1189 m) in Volda is skied from Hornindal ski centre, with about 800 m of ascent. Fri Flyt rates the route as challenging and notes that avalanches can occur on the last slope below the summit."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=800674&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/tour/417817/Alpine+Tour+Skiing+to+Mount+H%C3%B8genibba+in+Volda+Municipality.html"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/randone/enkle-og-fine-toppturer-paa-sunnmoere"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/randone/enkle-og-fine-toppturer-paa-sunnmoere"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/tour/417817/Alpine+Tour+Skiing+to+Mount+H%C3%B8genibba+in+Volda+Municipality.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.fjordnorway.com/en/see-and-do/hornindal-ski-center-ebhr8cxhtmjwzsa30g8da"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/1117349510"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=6.50567,62.01846&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=6.50567,62.01846&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.01646,6.50367,62.02046,6.50767&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-sunnmoere/turbeskrivelse-hoegenibba-i-sunnmoersalpene"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-sunnmoere/turbeskrivelse-hoegenibba-i-sunnmoersalpene"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-sunnmoere/turbeskrivelse-hoegenibba-i-sunnmoersalpene"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "toppen-bjorli",
+  "navn": "Toppen",
+  "type": "tur",
+  "omrade": "Lesja",
+  "land": "NO",
+  "lat": 62.29144,
+  "lon": 8.17301,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt oppgir KAST 1 og under 25 grader. Parkeringsbevis: C (friflyt og peakbook: parker ved skisenteret; ingen brøyteopplysning).",
+  "parkering": {
+   "lat": 62.2603595,
+   "lon": 8.2164527,
+   "tekst": {
+    "nb": "Parkeringen ved Bjorli skisenter, avgift. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park at Bjorli ski centre, fee. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Toppen (1251 moh.) er en skitur fra Bjorli, sesong desember til april. Fri Flyt oppgir KAST 1 og under 25 grader for den beskrevne ruta. Vest for den er det brattere, og toppen er værutsatt.",
+   "en": "Toppen (1251 m) is a ski tour from Bjorli, in season from December to April. Fri Flyt rates the described route KAST 1, under 25 degrees. It is steeper to the west, and the summit is exposed to the weather."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Villreinområde (Snøhetta - Leveområde) ved eller nær toppen. Hold god avstand til rein, og snu hvis du møter en flokk.",
+     "en": "Wild reindeer range (Snøhetta - Leveområde) at or near the summit. Keep well away from reindeer, and turn back if you meet a herd."
+    },
+    "url": "https://faktaark.naturbase.no/?id=BV00004035"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=192264&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-toppen-1251"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/tour/447638/Toppen%2C+og+jakten+p%C3%A5+sn%C3%B8en.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-toppen-1251"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/turbeskrivelse-toppen-1251"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/tour/447638/Toppen%2C+og+jakten+p%C3%A5+sn%C3%B8en.html"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/170162330"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=8.17301,62.29144&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=8.17301,62.29144&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.28944,8.17101,62.29344,8.17501&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=BV00004035"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "innfjordsskarven",
+  "navn": "Innfjordsskarven",
+  "type": "tur",
+  "omrade": "Romsdal",
+  "land": "NO",
+  "lat": 62.51218,
+  "lon": 7.4869,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt oppgir KAST 1. Parkeringsbevis: C (peakbook har plassen; ingen brøyteopplysning). Registernavnet er Skarven; Innfjordsskarven brukes av peakbook og skiller den fra Skarven i Skorgedalen.",
+  "parkering": {
+   "lat": 62.50941,
+   "lon": 7.53775,
+   "tekst": {
+    "nb": "Parkeringen for Innfjordsskarven ved E136, plass til 6–7 biler, avgift. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park for Innfjordsskarven by the E136, room for 6–7 cars, fee. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Skarven (1100 moh.) i Innfjorden, ofte kalt Innfjordsskarven, er et mye brukt skifjell. Fri Flyt oppgir KAST 1 og under 30 grader for den beskrevne ruta. Omkring finnes brattere partier.",
+   "en": "Skarven (1100 m) in Innfjorden, often called Innfjordsskarven, is a popular ski mountain. Fri Flyt rates it KAST 1, under 30 degrees for the described route. There are steeper sections around it."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=739374&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/6-enkle-toppturer-for-nybegynnere-i-romsdalen"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.fjordnorway.com/en/see-and-do/ski-touring-stay-in-innfjorden"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/6-enkle-toppturer-for-nybegynnere-i-romsdalen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://peakbook.org/peakbook-element/95923/no/Innfjordskarven+p-plass.html"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=7.4869,62.51218&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=7.4869,62.51218&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.51018,7.48490,62.51418,7.48890&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "vigelpiken",
+  "navn": "Vigelpiken",
+  "type": "bratt",
+  "omrade": "Røros",
+  "land": "NO",
+  "lat": 62.58538,
+  "lon": 11.95448,
+  "status": "godkjent",
+  "merknad": "Satt til bratt fordi ingen kilde oppgir terrengklasse. Parkeringsbevis: B (NVDB FV31 DkD 7 m fra punktet + roros.no: start ved fjellhotellet).",
+  "parkering": {
+   "lat": 62.64053,
+   "lon": 12.03248,
+   "tekst": {
+    "nb": "Parkeringen ved Vauldalen Fjellhotell. Veien brøytes.",
+    "en": "The car park at Vauldalen Fjellhotell. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Vigelpiken (1357 moh.) i Feragsfjella øst for Røros gås på ski, oftest fra Vauldalen. Turen regnes som krevende til fots. Ingen av kildene oppgir terrengklasse for skituren.",
+   "en": "Vigelpiken (1357 m) in Feragsfjella east of Røros is skied, usually from Vauldalen. It is rated demanding as a hike. None of the sources give a terrain class for the ski tour."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Femund). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Femund). Keep well away from reindeer."
+    },
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.58338,11.95248,62.58738,11.95648&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=315652&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1110077/topptur-til-vigelpiken"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.roros.no/sesong/paske/helt-pa-topp"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1110077/topptur-til-vigelpiken"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.roros.no/sesong/paske/helt-pa-topp"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/10086989263"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.7003509@72281&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=11.95448,62.58538&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=11.95448,62.58538&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.58338,11.95248,62.58738,11.95648&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "oyensskavlen",
+  "navn": "Øyensskavlen",
+  "type": "bratt",
+  "omrade": "Namdalen",
+  "land": "NO",
+  "lat": 64.28017,
+  "lon": 11.08158,
+  "status": "godkjent",
+  "merknad": "Satt til bratt bare fordi ingen kilde oppgir terrengklasse. Parkeringsbevis: B (NVDB FV715 DkD + ut.no). Forsvarsbygg planlegger bygging nær toppen fra 2027 ifølge søketreff, ikke kontrollert.",
+  "parkering": {
+   "lat": 64.25496,
+   "lon": 11.11908,
+   "tekst": {
+    "nb": "Parkeringsplassen på Myrmoen, avgift. Veien brøytes.",
+    "en": "The car park at Myrmoen, fee. The road is ploughed in winter."
+   }
+  },
+  "omtale": {
+   "nb": "Øyensskavlen (685 moh.) i Namsos er et populært turmål med ski om vinteren. Grusveien mot toppen brøytes vanligvis ikke, men kjøres ofte med tråkkemaskin. Ingen av kildene oppgir terrengklasse.",
+   "en": "Øyensskavlen (685 m) in Namsos is a popular ski outing in winter. The gravel road towards the summit is not usually ploughed but is often groomed by a snow cat. None of the sources give a terrain class."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Fovsen-Njaarke / Fosen). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Fovsen-Njaarke / Fosen). Keep well away from reindeer."
+    },
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=64.27817,11.07958,64.28217,11.08358&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "tekst": {
+     "nb": "Øyenskavlen naturreservat ligger ved toppen. Verneforskriften gjelder; vis hensyn til planter og dyreliv.",
+     "en": "Øyenskavlen nature reserve lies at the summit area. Its regulations apply; show consideration for plants and wildlife."
+    },
+    "url": "https://faktaark.naturbase.no/?id=VV00000700"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=742129&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155219/yensskavlen"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://visitnamdalen.com/seks-toppturer-pa-vinteren-randonee/"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155219/yensskavlen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/1112155219/yensskavlen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://visitnamdalen.com/seks-toppturer-pa-vinteren-randonee/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/10059028559"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.40757839@578134&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=11.08158,64.28017&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=11.08158,64.28017&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=64.27817,11.07958,64.28217,11.08358&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://ut.no/turforslag/1112155219/yensskavlen"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=VV00000700"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "herbernheia",
+  "navn": "Herbernheia",
+  "type": "tur",
+  "omrade": "Trondheim",
+  "land": "NO",
+  "lat": 63.43488,
+  "lon": 10.25213,
+  "status": "sjekkes",
+  "merknad": "Kort kveldstur med KAST 1 (ut.no). Mangler bare en andre, uavhengig skikilde: peakbook-turene som er åpnet er til fots eller løp. Parkering finnes som peakbook-element 55671 (Tømmerdalen, UTM 32V 563481 7034497). Registernavnet er Herbernsheia.",
+  "parkering": null,
+  "omtale": null,
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Toppen ligger i verneområdet Bymarka naturreservat. Verneforskriften gjelder, og dyrelivet skal ikke forstyrres.",
+     "en": "The summit is inside the protected area Bymarka naturreservat. Its regulations apply, and wildlife must not be disturbed."
+    },
+    "url": "https://faktaark.naturbase.no/?id=VV00001462"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=377635&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155509/herbernheia-459-fra-tmmerdalen-trondheim-topptur-ski"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155509/herbernheia-459-fra-tmmerdalen-trondheim-topptur-ski"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=10.25213,63.43488&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=10.25213,63.43488&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.43288,10.25013,63.43688,10.25413&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=VV00001462"
+   }
+  ],
+  "kontrollert": "2026-12-31"
+ },
+ {
+  "id": "hammalsfjellet",
+  "navn": "Håmmålsfjellet",
+  "type": "tur",
+  "omrade": "Røros",
+  "land": "NO",
+  "lat": 62.42991,
+  "lon": 11.27461,
+  "status": "godkjent",
+  "merknad": "Type tur: ut.no oppgir KAST-klasse 1, enkelt terreng. Parkeringsbevis: C (ut.no: normal vinterparkering på Halvmilenget; ingen brøyteopplysning). Andre skikilde: roros.no (topptur på ski; Os-delen navngir toppen, Tolga-delen nevner ski på Hummelfjellet).",
+  "parkering": {
+   "lat": 62.47819,
+   "lon": 11.27922,
+   "tekst": {
+    "nb": "Vanlig vinterparkering på Halvmilenget, langs bomveien fra fv. 28. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The usual winter parking at Halvmilenget, on the toll road off county road 28. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Håmmålsfjellet (Hummelfjell, 1543 moh.) på grensen mellom Os og Tolga er en kjent vintertopp. Turen fra Halvmilenget har KAST 1, enkelt terreng. Liene på sidene av dalen underveis nærmer seg 30 grader.",
+   "en": "Håmmålsfjellet (Hummelfjell, 1543 m) on the border between Os and Tolga is a well-known winter summit. The tour from Halvmilenget is rated KAST 1, simple terrain. The slopes on either side of the valley on the way approach 30 degrees."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=72359&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://ut.no/turforslag/1112155531/hammalsfjellet-1543-fra-halvmilenget-os-topptur-ski"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.roros.no/sesong/paske/helt-pa-topp"
+   },
+   {
+    "hva": "type",
+    "url": "https://ut.no/turforslag/1112155531/hammalsfjellet-1543-fra-halvmilenget-os-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://ut.no/turforslag/1112155531/hammalsfjellet-1543-fra-halvmilenget-os-topptur-ski"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/4070704812"
+   },
+   {
+    "hva": "hoyde",
+    "url": "https://ut.no/turforslag/1112155531/hammalsfjellet-1543-fra-halvmilenget-os-topptur-ski"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=11.27461,62.42991&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=11.27461,62.42991&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.42791,11.27261,62.43191,11.27661&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
   "kontrollert": "2026-12-31"

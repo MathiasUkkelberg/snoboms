@@ -1,0 +1,123 @@
+// State of the whole page: the data, the clock and the day in the URL. Loading and load errors live here.
+import { Component, render, type ComponentChildren } from 'preact';
+import { useCallback, useEffect, useState } from 'preact/hooks';
+import type { Dato } from '../contracts.ts';
+import { t } from '../i18n/index.ts';
+import { Melding } from '../stil/komponenter/Smatt.tsx';
+import { Forside } from '../sider/Forside.tsx';
+import { Kilder } from '../sider/Kilder.tsx';
+import { BlandetFeil, hentData, type Data } from './data.ts';
+
+type Tilstand = { slag: 'laster' } | { slag: 'feil'; feil: 'lasting' | 'blandet' } | { slag: 'klar'; data: Data };
+
+/** Now, again every minute and when the page is shown again, so data can't look fresh because the tab slept. */
+function useNa(): Date {
+  const [na, sett] = useState(() => new Date());
+  useEffect(() => {
+    const tikk = () => sett(new Date());
+    const klokke = setInterval(tikk, 60_000);
+    document.addEventListener('visibilitychange', tikk);
+    window.addEventListener('pageshow', tikk);
+    return () => {
+      clearInterval(klokke);
+      document.removeEventListener('visibilitychange', tikk);
+      window.removeEventListener('pageshow', tikk);
+    };
+  }, []);
+  return na;
+}
+
+function useData(): [Tilstand, () => void] {
+  const [tilstand, sett] = useState<Tilstand>({ slag: 'laster' });
+  const hent = useCallback(() => {
+    sett({ slag: 'laster' });
+    hentData().then(
+      (data) => sett({ slag: 'klar', data }),
+      (e: unknown) => sett({ slag: 'feil', feil: e instanceof BlandetFeil ? 'blandet' : 'lasting' }),
+    );
+  }, []);
+  useEffect(hent, [hent]);
+  // Poor coverage in a car is normal: try again by itself when the network is back.
+  useEffect(() => {
+    if (tilstand.slag !== 'feil') return;
+    window.addEventListener('online', hent);
+    return () => window.removeEventListener('online', hent);
+  }, [tilstand.slag, hent]);
+  return [tilstand, hent];
+}
+
+const dagIUrl = () => new URLSearchParams(location.search).get('dag');
+
+/** The chosen day lives in the URL, so a link can be sent. Nothing is stored in the browser. */
+function useDag(): [string | null, (d: Dato) => void] {
+  const [dag, sett] = useState(dagIUrl);
+  useEffect(() => {
+    const les = () => sett(dagIUrl());
+    window.addEventListener('popstate', les);
+    return () => window.removeEventListener('popstate', les);
+  }, []);
+  const velg = useCallback((d: Dato) => {
+    const url = new URL(location.href);
+    url.searchParams.set('dag', d);
+    history.replaceState(history.state, '', url);
+    sett(d);
+  }, []);
+  return [dag, velg];
+}
+
+function Feil({ feil, igjen }: { feil: 'lasting' | 'blandet'; igjen: () => void }) {
+  return (
+    <div class="feil">
+      <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
+      <Melding slag={feil} />
+      <button type="button" class="knapp" onClick={igjen}>{t('knapp.lastPaNytt')}</button>
+    </div>
+  );
+}
+
+/** Files that fetch fine but can't be drawn must not leave a blank page, or half of one. */
+class Vern extends Component<{ children: ComponentChildren }, { krasj: boolean }> {
+  state = { krasj: false };
+  static getDerivedStateFromError() {
+    return { krasj: true };
+  }
+  render() {
+    return this.state.krasj ? <Feil feil="blandet" igjen={() => location.reload()} /> : this.props.children;
+  }
+}
+
+export function App({ kildeRot }: { kildeRot: HTMLElement }) {
+  const [tilstand, hent] = useData();
+  const na = useNa();
+  const [onske, velg] = useDag();
+  const data = tilstand.slag === 'klar' ? tilstand.data : null;
+
+  // The footer stands outside this tree. Preact may run an effect in the middle of the next render, and a render() inside
+  // a render breaks the hooks, so the footer is drawn one microtask later.
+  useEffect(() => {
+    queueMicrotask(() => render(data ? <Kilder meta={data.meta} kreditering={data.varsom.kreditering} /> : null, kildeRot));
+  }, [data, kildeRot]);
+
+  // A shared link to a place: the card doesn't exist until the data has arrived.
+  useEffect(() => {
+    if (data && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [data]);
+
+  if (tilstand.slag === 'feil') {
+    // A new page load also picks up a newer version of the site, which mixed files can call for.
+    return <Feil feil={tilstand.feil} igjen={tilstand.feil === 'blandet' ? () => location.reload() : hent} />;
+  }
+  if (!data) {
+    return (
+      <>
+        <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
+        <p class="laster" role="status">{t('laster')}</p>
+      </>
+    );
+  }
+  return (
+    <Vern>
+      <Forside data={data} na={na} onske={onske} velg={velg} />
+    </Vern>
+  );
+}

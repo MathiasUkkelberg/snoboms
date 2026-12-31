@@ -1,0 +1,18 @@
+/* Page basics. Import stil/index.css once, from the app entry. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--skrift);
+  font-size: var(--tekst);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  background: var(--bunn);
+  color: var(--blekk);
+}
+[data-tema] { background: var(--bunn); color: var(--blekk); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; font-stretch: 75%; font-weight: 800; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--handling); text-decoration-thickness: 0.08em; text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--handling); outline-offset: 2px; }
+.ramme { max-width: 36rem; margin: 0 auto; padding: 0 var(--mellom); }
+.bare-skjermleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -110,7 +110,24 @@
    "35-42": 18
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.68007,
+    9.14876
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 2.6,
+   "hvorfor_null": null,
+   "osrm_t": 2.58,
+   "osrm_km": 155,
+   "valhalla_t": 2.38,
+   "valhalla_km": 155,
+   "snapp_m": 2,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
  },
  "storhornet": {
   "nokkel": [
@@ -1864,7 +1881,7 @@
    11.61151,
    "bratt",
    "NO",
-   null
+   1100.0
   ],
   "regnet": "2026-12-31",
   "topp": {
@@ -1877,7 +1894,10 @@
    "fra_navnepunkt_m": 12,
    "merknad": null
   },
-  "kildehoyde": null,
+  "kildehoyde": {
+   "m": 1100.0,
+   "fra": "omtale i steder.json"
+  },
   "nordavvik": 3.03,
   "klasser": {
    "18-25": 187,
@@ -1886,7 +1906,24 @@
    "35-42": 1
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    63.36032,
+    11.6808
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 1.6,
+   "hvorfor_null": null,
+   "osrm_t": 1.58,
+   "osrm_km": 89,
+   "valhalla_t": 1.66,
+   "valhalla_km": 89,
+   "snapp_m": 6,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
  },
  "steinfjellet": {
   "nokkel": [
@@ -2049,7 +2086,7 @@
    9.48274,
    "bratt",
    "NO",
-   null
+   822.0
   ],
   "regnet": "2026-12-31",
   "topp": {
@@ -2062,7 +2099,10 @@
    "fra_navnepunkt_m": 37,
    "merknad": null
   },
-  "kildehoyde": null,
+  "kildehoyde": {
+   "m": 822.0,
+   "fra": "omtale i steder.json"
+  },
   "nordavvik": 4.93,
   "klasser": {
    "18-25": 82,
@@ -2071,7 +2111,24 @@
    "35-42": 8
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    63.31289,
+    9.49889
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 1.0,
+   "hvorfor_null": null,
+   "osrm_t": 1.05,
+   "osrm_km": 63,
+   "valhalla_t": 1.1,
+   "valhalla_km": 63,
+   "snapp_m": 1,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
  },
  "vassfjellet": {
   "nokkel": [
@@ -3128,7 +3185,7 @@
    1,
    64.60313,
    12.72714,
-   "tur",
+   "bratt",
    "NO",
    null
   ],
@@ -4412,6 +4469,871 @@
    "35-42": 0
   },
   "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.2603595,
+    8.2164527
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 4.1,
+   "hvorfor_null": null,
+   "osrm_t": 4.15,
+   "osrm_km": 252,
+   "valhalla_t": 3.69,
+   "valhalla_km": 251,
+   "snapp_m": 4,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
+ },
+ "tarloysa": {
+  "nokkel": [
+   1,
+   62.63215,
+   7.58015,
+   "bratt",
+   "NO",
+   null
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1087,
+   "lat": 62.63221,
+   "lon": 7.58,
+   "x": 120054,
+   "y": 6966504,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 10,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 6.6,
+  "klasser": {
+   "18-25": 162,
+   "25-30": 114,
+   "30-35": 109,
+   "35-42": 76
+  },
+  "region_utenfor_km": 0,
   "ingen_skiterreng": false
+ },
+ "sandhornet-orsta": {
+  "nokkel": [
+   1,
+   62.21227,
+   6.21059,
+   "tur",
+   "NO",
+   null
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 910,
+   "lat": 62.21216,
+   "lon": 6.21002,
+   "x": 43828,
+   "y": 6928860,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 32,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 7.79,
+  "klasser": {
+   "18-25": 167,
+   "25-30": 100,
+   "30-35": 91,
+   "35-42": 93
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false
+ },
+ "storviglen": {
+  "nokkel": [
+   1,
+   62.53871,
+   12.06026,
+   "tur",
+   "NO",
+   1561.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1561,
+   "lat": 62.5388,
+   "lon": 12.06022,
+   "x": 348786,
+   "y": 6937648,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 10,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1561.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 2.61,
+  "klasser": {
+   "18-25": 106,
+   "25-30": 3,
+   "30-35": 0,
+   "35-42": 0
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.56679,
+    11.8507
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 3.0,
+   "hvorfor_null": null,
+   "osrm_t": 2.99,
+   "osrm_km": 173,
+   "valhalla_t": 3.08,
+   "valhalla_km": 173,
+   "snapp_m": 3,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": {
+    "t": 3.07,
+    "km": 182
+   }
+  },
+  "veto": {
+   "punkter": [
+    62.56679,
+    11.8507,
+    348786,
+    6937648
+   ],
+   "laveste_terskel": 15,
+   "dato": "2026-12-31"
+  }
+ },
+ "krakfjellet": {
+  "nokkel": [
+   1,
+   63.16317,
+   10.63236,
+   "tur",
+   "NO",
+   817.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 815,
+   "lat": 63.16336,
+   "lon": 10.63219,
+   "x": 280122,
+   "y": 7011274,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 23,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 817.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 3.9,
+  "klasser": {
+   "18-25": 78,
+   "25-30": 11,
+   "30-35": 4,
+   "35-42": 1
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    63.24984,
+    10.50951
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": null,
+   "hvorfor_null": "kildene spriker 22% på samme veg",
+   "osrm_t": 0.52,
+   "osrm_km": 28,
+   "valhalla_t": 0.64,
+   "valhalla_km": 28,
+   "snapp_m": 10,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    63.24984,
+    10.50951,
+    280122,
+    7011274
+   ],
+   "laveste_terskel": 24,
+   "dato": "2026-12-31"
+  }
+ },
+ "roksdalskammen": {
+  "nokkel": [
+   1,
+   62.6092,
+   9.16728,
+   "tur",
+   "NO",
+   1590.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1591,
+   "lat": 62.60931,
+   "lon": 9.16782,
+   "x": 200942,
+   "y": 6955592,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 30,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1590.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 5.18,
+  "klasser": {
+   "18-25": 128,
+   "25-30": 47,
+   "30-35": 37,
+   "35-42": 57
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.58362,
+    9.19715
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 2.5,
+   "hvorfor_null": null,
+   "osrm_t": 2.46,
+   "osrm_km": 146,
+   "valhalla_t": 2.16,
+   "valhalla_km": 145,
+   "snapp_m": 4,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.58362,
+    9.19715,
+    200942,
+    6955592
+   ],
+   "laveste_terskel": 22,
+   "dato": "2026-12-31"
+  }
+ },
+ "storhesten": {
+  "nokkel": [
+   1,
+   62.54763,
+   7.79613,
+   "tur",
+   "NO",
+   1023.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1024,
+   "lat": 62.54773,
+   "lon": 7.797,
+   "x": 130080,
+   "y": 6955874,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 46,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1023.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 6.4,
+  "klasser": {
+   "18-25": 167,
+   "25-30": 118,
+   "30-35": 70,
+   "35-42": 63
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.53632,
+    7.82597
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 5.3,
+   "hvorfor_null": null,
+   "osrm_t": 5.25,
+   "osrm_km": 311,
+   "valhalla_t": 4.89,
+   "valhalla_km": 311,
+   "snapp_m": 6,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.53632,
+    7.82597,
+    130080,
+    6955874
+   ],
+   "laveste_terskel": 25,
+   "dato": "2026-12-31"
+  }
+ },
+ "jolifjellet": {
+  "nokkel": [
+   1,
+   63.18302,
+   9.41186,
+   "tur",
+   "NO",
+   766.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 766,
+   "lat": 63.18316,
+   "lon": 9.41195,
+   "x": 218990,
+   "y": 7018240,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 17,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 766.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 4.99,
+  "klasser": {
+   "18-25": 91,
+   "25-30": 21,
+   "30-35": 16,
+   "35-42": 11
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    63.18508,
+    9.46349
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 1.2,
+   "hvorfor_null": null,
+   "osrm_t": 1.24,
+   "osrm_km": 74,
+   "valhalla_t": 1.42,
+   "valhalla_km": 75,
+   "snapp_m": 6,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    63.18508,
+    9.46349,
+    218990,
+    7018240
+   ],
+   "laveste_terskel": 18,
+   "dato": "2026-12-31"
+  }
+ },
+ "kaldtinden": {
+  "nokkel": [
+   1,
+   62.5251,
+   7.33952,
+   "bratt",
+   "NO",
+   1115.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1114,
+   "lat": 62.52525,
+   "lon": 7.33973,
+   "x": 106376,
+   "y": 6956090,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 20,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1115.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 6.81,
+  "klasser": {
+   "18-25": 178,
+   "25-30": 113,
+   "30-35": 89,
+   "35-42": 133
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.526575,
+    7.3997882
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 5.3,
+   "hvorfor_null": null,
+   "osrm_t": 5.33,
+   "osrm_km": 322,
+   "valhalla_t": 4.79,
+   "valhalla_km": 322,
+   "snapp_m": 4,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
+ },
+ "nonshoa": {
+  "nokkel": [
+   1,
+   62.71483,
+   9.53678,
+   "tur",
+   "NO",
+   null
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1213,
+   "lat": 62.71545,
+   "lon": 9.53433,
+   "x": 220704,
+   "y": 6965738,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 143,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 4.86,
+  "klasser": {
+   "18-25": 129,
+   "25-30": 34,
+   "30-35": 11,
+   "35-42": 5
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.71846,
+    9.55709
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 2.0,
+   "hvorfor_null": null,
+   "osrm_t": 1.95,
+   "osrm_km": 121,
+   "valhalla_t": 2.05,
+   "valhalla_km": 121,
+   "snapp_m": 9,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.71846,
+    9.55709,
+    220704,
+    6965738
+   ],
+   "laveste_terskel": 25,
+   "dato": "2026-12-31"
+  }
+ },
+ "hogenibba": {
+  "nokkel": [
+   1,
+   62.01846,
+   6.50567,
+   "bratt",
+   "NO",
+   1189.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1193,
+   "lat": 62.01884,
+   "lon": 6.50553,
+   "x": 56272,
+   "y": 6905404,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 43,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1189.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 7.51,
+  "klasser": {
+   "18-25": 216,
+   "25-30": 115,
+   "30-35": 69,
+   "35-42": 57
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.0070948,
+    6.5635009
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": null,
+   "hvorfor_null": "OSRM sin veg er 24% tregere enn Valhallas egen (455 mot 345 km): kildene er uenige om hvilken veg som går",
+   "osrm_t": 8.11,
+   "osrm_km": 455,
+   "valhalla_t": 7.22,
+   "valhalla_km": 455,
+   "snapp_m": 7,
+   "ferge": true,
+   "unngatt": [
+    "Gamle Strynefjellsvegen"
+   ],
+   "valhalla_egen_veg": {
+    "t": 6.56,
+    "km": 345
+   }
+  }
+ },
+ "toppen-bjorli": {
+  "nokkel": [
+   1,
+   62.29144,
+   8.17301,
+   "tur",
+   "NO",
+   1251.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1252,
+   "lat": 62.29269,
+   "lon": 8.16991,
+   "x": 146172,
+   "y": 6925490,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 213,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1251.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 6.05,
+  "klasser": {
+   "18-25": 169,
+   "25-30": 50,
+   "30-35": 13,
+   "35-42": 10
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.2603595,
+    8.2164527
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 4.1,
+   "hvorfor_null": null,
+   "osrm_t": 4.15,
+   "osrm_km": 252,
+   "valhalla_t": 3.69,
+   "valhalla_km": 251,
+   "snapp_m": 4,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.2603595,
+    8.2164527,
+    146172,
+    6925490
+   ],
+   "laveste_terskel": 18,
+   "dato": "2026-12-31"
+  }
+ },
+ "innfjordsskarven": {
+  "nokkel": [
+   1,
+   62.51218,
+   7.4869,
+   "tur",
+   "NO",
+   1100.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1099,
+   "lat": 62.51227,
+   "lon": 7.48686,
+   "x": 113744,
+   "y": 6953762,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 10,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1100.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 6.67,
+  "klasser": {
+   "18-25": 194,
+   "25-30": 153,
+   "30-35": 68,
+   "35-42": 35
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.50941,
+    7.53775
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 5.1,
+   "hvorfor_null": null,
+   "osrm_t": 5.12,
+   "osrm_km": 312,
+   "valhalla_t": 4.56,
+   "valhalla_km": 311,
+   "snapp_m": 4,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.50941,
+    7.53775,
+    113744,
+    6953762
+   ],
+   "laveste_terskel": 25,
+   "dato": "2026-12-31"
+  }
+ },
+ "vigelpiken": {
+  "nokkel": [
+   1,
+   62.58538,
+   11.95448,
+   "bratt",
+   "NO",
+   1357.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1361,
+   "lat": 62.58548,
+   "lon": 11.95457,
+   "x": 343600,
+   "y": 6943096,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 12,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1357.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 2.7,
+  "klasser": {
+   "18-25": 33,
+   "25-30": 2,
+   "30-35": 0,
+   "35-42": 0
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.64053,
+    12.03248
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 3.1,
+   "hvorfor_null": null,
+   "osrm_t": 3.11,
+   "osrm_km": 184,
+   "valhalla_t": 3.2,
+   "valhalla_km": 185,
+   "snapp_m": 5,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
+ },
+ "oyensskavlen": {
+  "nokkel": [
+   1,
+   64.28017,
+   11.08158,
+   "bratt",
+   "NO",
+   685.0
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 687,
+   "lat": 64.28027,
+   "lon": 11.08141,
+   "x": 310348,
+   "y": 7134092,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 13,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 685.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 3.53,
+  "klasser": {
+   "18-25": 163,
+   "25-30": 48,
+   "30-35": 16,
+   "35-42": 7
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    64.25496,
+    11.11908
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 2.6,
+   "hvorfor_null": null,
+   "osrm_t": 2.63,
+   "osrm_km": 162,
+   "valhalla_t": 2.5,
+   "valhalla_km": 161,
+   "snapp_m": 6,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  }
+ },
+ "herbernheia": {
+  "nokkel": [
+   1,
+   63.43488,
+   10.25213,
+   "tur",
+   "NO",
+   null
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 459,
+   "lat": 63.43506,
+   "lon": 10.2521,
+   "x": 263256,
+   "y": 7042844,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 20,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 4.25,
+  "klasser": {
+   "18-25": 113,
+   "25-30": 27,
+   "30-35": 13,
+   "35-42": 4
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false
+ },
+ "hammalsfjellet": {
+  "nokkel": [
+   1,
+   62.42991,
+   11.27461,
+   "tur",
+   "NO",
+   null
+  ],
+  "regnet": "2026-12-31",
+  "topp": {
+   "m": 1543,
+   "lat": 62.42955,
+   "lon": 11.27484,
+   "x": 307716,
+   "y": 6927578,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 42,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 3.3,
+  "klasser": {
+   "18-25": 118,
+   "25-30": 11,
+   "30-35": 0,
+   "35-42": 0
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "vei": {
+   "parkering": [
+    62.47819,
+    11.27922
+   ],
+   "dato": "2026-12-31",
+   "kjoretid": 2.9,
+   "hvorfor_null": null,
+   "osrm_t": 2.93,
+   "osrm_km": 171,
+   "valhalla_t": 2.89,
+   "valhalla_km": 171,
+   "snapp_m": 24,
+   "ferge": false,
+   "unngatt": [],
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.47819,
+    11.27922,
+    307716,
+    6927578
+   ],
+   "laveste_terskel": 16,
+   "dato": "2026-12-31"
+  }
  }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Branch `arkiv` in the folder .arkiv, for .github/workflows/arkiv.yml.
+# Branch `arkiv` in the folder .arkiv, for the arkiv job in .github/workflows/publiser.yml.
 #   hent     check the branch out, or start it empty the first time
 #   lagre    check what the run added, then commit and push it. Never force, never a change to a file that is there.
 # MORGEN=true (the 07:40 run): a missing file for today is a warning, since the 15:20 run can still write it.
@@ -28,14 +28,15 @@ hent() {
 lagre() {
   local endret dato fil foreldre=() tre ny
   [ -f .arkiv/.git ] || { echo "::error::.arkiv is not the checked-out arkiv branch" >&2; exit 1; }
-  dato=$(node -p 'JSON.parse(require("fs").readFileSync("data/prognose.json")).dager[0]')
+  # DATO is given when the run that made the file is another job; else it is read from the run's output.
+  dato=${DATO:-$(node -p 'JSON.parse(require("fs").readFileSync("data/prognose.json")).dager[0]')}
   fil="${dato:0:4}/$dato.json"
   endret=$(git -C .arkiv status --porcelain --untracked-files=all)
   if [ -z "$endret" ]; then
     if [ -f ".arkiv/$fil" ]; then
       echo "$fil is already in the archive, nothing to do"
     elif [ "${MORGEN:-false}" = true ]; then
-      echo "::warning::no archive file for $dato yet (NVE not up to date). The afternoon run must write it."
+      echo "::warning::no archive file for $dato yet (a source was not up to date). The afternoon run must write it."
     else
       echo "::error::no archive file for $dato" >&2
       exit 1

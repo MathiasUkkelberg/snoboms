@@ -1,0 +1,11 @@
+/* Only the style sheet page. */
+.stilark-valg { padding: 0.5rem var(--mellom); display: flex; flex-wrap: wrap; gap: 1rem; }
+.stilark-kolonner.to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.stilark-tema { padding: 0 var(--mellom) 3rem; min-width: 0; }
+.del { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.5rem; }
+.del-navn { overflow-wrap: anywhere; font-size: var(--tittel); border-bottom: 6px double var(--blekk); padding-bottom: 0.25rem; }
+.prove { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+.prove-navn { font-size: 0.75rem; color: var(--blekk-svak); border-bottom: 1px dotted var(--strek); }
+.rad { display: flex; gap: 1.5rem; align-items: flex-start; }
+/* Sunlight on a screen, roughly: washed-out contrast and lifted blacks. */
+.sol { filter: contrast(0.55) brightness(1.3); }

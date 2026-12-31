@@ -1,10 +1,22 @@
-# The only way to deploy: check, build, deploy.
+# The only way to deploy, and the only writer of the forecast archive (branch `arkiv`).
+#   push and manual: npm run check (offline) → live pipeline → data gates → build → deploy.
+#   schedule:        live pipeline → data gates → build → deploy. No browser tests, so a flaky one can't make the data old.
+#                    It builds the newest commit that passed every check, so a red push never reaches the page this way.
+# Times are UTC, so daylight saving can't move them: 15:20 UTC is 16:20 or 17:20 in Norway, after the warnings at 16.
+# The 07:40 run writes the day's archive file; 15:20 writes it only if it is missing.
+# If the pipeline or a data gate fails, nothing is deployed: the old page stays and ages in the browser.
 name: publiser
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '40 4 * * *'
+    - cron: '40 7 * * *'
+    - cron: '40 10 * * *'
+    - cron: '20 15 * * *'
+    - cron: '40 19 * * *'
 
 permissions:
   contents: read
@@ -16,9 +28,35 @@ concurrency:
 jobs:
   bygg:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A scheduled run takes a few minutes. The three sources may use 10.5 minutes between them before they give up
+    # (pipeline/kilder/nett.py), so the limit leaves room for that and the set-up.
+    timeout-minutes: ${{ github.event_name == 'schedule' && 15 || 35 }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      dato: ${{ steps.arkivfil.outputs.dato }}
+      fil: ${{ steps.arkivfil.outputs.fil }}
     steps:
+      - name: The newest commit that passed every check
+        id: bestatt
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          finn() { gh run list --workflow publiser.yml --branch main --event "$1" --status success --limit 1 --json headSha,createdAt; }
+          push=$(finn push)
+          manuell=$(finn workflow_dispatch)
+          sha=$(printf '%s\n%s\n' "$push" "$manuell" | jq -rs 'add | sort_by(.createdAt) | last | .headSha // empty')
+          if [ -z "$sha" ]; then
+            echo "::warning::no earlier green push is listed any more, building $GITHUB_SHA"
+            sha=$GITHUB_SHA
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ steps.bestatt.outputs.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -28,11 +66,66 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: requirements*.txt
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r ${{ github.event_name == 'schedule' && 'requirements.txt' || 'requirements-dev.txt' }}
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run check
+      - name: Browsers for the checks
+        if: github.event_name != 'schedule'
+        run: npx playwright install --with-deps chromium webkit
+      - name: All checks
+        if: github.event_name != 'schedule'
+        run: npm run check
+      - name: Restore the source cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/kilder
+          key: kilder-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kilder-
+      - name: Fetch and compute
+        run: python -m pipeline.kjor --ut data
+      - name: Save the source cache
+        if: always() && hashFiles('.cache/kilder/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/kilder
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: How far NVE reaches
+        if: always() && steps.cache.outcome == 'success'
+        shell: bash
+        run: python scripts/nve_rekkevidde.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Data gates
+        run: |
+          node scripts/check-kontrakt.mjs --data data
+          node scripts/check-sikkerhet.mjs --data data
+          node scripts/check-publisering.mjs --data data
+          node scripts/check-privat.mjs --data data
+      # For the arkiv job, before the build: a failed build or deploy must not lose the day.
+      - name: Today's archive file
+        id: arkivfil
+        if: github.event.schedule == '40 7 * * *' || github.event.schedule == '20 15 * * *'
+        shell: bash
+        run: |
+          dato=$(node -p 'JSON.parse(require("fs").readFileSync("data/prognose.json")).dager[0]')
+          echo "dato=$dato" >> "$GITHUB_OUTPUT"
+          fil=".arkiv/${dato:0:4}/$dato.json"
+          if [ -f "$fil" ]; then
+            mkdir -p "$RUNNER_TEMP/arkiv-ut"
+            cp "$fil" "$RUNNER_TEMP/arkiv-ut/"
+            echo "fil=ja" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.arkivfil.outputs.fil == 'ja'
+        with:
+          name: arkivfil
+          path: ${{ runner.temp }}/arkiv-ut/
+          retention-days: 7
       - run: npm run build
+      - name: All five data files are in the build
+        shell: bash
+        run: |
+          for f in meta steder prognose varsom treff; do
+            test -s "dist/data/$f.json" || { echo "::error::dist/data/$f.json is missing"; exit 1; }
+          done
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
@@ -40,7 +133,7 @@ jobs:
   deploy:
     needs: bygg
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
@@ -51,3 +144,65 @@ jobs:
       - uses: actions/configure-pages@v6.0.0
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # Runs beside deploy, not after it. Its failure doesn't stop a deploy, and a failed deploy doesn't stop it.
+  arkiv:
+    needs: bygg
+    if: ${{ !cancelled() && needs.bygg.outputs.dato != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: arkiv
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check out branch arkiv into .arkiv
+        run: bash scripts/arkiv-gren.sh hent
+      - uses: actions/download-artifact@v8.0.2
+        if: needs.bygg.outputs.fil == 'ja'
+        with:
+          name: arkivfil
+          path: ${{ runner.temp }}/arkiv-inn
+      - name: Commit today's file, if the archive has none
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATO: ${{ needs.bygg.outputs.dato }}
+          MORGEN: ${{ github.event.schedule == '40 7 * * *' }}
+        run: |
+          mal=".arkiv/${DATO:0:4}/$DATO.json"
+          ny="$RUNNER_TEMP/arkiv-inn/$DATO.json"
+          if [ -f "$ny" ] && [ ! -f "$mal" ]; then
+            mkdir -p "$(dirname "$mal")"
+            cp "$ny" "$mal"
+          fi
+          bash scripts/arkiv-gren.sh lagre
+
+  # One open issue, updated, when a run fails or times out.
+  varsle:
+    needs: [bygg, deploy, arkiv]
+    if: ${{ !cancelled() && (needs.bygg.result != 'success' || needs.deploy.result != 'success' || (needs.arkiv.result != 'success' && needs.arkiv.result != 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LOGG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UTFALL: bygg ${{ needs.bygg.result }}, deploy ${{ needs.deploy.result }}, arkiv ${{ needs.arkiv.result }}
+        run: |
+          tittel='Datakjøring feiler'
+          tekst="Workflow publiser (${{ github.event_name }}): $UTFALL. Log: $LOGG"
+          nr=$(gh issue list --state open --limit 100 --json number,title --jq "map(select(.title == \"$tittel\"))[0].number // empty")
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "$tekst"; else gh issue create --title "$tittel" --body "$tekst"; fi

@@ -1,5 +1,7 @@
 """Every network call of the pipeline goes through `Nett.hent`: User-Agent, time-out, back-off, parallel limits and a time
-budget per source, so a source that hangs can't take the run past the workflow's 12 minutes.
+budget per source, so a source that hangs can't take the run past the workflow's 12 minutes. ECMWF's budget is large
+because a GitHub runner far from Europe gets about 0.8 MB/s: 300 s was 514 requests on 31 December 2026, and a new run
+needs about 500 fields. The three budgets (10.5 min) plus about 40 s of set-up stay inside the 12 minutes.
 
 The transport underneath can be replaced. `Nett(transport=...)` serves recorded answers (opptak.py), and `brudd`
 breaks one source on purpose for the drill: {"nve-gts": "500" | "tidsavbrudd" | "soppel" | "tom"}, live or recorded.
@@ -16,7 +18,7 @@ import requests
 
 UA = "snoboms (+https://github.com/MathiasUkkelberg/snoboms)"
 PARALLELT = {"nve-gts": 6, "ecmwf": 3, "varsom": 4}
-FRIST = {"nve-gts": 120, "ecmwf": 300, "varsom": 60}     # seconds per source and run, from its first request
+FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60}     # seconds per source and run, from its first request
 KOBLE = 10                                               # seconds to connect
 PROV_IGJEN = (429, 500, 502, 503, 504)
 BRUDD = ("500", "tidsavbrudd", "soppel", "tom")

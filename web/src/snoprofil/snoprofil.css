@@ -1,0 +1,54 @@
+/* The snow profile. Colours come from stil/tokens.css: one blue hue, grey for what is old. */
+.sp { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--skrift); font-variant-numeric: tabular-nums; }
+.sp-stor-stripe, .sp-stor-kort { max-width: 34rem; }
+
+.sp-nysno { fill: var(--sno-ny); }
+.sp-los { fill: var(--sno-los); }
+.sp-gammel { fill: var(--sno-gammel); }
+.sp-vindpakket { fill: var(--sno-vind); }
+.sp-skare { fill: var(--sno-skare); }
+
+.sp-tegn-nysno { stroke: var(--sno-ny-tegn); stroke-width: 1.1; fill: none; }
+.sp-tegn-los { fill: var(--sno-los-tegn); }
+.sp-tegn-gammel { stroke: var(--sno-gammel-tegn); stroke-width: 1; fill: none; }
+.sp-tegn-vind { stroke: var(--sno-vind-tegn); stroke-width: 2; fill: none; }
+.sp-tegn-skare { fill: none; stroke: var(--sno-skare-tegn); stroke-width: 1; }
+
+.sp-stopp-nysno { stop-color: var(--sno-ny); }
+.sp-stopp-los { stop-color: var(--sno-los); }
+.sp-stopp-gammel { stop-color: var(--sno-gammel); }
+.sp-stopp-bunn { stop-color: var(--bunn); }
+
+/* Paler for forecast days: a veil in the background colour over the drawing. */
+.sp-prognose { fill: var(--bunn); opacity: 0.16; }
+
+.sp-flate { stroke: var(--blekk); stroke-width: 1; fill: none; }
+.sp-bakke { stroke: var(--blekk); stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+.sp-linje { stroke: var(--strek); stroke-width: 1; stroke-dasharray: 1 4; fill: none; }
+.sp-valgt { fill: var(--valgt); transition: transform 200ms ease-out; }
+.sp-kutt { stroke: var(--bunn); stroke-width: 2; fill: none; }
+
+.sp text { fill: var(--blekk); }
+.sp text.sp-mal { fill: var(--blekk-svak); font-size: 9px; }
+.sp text.sp-verdi { font-size: 12px; font-weight: 800; font-stretch: 75%; paint-order: stroke; stroke: var(--bunn); stroke-width: 3px; stroke-linejoin: round; }
+.sp text.sp-dybde { fill: var(--blekk-svak); font-size: 10px; }
+.sp-dag text { fill: var(--blekk-svak); font-size: 11px; font-weight: 500; }
+.sp-dag-valgt text { fill: var(--blekk); font-weight: 800; }
+.sp-dag text.sp-datotall { font-size: 10px; }
+
+.sp-mangler rect { fill: none; stroke: var(--blekk-svak); stroke-width: 1; stroke-dasharray: 3 3; }
+.sp-mangler text { fill: var(--blekk-svak); font-size: 13px; font-weight: 800; }
+
+.sp-forklaring { margin: 0; font-size: var(--tekst-liten); }
+.sp-forklaring figcaption { font-weight: 700; margin-bottom: 0.35rem; }
+.sp-forklaring ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; }
+.sp-forklaring li { display: flex; align-items: center; gap: 0.5rem; }
+.sp.sp-rute { width: 1.5rem; flex: none; }
+.sp-forklaring > svg.sp { position: absolute; width: 0; height: 0; }
+
+/* The sticker on the summit: greyed data when it is too old to rank. */
+.er-gammel .sp-lag { filter: grayscale(1); opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-valgt { transition: none; }
+}

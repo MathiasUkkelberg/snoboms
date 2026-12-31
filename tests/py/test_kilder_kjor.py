@@ -118,6 +118,26 @@ def test_a_dead_source_with_and_without_cache(tmp_path, kilde, art):
                 assert q >= 2 or d["rangering"] == {"rangert": False, "hvorforIkke": "mangler-varsel"}
 
 
+def test_the_morning_run_does_not_archive_incomplete_ecmwf_data_but_the_afternoon_run_does(tmp_path, monkeypatch, capsys):
+    ekte = Opptak.__init__
+
+    def hull(self, mappe):
+        ekte(self, mappe)
+        del self.ec["2026123012", "oper"]["6", "u850"]                 # one field of yesterday's wind
+
+    morgen = ["--opptak", str(OPPTAK), "--na", "2026-12-31T07:40:00Z", "--arkiv", str(tmp_path / "arkiv")]
+    with monkeypatch.context() as m:
+        m.setattr(Opptak, "__init__", hull)
+        assert kjor.main(["--ut", str(tmp_path / "data"), *morgen]) == 0
+        assert not (tmp_path / "arkiv").exists() and "ECMWF data is incomplete" in capsys.readouterr().out
+        assert kjoer(tmp_path / "data", "--arkiv", str(tmp_path / "arkiv")) == 0       # 16:45 in Norway
+        assert (tmp_path / "arkiv" / "2026" / "2026-12-31.json").exists()
+        assert les(tmp_path / "data", "meta")["kilder"][1]["ok"]
+    (tmp_path / "arkiv" / "2026" / "2026-12-31.json").unlink()
+    assert kjor.main(["--ut", str(tmp_path / "data"), *morgen]) == 0                   # complete: the morning run writes
+    assert (tmp_path / "arkiv" / "2026" / "2026-12-31.json").exists()
+
+
 def test_without_label_plus_9_day_8_has_no_number(tmp_path, monkeypatch):
     ekte = Opptak.__init__
 

@@ -1,0 +1,32 @@
+/* Page layout only. Colours, sizes and components come from stil/. */
+.topp {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--mellom);
+  padding-top: 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--strek);
+}
+.navn { font-weight: 800; font-stretch: 75%; font-size: var(--tekst-stor); text-transform: uppercase; letter-spacing: 0.04em; }
+.utprove { font-size: var(--tekst-liten); color: var(--blekk-svak); }
+
+/* Out of sight until the keyboard reaches it. */
+.hopp { position: absolute; left: 0; top: 0; transform: translateY(-200%); padding: 0.5rem var(--mellom); background: var(--bunn); font-weight: 700; z-index: 1; }
+.hopp:focus { transform: none; }
+
+.forside, .feil { overflow-wrap: anywhere; }
+.svar-grunner { margin: -0.5rem 0 1rem; }
+.velger { min-width: 0; }
+.forbehold { font-size: var(--tekst-liten); border-left: 4px solid var(--strek); padding-left: 0.6rem; margin: 0.6rem 0; }
+.seksjon { font-size: var(--tekst-stor); margin: 1.75rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.antall { font-size: var(--tekst-liten); color: var(--blekk-svak); padding-bottom: 0.75rem; }
+.ubevist p { margin-bottom: 0.6rem; }
+.laster { padding: 2rem 0; font-weight: 700; }
+
+.knapp {
+  margin-top: var(--mellom); min-height: 2.75rem; padding: 0.5rem 1.25rem; font: inherit; font-weight: 700;
+  background: var(--handling); color: var(--handling-blekk); border: 0; border-radius: var(--hjorne); cursor: pointer;
+}
+
+.bunn { overflow-wrap: anywhere; margin-top: 2rem; padding-bottom: 2rem; }
+.bunn > div { font-size: var(--tekst-liten); color: var(--blekk-svak); margin-top: 0.6rem; }
+.bunn h2 { font-size: var(--tekst); margin: 0.75rem 0 0.25rem; }
+.bunn ul { margin: 0; padding-left: 1.1rem; }
+
+.feil { padding-top: var(--mellom); }

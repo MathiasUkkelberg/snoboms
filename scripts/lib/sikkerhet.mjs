@@ -28,7 +28,7 @@ const TABELL = {
 export const CELLER = Object.keys(TABELL).flatMap((c) => ['tur', 'heis', 'bratt'].map((t) => `${c} · ${t}`));
 export const VENT = ['mye-nysno', 'nysno-og-vind', 'regn-pa-sno'];
 
-const stengtDag = (perioder, dato) => {
+export const stengtDag = (perioder, dato) => {
   const md = dato.slice(5);
   return perioder.some(({ fra, til }) => (fra <= til ? md >= fra && md <= til : md >= fra || md <= til));
 };
@@ -37,7 +37,7 @@ const osloDato = (tid) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/O
 const pluss = (dato, n) => new Date(Date.parse(`${dato}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** What the table demands for one place and day. Reasons in the contract's order. */
-function krav(type, fare, stengt, sjanse) {
+export function krav(type, fare, stengt, sjanse) {
   const utstedt = fare.status === 'varslet' || fare.status === 'tendens';
   const celle = TABELL[utstedt ? `${fare.status} ${fare.niva}` : fare.status] ?? TABELL.mangler;
   const svar = celle[type === 'tur' || type === 'heis' ? 0 : 1];

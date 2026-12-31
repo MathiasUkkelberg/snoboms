@@ -1,0 +1,123 @@
+/* Components. Flat and ruled like a field notebook: hairlines and ink, no floating rounded boxes. */
+
+/* ── Chance ── */
+.sjanse { overflow-wrap: anywhere; display: grid; justify-items: end; text-align: right; line-height: 1; }
+.sjanse-tall { font-size: 3.25rem; font-weight: 800; font-stretch: 62%; letter-spacing: -0.01em; }
+.sjanse-tall small { font-size: 0.45em; margin-left: 0.08em; }
+.sjanse-merke { font-size: 0.75rem; color: var(--blekk-svak); max-width: 9rem; line-height: 1.2; }
+.sjanse-gammel .sjanse-tall { color: var(--blekk-svak); }
+.sjanse-mangler { font-weight: 700; color: var(--blekk-svak); }
+
+/* ── Danger ── */
+.farefelt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; overflow-wrap: anywhere; }
+.farefelt-alvor { border: 3px solid var(--blekk); padding: min(0.6rem, 2.5vw); }
+/* Grows with the reader's text size, but never breaks "skredvarselet" apart on a narrow phone. */
+.vent { hyphens: auto; font-size: min(var(--tekst-stor), max(1rem, 8vw)); line-height: 1.25; font-stretch: 87%; }
+.faremerke { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; }
+.fm-tekst { flex: 1 1 8rem; min-width: 0; }
+.fm-tittel { font-weight: 800; font-size: 1.125rem; line-height: 1.2; }
+.fm-linje { font-size: var(--tekst-liten); color: var(--blekk-svak); }
+.fm-lenke { display: block; width: fit-content; min-height: 1.5rem; }
+.fm-gammel { color: var(--blekk); font-weight: 700; }
+.fm-rute {
+  flex: none; width: 3rem; height: 3rem; display: grid; place-items: center;
+  border: 2px solid var(--blekk); box-sizing: border-box; font-size: 1.75rem; line-height: 1; color: var(--eaws-svart);
+}
+.fm-rute b { font-weight: 800; }
+.fm-niva-1 { background: var(--eaws-1); }
+.fm-niva-2 { background: var(--eaws-2); }
+.fm-niva-3 { background: var(--eaws-3); }
+.fm-niva-4 { background: var(--eaws-4); }
+/* 5: red and black checks, with the number on a black field. */
+.fm-niva-5 { background: repeating-conic-gradient(var(--eaws-4) 0 25%, var(--eaws-svart) 0 50%) 0 0 / 0.75rem 0.75rem; }
+.fm-niva-5:not(.fm-tendens) b { background: var(--eaws-svart); color: #ffffff; padding: 0.1rem 0.4rem; }
+/* A preview, not a published level: page-coloured, dashed, colour only as a band underneath. */
+.fm-tendens { background: var(--bunn); color: var(--blekk); border-style: dashed; border-bottom: 0.6rem solid; }
+.fm-tendens.fm-niva-1 { border-bottom-color: var(--eaws-1); }
+.fm-tendens.fm-niva-2 { border-bottom-color: var(--eaws-2); }
+.fm-tendens.fm-niva-3 { border-bottom-color: var(--eaws-3); }
+.fm-tendens.fm-niva-4, .fm-tendens.fm-niva-5 { border-bottom-color: var(--eaws-4); }
+.fm-skravert { background: repeating-linear-gradient(45deg, var(--skravur) 0 3px, var(--bunn) 3px 8px); }
+.fm-mangler { border: 3px dotted var(--blekk); color: var(--blekk); }
+
+/* ── Reasons ── */
+.grunner { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.grunn { display: grid; grid-template-columns: 1.1rem 1fr; }
+.grunn-fortegn { font-weight: 800; }
+
+/* ── Place card ── */
+.skredproblem { font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
+.skredproblem p { font-size: var(--tekst-liten); }
+.skredproblem ul { margin: 0; padding-left: 1.1rem; }
+.kort { overflow-wrap: anywhere; hyphens: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 1rem 0 1.25rem; border-top: 2px solid var(--blekk); min-width: 0; }
+.kort > * { min-width: 0; }
+.kort-hode { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.kort-hode > div { flex: 1 1 10rem; }
+.kort-hode h2 { font-size: var(--tittel); overflow-wrap: anywhere; }
+.kort-hode .sjanse { margin-left: auto; }
+.kort-meta, .liten { font-size: var(--tekst-liten); color: var(--blekk-svak); }
+.kort-ikke { font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
+.kort-urangert { border-top-style: dashed; }
+.kort summary { cursor: pointer; font-weight: 700; color: var(--handling); min-height: 2.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.kort summary::before { content: '+'; font-size: 1.25rem; font-weight: 800; }
+.kort details[open] summary::before { content: '−'; }
+.kort-inne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; overflow-wrap: anywhere; }
+.kort-inne h3 { font-size: var(--tekst-stor); margin-top: 0.75rem; }
+.kort-inne ul { margin: 0; padding-left: 1.1rem; }
+.kort-inne ul.grunner, .kort-inne ul.problemer, .kort-inne .sp-forklaring ul { padding-left: 0; }
+.verdier { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem 1rem; margin: 0; }
+.verdier dt, .problem dt { font-size: 0.75rem; color: var(--blekk-svak); }
+.verdier dd { margin: 0; font-weight: 800; font-size: 1.125rem; }
+.verdier dd.mangler { font-weight: 400; font-size: var(--tekst); color: var(--blekk-svak); }
+.er-gammel .verdier dd, .er-gammel .grunner { color: var(--blekk-svak); }
+
+/* ── Official warning ── */
+.varsel { display: grid; gap: 0.5rem; border-left: 4px solid var(--blekk); padding-left: 0.75rem; }
+.varsel-hoved { font-size: 1.125rem; }
+.varsel-niva { font-weight: 800; }
+.varsel-nod { border: 3px solid var(--blekk); padding: 0.5rem; font-weight: 700; }
+.problemer { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.problem { display: grid; gap: 0.35rem; border-top: 1px solid var(--strek); padding-top: 0.5rem; }
+.problem h4 { font-size: 1.125rem; }
+.problem-hvor { display: flex; gap: 0.75rem; align-items: center; }
+.problem dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 0.35rem 1rem; margin: 0; }
+.problem dd { margin: 0; }
+.rose { flex: none; width: 4rem; height: 4.33rem; }
+.rose-pa { fill: var(--blekk); stroke: var(--blekk); stroke-width: 0.75; }
+.rose-av { fill: var(--bunn); stroke: var(--strek); stroke-width: 0.75; }
+.rose text { font-size: 7px; font-weight: 800; fill: var(--blekk); }
+
+/* ── Front page sentence ── */
+.svar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 1rem 0 1.25rem; }
+.svar h1 { font-size: clamp(2rem, 9vw, 2.75rem); line-height: 1; overflow-wrap: anywhere; }
+.svar h1 a { color: inherit; text-decoration-color: var(--handling); text-decoration-thickness: 0.12em; }
+.svar .sjanse { justify-items: start; text-align: left; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 0.5rem; }
+
+/* ── Day picker ── */
+.dagvelger { display: flex; overflow-x: auto; gap: 2px; padding: 4px 2px; scrollbar-width: thin; }
+.dagvelger button {
+  flex: 1 0 2.25rem; min-height: 3.25rem; display: grid; place-items: center; align-content: center; gap: 0;
+  font: inherit; line-height: 1.1; background: var(--bunn); color: var(--blekk);
+  border: 0; border-bottom: 3px solid var(--strek); cursor: pointer; padding: 0.25rem 0;
+}
+.dagvelger button[aria-pressed='true'] { background: var(--handling); color: var(--handling-blekk); border-bottom-color: var(--blekk); }
+.dv-dag { font-size: 0.75rem; white-space: nowrap; }
+.dv-tall { font-size: 1.25rem; font-weight: 800; font-stretch: 75%; }
+
+/* ── Stale data ── */
+.melding { overflow-wrap: anywhere; display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.75rem var(--mellom); background: var(--gul); color: var(--gul-blekk); font-weight: 700; }
+.ikon { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+/* ── Steep switch ── */
+.bryter { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font: inherit; font-weight: 700; color: var(--blekk); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.bryter-spor { flex: none; width: 2.75rem; height: 1.5rem; border: 2px solid var(--blekk); box-sizing: border-box; display: flex; padding: 2px; }
+.bryter-spor span { width: 1rem; background: var(--blekk); transition: transform 150ms; }
+.bryter[aria-checked='true'] .bryter-spor { background: var(--handling); border-color: var(--handling); }
+.bryter[aria-checked='true'] .bryter-spor span { background: var(--handling-blekk); transform: translateX(1.25rem); }
+
+/* ── Legal line ── */
+.fast-linje { font-size: var(--tekst-liten); border-top: 1px solid var(--strek); padding-top: 0.6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bryter-spor span { transition: none; }
+}

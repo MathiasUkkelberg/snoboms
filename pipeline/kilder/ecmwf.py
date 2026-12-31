@@ -4,6 +4,9 @@
   runs; times before the chosen run started come from the newest earlier run (step 0, 6 or 9).
 - Fields are cached per run, so most scheduled runs download nothing.
 - At most 3 requests at once (nett.py). On 503: wait 2-4-8-16 s, then switch between S3 and data.ecmwf.int.
+- Fetch order, because the time budget (nett.py) can run out: required fields, then earlier days' wind (newest first; it
+  sets the NVE/ECMWF ratio behind days 5-8), then 09 UTC (ski hours only). The status never hides a missing field: `feil`
+  says how many, also when `ok`. `Vaer.komplett` is False when required or earlier-wind fields are missing.
 - A label is NVE's: the 24 h ending 06 UTC on the date. Its wind is the four times 06, 12, 18 and 00 UTC inside it
   (half open). One of them missing = NaN, never a mean of the rest.
 """
@@ -136,6 +139,7 @@ class Klient:
         self.vert = 0              # the host that answered last
         self.paa_rad = 0           # requests both hosts failed, in a row
         self.indekser: dict = {}
+        self.laaser: dict = {}     # one per index, so three threads don't all fetch the same one
 
     def spor(self, sti: str, **kw):
         """200, 206 or 404 from one of the hosts. Raises Feil when neither gives a usable answer."""
@@ -166,18 +170,19 @@ class Klient:
     def indeks(self, kjoring: dt.datetime, strom: str, steg: str) -> list[dict] | None:
         """None = the file does not exist (yet)."""
         sti = stamme(kjoring, strom, steg)
-        if sti not in self.indekser:
-            r = self.spor(f"{sti}.index")
-            if r.status == 404:
-                self.indekser[sti] = None
-            else:
-                try:
-                    linjer = [json.loads(x) for x in r.text.splitlines() if x.strip()]
-                    assert linjer and all("param" in j and "_offset" in j and "_length" in j for j in linjer)
-                except (ValueError, TypeError, AssertionError):
-                    raise Feil("not an ECMWF index") from None
-                self.indekser[sti] = linjer
-        return self.indekser[sti]
+        with self.laaser.setdefault(sti, threading.Lock()):
+            if sti not in self.indekser:
+                r = self.spor(f"{sti}.index")
+                if r.status == 404:
+                    self.indekser[sti] = None
+                else:
+                    try:
+                        linjer = [json.loads(x) for x in r.text.splitlines() if x.strip()]
+                        assert linjer and all("param" in j and "_offset" in j and "_length" in j for j in linjer)
+                    except (ValueError, TypeError, AssertionError):
+                        raise Feil("not an ECMWF index") from None
+                    self.indekser[sti] = linjer
+            return self.indekser[sti]
 
     def felt(self, kjoring: dt.datetime, strom: str, steg: str, navn: str) -> np.ndarray | None:
         """None = not published (no file, or the field is not in it)."""
@@ -267,7 +272,8 @@ def siste_tid(i_dag: dt.date) -> dt.datetime:
 
 
 def behov(kjoring: dt.datetime, i_dag: dt.date) -> tuple[list, list]:
-    """(required, optional) fields as (run, stream, step, name). Optional ones are 09 UTC and earlier days."""
+    """(required, optional) fields as (run, stream, step, name), both in the order they are fetched. Optional ones are
+    earlier days (historikk) and then 09 UTC."""
     krav, ekstra = [], []
     v = kjoring
     while v <= siste_tid(i_dag):
@@ -285,11 +291,17 @@ def behov(kjoring: dt.datetime, i_dag: dt.date) -> tuple[list, list]:
         steg = timer(utc_kl(d, 12), kjoring)
         krav += [(kjoring, "enfo", str(max(0, steg)), n) for n in ("es_t850", "es_ws850")]
         krav += [(kjoring, "enfo", f"{a}-{a + 24}", n) for a in vinduer(kjoring, d) for n in ("tpg5", "tpg10")]
-    v = utc_kl(i_dag - dt.timedelta(HISTORIE), 0)
-    while v < kjoring:
-        ekstra += [(tolvte(v), "oper", str(timer(v, tolvte(v))), n) for n in UVG]
-        v += dt.timedelta(hours=6)
-    return list(dict.fromkeys(krav)), list(dict.fromkeys(ekstra))
+    return list(dict.fromkeys(krav)), list(dict.fromkeys(historikk(kjoring, i_dag) + ekstra))
+
+
+def historikk(kjoring: dt.datetime, i_dag: dt.date) -> list:
+    """The wind of the days before the run, newest first."""
+    start = utc_kl(i_dag - dt.timedelta(HISTORIE), 0)
+    v, ut = kjoring - dt.timedelta(hours=6), []
+    while v >= start:
+        ut += [(tolvte(v), "oper", str(timer(v, tolvte(v))), n) for n in UVG]
+        v -= dt.timedelta(hours=6)
+    return ut
 
 
 def vinduer(kjoring: dt.datetime, dato: dt.date) -> list[int]:
@@ -302,9 +314,13 @@ def vinduer(kjoring: dt.datetime, dato: dt.date) -> list[int]:
     return [a for a in start if 0 <= a <= MAKS_STEG - 24] or [0]
 
 
+def _mangler(lager: Lager, felt: list) -> list:
+    return [f for f in felt if (f[1], f[2], f[3]) not in lager.les(f[0])]
+
+
 def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) -> int:
     """Fetches what is not cached, 3 at a time. Returns how many are still missing."""
-    mangler = [f for f in felt if (f[1], f[2], f[3]) not in lager.les(f[0])]
+    mangler = _mangler(lager, felt)
     feil = threading.Event()
 
     def en(f):
@@ -381,11 +397,20 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
     elif not fersk and not uviss:
         feil = "the newest complete run is more than 24 hours old"
 
-    tider: dict = {}
+    komplett, hull = False, None
     if valgt is not None:
-        _hent_mange(klient, lager, behov(valgt, i_dag)[1], stopp_ved_feil=False)
-        lager.lagre()
+        krav, ekstra = behov(valgt, i_dag)
+        _hent_mange(klient, lager, ekstra, stopp_ved_feil=False)
+        tidligere = set(historikk(valgt, i_dag))
+        borte = _mangler(lager, ekstra)
+        gamle_borte = sum(f in tidligere for f in borte)
+        komplett = not gamle_borte and not _mangler(lager, krav)
+        if borte:
+            hull = (f"{len(borte)} of {len(ekstra)} optional fields missing ({gamle_borte} earlier wind, "
+                    f"{len(borte) - gamle_borte} at 09 UTC)" + (", time budget used up" if nett.igjen("ecmwf") <= 0 else ""))
+    lager.lagre()       # also after a run that was not completed: the next one goes on from here
     tider = _samle(lager, valgt, na, i_dag)
+    tider.komplett = komplett
 
     hentet = None
     if valgt is not None:
@@ -406,7 +431,8 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
             lager.fil(r).unlink(missing_ok=True)
 
     status = {"id": "ecmwf", "ok": fersk, "hentet": hentet,
-              "utgitt": None if valgt is None else valgt.strftime("%Y-%m-%dT%H:%M:%SZ"), "feil": None if fersk else feil}
+              "utgitt": None if valgt is None else valgt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "feil": "; ".join(x for x in (None if fersk else feil, hull) if x) or None}
     return tider, status
 
 
@@ -434,6 +460,7 @@ def _samle(lager: Lager, valgt: dt.datetime | None, na: dt.datetime, i_dag: dt.d
 class Vaer:
     def __init__(self, kjoring: dt.datetime | None, felt: dict, enfo: dict):
         self.kjoring = kjoring
+        self.komplett = False               # set by hent()
         self.enfo = enfo
         self.tider = sorted(felt)
         self.plass = {t: i for i, t in enumerate(self.tider)}
