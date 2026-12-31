@@ -27,7 +27,7 @@ export function Kilder({ meta, kreditering }: { meta: Meta; kreditering: string 
         {foran}
         {etter.length > 0 && (
           <>
-            <a href={`https://www.${OSM}`}>{OSM}</a>
+            <a href="https://www.openstreetmap.org/copyright">{OSM}</a>
             {etter.join(OSM)}
           </>
         )}
