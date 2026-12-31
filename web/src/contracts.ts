@@ -1,4 +1,5 @@
-// Shared contract between pipeline and web. Owner: advisor. Final for Phase 0 (contract version 1).
+// Shared contract between pipeline and web. Owner: advisor. Phase 2 (still contract version 1: only additions, and the cell
+// format, which nothing used before).
 // JSON Schema is generated from this file (`npm run schema`). Pipeline output and fixtures are validated against it.
 //
 // READ THIS FIRST
@@ -54,6 +55,9 @@ export interface StedTerreng {
   heng: Partial<Record<Himmelretning, number>>;               // hectares of skiable slope FACING each direction
   kjoretid: Tall;                                             // hours from Trondheim to the parking, null = not computed
   varsomRegion: number | null;                                // null only in Sweden
+  ferje?: boolean;                                            // the driving time includes a ferry
+  /** Stormdag: hectares of 18–42° slope with trees at 300–900 m within 1.5 km, and their median height. null = none. */
+  skog?: { ha: number; hoyde: number } | null;
 }
 export type Sted = StedFakta & StedTerreng;
 
@@ -102,10 +106,16 @@ export interface VarsomFil {
 /** How much the weather forecasts disagree. Shown as "Værprognosene: enige / spriker litt / spriker mye". */
 export type Sprik = 'enig' | 'litt' | 'mye';
 
-export type GrunnKode = 'NYSNO' | 'KALDT_TORT' | 'GOD_SALE' | 'SOL' | 'LITE_VIND' | 'I_SKOGEN' | 'TINE_FRYSE'
+export type GrunnKode = 'NYSNO' | 'LOSSNO' | 'KALDT_TORT' | 'GOD_SALE' | 'SOL' | 'LITE_VIND' | 'I_SKOGEN' | 'TINE_FRYSE'
   | 'VINDSKADE' | 'SKARE' | 'REGN' | 'MILDVAER' | 'TYNT_DEKKE' | 'LITE_LOSSNO' | 'DARLIG_SIKT' | 'STERK_KULDE' | 'SPRIK';
-/** tall: cm, m/s, °C or mm depending on kode. siden: "siden onsdag". vindFra: wind direction, as information, never a tip. */
-export interface Grunn { kode: GrunnKode; retning: 'for' | 'mot'; tall?: number; siden?: Dato; vindFra?: Himmelretning }
+/**
+ * tall: cm, m/s, °C or mm depending on kode. siden: "siden onsdag". vindFra: wind direction, as information, never a tip.
+ * LOSSNO: tall = loose snow left now, siden = the day the latest snowfall began. NYSNO is only for the last 72 h and has no siden.
+ * modus: a reason that belongs to that mode only (sun doesn't explain the chance). Missing = explains the chance, shown in every mode.
+ */
+export interface Grunn {
+  kode: GrunnKode; retning: 'for' | 'mot'; tall?: number; siden?: Dato; vindFra?: Himmelretning; modus?: Exclude<Modus, 'pudder'>;
+}
 
 /** SAFETY rule 5, a sentence and not a level. Looks at NVE labels D and D+1. Unknown wind counts as strong wind. */
 export type Vent = 'mye-nysno' | 'nysno-og-vind' | 'regn-pa-sno';
@@ -130,19 +140,29 @@ export interface StedDagFelles {
  * sjanse is the one number we show, the same everywhere: calibrated, then pulled towards normal as lead time and spread grow.
  * Danger never changes it; danger changes `faktor`. The web reads `rangering` only through rangeringNa() and rangverdi().
  * modus holds sort values 0–100. Only pudder is a chance (= sjanse). The others are never shown as a percentage.
- * modus null = not relevant this season, or missing data.
+ * modus null = not relevant this season, or missing data. 0 outside pudder = the day doesn't meet that mode's conditions: not in its list.
  */
 export type StedDag = StedDagFelles & (
   | { sjanse: Sjanse; modus: Record<Modus, Tall>; rangering: Rangert | IkkeRangert }
   | { sjanse: null; modus: Record<Modus, null>; rangering: IkkeRangert }
 );
-export interface StedPrognose { hoyde: number; dager: StedDag[] }   // hoyde: the height the numbers are valid for
+/**
+ * hoyde: the height the numbers are valid for.
+ * besteDag: a day must stand out on the chance BEFORE the pull towards normal (the shown chance drifts towards normal, so a bad
+ * place would always look best on day 8). Among those, near and sure days count more. null = no day stands out. Show it only when
+ * rangeringNa() ranks that day.
+ */
+export interface StedPrognose { hoyde: number; dager: StedDag[]; besteDag?: Dato | null }
 export interface Prognose { kjort: Tid; modell: string; dager: Dato[]; steder: Record<string, StedPrognose> }
 
 // ───────────────────────── Snow profile: profil/<id>.json ─────────────────────────
 
 export type Lag = 'nysno' | 'los' | 'vindpakket' | 'skare' | 'gammel';
-/** 6 days back, today, 8 ahead. lag from the ground up; null = missing data. spenn: likely total height, low and high. */
+/**
+ * 6 days back, today, 8 ahead. lag from the ground up; null = missing data. spenn: likely total height, low and high.
+ * The layers add up to `sale`. vindpakket and skare are drawn from what the model says was lost to wind or refroze: an ASSUMED
+ * thickness, a picture of the model and not of a dug pit. The page says so.
+ */
 export interface ProfilDag { dato: Dato; prognose: boolean; lag: { type: Lag; cm: number }[] | null; spenn: [number, number] | null }
 export interface Profil { id: string; kjort: Tid; dager: ProfilDag[] }
 
@@ -156,18 +176,47 @@ export interface Observasjon {
 }
 export interface ObsFil { kjort: Tid; observasjoner: Observasjon[] }
 
-// ───────────────────────── Terrain scan: celler.json + celler.bin + static celler-index.<versjon>.bin ─────────────
+// ───────────────────────── Next 3–6 days: omrader.json ─────────────────────────
 
-/** One byte in celler.bin: chance 0–95, or 255 = missing data. 96–254 are errors: draw as missing. */
-export const CELLE_MANGLER = 255;
+/** Medians over the places in the area (every place that isn't avvist and has data; at least 3, else the area is left out). */
+export interface OmradeDag {
+  dato: Dato; sjanse: Sjanse | null; nysno: Tall;             // nysno: cm in the 24 h after 06 UTC on dato
+  vind: Tall; temp: Tall; regn: boolean | null;               // wind and temperature in ski hours. regn: rain on snow at half the places or more
+  sprik: Sprik | null;
+}
+/** retning is judged on the chance before the pull towards normal, besteDag by the same rule as StedPrognose.besteDag. null = can't say. */
+export interface Omrade {
+  region: number; navn: string; antall: number; dager: OmradeDag[];   // region: Varsom id, SVERIGE = Sweden
+  retning: 'bedre' | 'likt' | 'verre' | null; besteDag: Dato | null;
+}
+export interface OmraderFil { kjort: Tid; omrader: Omrade[] }
+
+// ───────────────────────── Terrain scan: celler.json + celler/<dato>.bin + static celler-index.<versjon>.bin ─────────────
+
+/** "Region" of the cells in Sweden, which has no Varsom region. Their danger is always `utenfor-norge`. */
+export const SVERIGE = 9001;
 /**
- * celler.bin: Uint8, day by day (dager), inside a day in index order. Length = antall × dager.length.
- * celler-index: little-endian, arrays one after another, N = antall:
- *   gts Uint32[N] ascending · hoyde Uint16[N] (m) · region Uint16[N] (Varsom id, 9001 = Sweden) · heng Uint8[8·N] (% per RETNINGER)
+ * celler/<dato>.bin, one file per day so the phone only loads the day it shows. 2·antall bytes, N = antall:
+ *   byte 0…N−1    chance: the low 7 bits are 0–95, or 127 = missing data (96–126 are errors: read as missing).
+ *                 Bit 7 (128) = SAFETY rule 5 applies in the cell that day, also when the chance is missing.
+ *   byte N…2N−1   strongest reasons: low 4 bits = number in CELLE_FOR, high 4 bits = number in CELLE_MOT. 0 = none.
+ * celler-index: little-endian, arrays one after another, 9·N bytes:
+ *   gts Uint32[N] ascending · hoyde Uint16[N] (m, median of the skiable slopes) · region Uint16[N] (Varsom id or SVERIGE, plus
+ *   VILLREIN when the cell touches a wild reindeer area: SAFETY rule 9) · retn Uint8[N] (bit i = at least 15 % of the skiable slopes face RETNINGER[i])
  * Cell centre in EPSG:25833: x = (gts % 1195)·1000 − 74500, y = 7999500 − floor(gts / 1195)·1000.
  * The web refuses to draw if versjon or a length doesn't match.
  */
-export interface CellerMeta { kjort: Tid; versjon: string; antall: number; dager: Dato[] }
+export const VILLREIN = 0x8000;
+export const CELLE_MANGLER = 127;
+export const CELLE_VENT = 128;
+export const CELLE_FOR: readonly (GrunnKode | null)[] = [null, 'NYSNO', 'LOSSNO', 'KALDT_TORT', 'GOD_SALE'];
+export const CELLE_MOT: readonly (GrunnKode | null)[] =
+  [null, 'VINDSKADE', 'REGN', 'MILDVAER', 'SKARE', 'TYNT_DEKKE', 'LITE_LOSSNO', 'SPRIK'];
+/**
+ * hentet: when NVE's data for the cells was last fetched live, for the whole set. It may be older than the run.
+ * No celler.json = no terrain scan now. Another kjort than meta.json = mixed runs: don't draw.
+ */
+export interface CellerMeta { kjort: Tid; hentet: Tid; versjon: string; antall: number; dager: Dato[] }
 
 // ───────────────────────── "Treffer vi?": treff.json ─────────────────────────
 
@@ -192,6 +241,8 @@ export interface ArkivDag {
   steder: Record<string, {
     hoyde: number; score: Tall[]; sjanse: Tall[]; losSno: Tall[]; nysno24: Tall[]; sale: Tall[]; temp: Tall[]; vind: Tall[];
     sprik: (Sprik | null)[]; niva: (Faregrad | null)[]; rangert: boolean[];
+    // From Phase 2, so the unproven modes can be tested later. Older files don't have them.
+    sky?: Tall[]; vindTopp?: Tall[]; blatur?: Tall[]; stormdag?: Tall[];
   }>;
 }
 
@@ -240,11 +291,46 @@ export function rangeringNa(type: StedType, dag: StedDag, varsom: Ferskhet): Ran
 /** Sort key for the list, and the only way to sort it. varsom = trinn(alder(meta, 'varsom', now)). null = not in the list. Never show it. */
 export function rangverdi(type: StedType, dag: StedDag, modus: Modus, varsom: Ferskhet): number | null {
   const verdi = dag.modus[modus], r = rangeringNa(type, dag, varsom);
+  if (modus !== 'pudder' && verdi === 0) return null;         // the day doesn't meet the mode's conditions
   return r.rangert && verdi !== null ? verdi * r.faktor : null;
+}
+
+// ───────────────────────── What the terrain scan may draw ─────────────────────────
+// SAFETY rule 4 for the map. The table is about places; a blue slope must not say more than the list does.
+
+/** Freshness of the terrain colours: the worst of the ranking's sources and the cells' own fetch. gammel = yellow notice on the map too. */
+export function ferskhetCeller(meta: Meta, celler: CellerMeta, na: Date): Ferskhet {
+  const timer = (na.getTime() - Date.parse(celler.hentet)) / 3_600_000;
+  const begge = [ferskhet(meta, na), trinn(timer >= -1 ? Math.max(0, timer) : null)];
+  return begge.includes('skjul') ? 'skjul' : begge.includes('gammel') ? 'gammel' : 'fersk';
+}
+export const celleRegion = (region: number): number => region & ~VILLREIN;
+export const celleVillrein = (region: number): boolean => (region & VILLREIN) !== 0;
+
+/** The chance in a cell byte, or null for missing data. */
+export function celleSjanse(byte: number): Sjanse | null {
+  const s = byte & 127;
+  return s <= 95 ? s : null;
+}
+export const celleVent = (byte: number): boolean => (byte & CELLE_VENT) !== 0;
+
+/**
+ * farge   the snow colour
+ * dempet  the snow colour broken up by a pattern: official level 3, or rule 5 (vent) in the cell
+ * ingen   no snow colour: level 4–5, warning not fetched, unknown region, missing chance, or data that is too old
+ * alt: from ferskhetCeller(). Steep and gentle slopes lie in the same cell, so the
+ * official level always stands on the map beside the colours, and first in the panel for a tapped slope.
+ */
+export type CelleVisning = 'farge' | 'dempet' | 'ingen';
+export function celleVisning(byte: number, fare: Fare | null, alt: Ferskhet): CelleVisning {
+  if (alt === 'skjul' || fare === null || fare.status === 'mangler' || celleSjanse(byte) === null) return 'ingen';
+  if (fare.niva !== null && fare.niva >= 4) return 'ingen';
+  return fare.niva === 3 || celleVent(byte) ? 'dempet' : 'farge';
 }
 
 /** Paths below /snoboms/data/. */
 export const FILER = {
   meta: 'meta.json', steder: 'steder.json', prognose: 'prognose.json', varsom: 'varsom.json', obs: 'obs.json',
-  treff: 'treff.json', celler: 'celler.json', cellerBin: 'celler.bin', profil: (id: string) => `profil/${id}.json`,
+  treff: 'treff.json', omrader: 'omrader.json', celler: 'celler.json',
+  celleDag: (dato: Dato) => `celler/${dato}.bin`, profil: (id: string) => `profil/${id}.json`,
 } as const;

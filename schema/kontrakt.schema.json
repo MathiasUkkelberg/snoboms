@@ -330,6 +330,33 @@
       "number",
       "null"
      ]
+    },
+    "ferje": {
+     "type": "boolean"
+    },
+    "skog": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "ha": {
+         "type": "number"
+        },
+        "hoyde": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "ha",
+        "hoyde"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Stormdag: hectares of 18–42° slope with trees at 300–900 m within 1.5 km, and their median height. null = none."
     }
    },
    "required": [
@@ -399,6 +426,33 @@
       "number",
       "null"
      ]
+    },
+    "ferje": {
+     "type": "boolean"
+    },
+    "skog": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "ha": {
+         "type": "number"
+        },
+        "hoyde": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "ha",
+        "hoyde"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Stormdag: hectares of 18–42° slope with trees at 300–900 m within 1.5 km, and their median height. null = none."
     },
     "navn": {
      "type": "string"
@@ -985,6 +1039,7 @@
    "type": "string",
    "enum": [
     "NYSNO",
+    "LOSSNO",
     "KALDT_TORT",
     "GOD_SALE",
     "SOL",
@@ -1023,6 +1078,14 @@
     },
     "vindFra": {
      "$ref": "#/definitions/Himmelretning"
+    },
+    "modus": {
+     "type": "string",
+     "enum": [
+      "blatur",
+      "stormdag",
+      "varfore"
+     ]
     }
    },
    "required": [
@@ -1030,7 +1093,7 @@
     "retning"
    ],
    "additionalProperties": false,
-   "description": "tall: cm, m/s, °C or mm depending on kode. siden: \"siden onsdag\". vindFra: wind direction, as information, never a tip."
+   "description": "tall: cm, m/s, °C or mm depending on kode. siden: \"siden onsdag\". vindFra: wind direction, as information, never a tip. LOSSNO: tall = loose snow left now, siden = the day the latest snowfall began. NYSNO is only for the last 72 h and has no siden. modus: a reason that belongs to that mode only (sun doesn't explain the chance). Missing = explains the chance, shown in every mode."
   },
   "Vent": {
    "type": "string",
@@ -1410,7 +1473,7 @@
      ]
     }
    ],
-   "description": "sjanse is the one number we show, the same everywhere: calibrated, then pulled towards normal as lead time and spread grow. Danger never changes it; danger changes `faktor`. The web reads `rangering` only through rangeringNa() and rangverdi(). modus holds sort values 0–100. Only pudder is a chance (= sjanse). The others are never shown as a percentage. modus null = not relevant this season, or missing data."
+   "description": "sjanse is the one number we show, the same everywhere: calibrated, then pulled towards normal as lead time and spread grow. Danger never changes it; danger changes `faktor`. The web reads `rangering` only through rangeringNa() and rangverdi(). modus holds sort values 0–100. Only pudder is a chance (= sjanse). The others are never shown as a percentage. modus null = not relevant this season, or missing data. 0 outside pudder = the day doesn't meet that mode's conditions: not in its list."
   },
   "StedPrognose": {
    "type": "object",
@@ -1423,13 +1486,24 @@
      "items": {
       "$ref": "#/definitions/StedDag"
      }
+    },
+    "besteDag": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Dato"
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [
     "hoyde",
     "dager"
    ],
-   "additionalProperties": false
+   "additionalProperties": false,
+   "description": "hoyde: the height the numbers are valid for. besteDag: a day must stand out on the chance BEFORE the pull towards normal (the shown chance drifts towards normal, so a bad place would always look best on day 8). Among those, near and sure days count more. null = no day stands out. Show it only when rangeringNa() ranks that day."
   },
   "Prognose": {
    "type": "object",
@@ -1529,7 +1603,7 @@
     "spenn"
    ],
    "additionalProperties": false,
-   "description": "6 days back, today, 8 ahead. lag from the ground up; null = missing data. spenn: likely total height, low and high."
+   "description": "6 days back, today, 8 ahead. lag from the ground up; null = missing data. spenn: likely total height, low and high. The layers add up to `sale`. vindpakket and skare are drawn from what the model says was lost to wind or refroze: an ASSUMED thickness, a picture of the model and not of a dug pit. The page says so."
   },
   "Profil": {
    "type": "object",
@@ -1663,10 +1737,138 @@
    ],
    "additionalProperties": false
   },
+  "OmradeDag": {
+   "type": "object",
+   "properties": {
+    "dato": {
+     "$ref": "#/definitions/Dato"
+    },
+    "sjanse": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Sjanse"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "nysno": {
+     "$ref": "#/definitions/Tall"
+    },
+    "vind": {
+     "$ref": "#/definitions/Tall"
+    },
+    "temp": {
+     "$ref": "#/definitions/Tall"
+    },
+    "regn": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "sprik": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Sprik"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "dato",
+    "sjanse",
+    "nysno",
+    "vind",
+    "temp",
+    "regn",
+    "sprik"
+   ],
+   "additionalProperties": false,
+   "description": "Medians over the places in the area (every place that isn't avvist and has data; at least 3, else the area is left out)."
+  },
+  "Omrade": {
+   "type": "object",
+   "properties": {
+    "region": {
+     "type": "number"
+    },
+    "navn": {
+     "type": "string"
+    },
+    "antall": {
+     "type": "number"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/OmradeDag"
+     }
+    },
+    "retning": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "bedre",
+      "likt",
+      "verre",
+      null
+     ]
+    },
+    "besteDag": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Dato"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "region",
+    "navn",
+    "antall",
+    "dager",
+    "retning",
+    "besteDag"
+   ],
+   "additionalProperties": false,
+   "description": "retning is judged on the chance before the pull towards normal, besteDag by the same rule as StedPrognose.besteDag. null = can't say."
+  },
+  "OmraderFil": {
+   "type": "object",
+   "properties": {
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "omrader": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Omrade"
+     }
+    }
+   },
+   "required": [
+    "kjort",
+    "omrader"
+   ],
+   "additionalProperties": false
+  },
   "CellerMeta": {
    "type": "object",
    "properties": {
     "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "hentet": {
      "$ref": "#/definitions/Tid"
     },
     "versjon": {
@@ -1684,12 +1886,13 @@
    },
    "required": [
     "kjort",
+    "hentet",
     "versjon",
     "antall",
     "dager"
    ],
    "additionalProperties": false,
-   "description": "celler.bin: Uint8, day by day (dager), inside a day in index order. Length = antall × dager.length. celler-index: little-endian, arrays one after another, N = antall:   gts Uint32[N] ascending · hoyde Uint16[N] (m) · region Uint16[N] (Varsom id, 9001 = Sweden) · heng Uint8[8·N] (% per RETNINGER) Cell centre in EPSG:25833: x = (gts % 1195)·1000 − 74500, y = 7999500 − floor(gts / 1195)·1000. The web refuses to draw if versjon or a length doesn't match."
+   "description": "hentet: when NVE's data for the cells was last fetched live, for the whole set. It may be older than the run. No celler.json = no terrain scan now. Another kjort than meta.json = mixed runs: don't draw."
   },
   "Kalibrering": {
    "type": "object",
@@ -2021,6 +2224,30 @@
         "items": {
          "type": "boolean"
         }
+       },
+       "sky": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "vindTopp": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "blatur": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "stormdag": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
        }
       },
       "required": [
@@ -2268,6 +2495,147 @@
       "dag",
       "modus",
       "varsom"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "ferskhetCeller": {
+   "$comment": "(meta: Meta, celler: CellerMeta, na: Date) => Ferskhet",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "meta": {
+       "$ref": "#/definitions/Meta"
+      },
+      "celler": {
+       "$ref": "#/definitions/CellerMeta"
+      },
+      "na": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     "required": [
+      "meta",
+      "celler",
+      "na"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "celleRegion": {
+   "$comment": "(region: number) => number",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "region": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "region"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "celleVillrein": {
+   "$comment": "(region: number) => boolean",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "region": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "region"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "celleSjanse": {
+   "$comment": "(byte: number) => Sjanse | null",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "byte": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "byte"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "celleVent": {
+   "$comment": "(byte: number) => boolean",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "byte": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "byte"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "CelleVisning": {
+   "type": "string",
+   "enum": [
+    "farge",
+    "dempet",
+    "ingen"
+   ],
+   "description": "farge   the snow colour dempet  the snow colour broken up by a pattern: official level 3, or rule 5 (vent) in the cell ingen   no snow colour: level 4–5, warning not fetched, unknown region, missing chance, or data that is too old alt: from ferskhetCeller(). Steep and gentle slopes lie in the same cell, so the official level always stands on the map beside the colours, and first in the panel for a tapped slope."
+  },
+  "celleVisning": {
+   "$comment": "(byte: number, fare: Fare | null, alt: Ferskhet) => CelleVisning",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "byte": {
+       "type": "number"
+      },
+      "fare": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Fare"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "alt": {
+       "$ref": "#/definitions/Ferskhet"
+      }
+     },
+     "required": [
+      "byte",
+      "fare",
+      "alt"
      ],
      "additionalProperties": false
     }
