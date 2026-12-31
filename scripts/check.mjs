@@ -1,6 +1,7 @@
 // npm run check. Runs every gate in porter.json that is active in the current phase, and says which are not.
 // An active gate fails if a needed file is missing, if it fails, or if it tested nothing.
-// Options: --porter <file> (another list), --kun id,id (only these; the build runs too if they need it).
+// Options: --porter <file> (another list), --fase N (instead of the file's phase), --kun id,id (only these, plus whatever
+// they need: `trenger` names the gate that makes it, which must stand earlier in the list).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -8,10 +9,17 @@ import { fileURLToPath } from 'node:url';
 
 const rot = fileURLToPath(new URL('..', import.meta.url));
 const valg = (navn) => (process.argv.includes(navn) ? process.argv[process.argv.indexOf(navn) + 1] : undefined);
-const { fase, porter } = JSON.parse(readFileSync(valg('--porter') ? resolve(valg('--porter')) : join(rot, 'scripts/porter.json'), 'utf8'));
+const liste = JSON.parse(readFileSync(valg('--porter') ? resolve(valg('--porter')) : join(rot, 'scripts/porter.json'), 'utf8'));
+const { porter } = liste;
+const fase = process.argv.includes('--fase') ? Number(valg('--fase')) : liste.fase;
+if (!Number.isInteger(fase) || fase < 0 || (process.argv.includes('--fase') && !/^\d+$/.test(valg('--fase') ?? ''))) {
+  console.error('the phase must be a whole number, 0 or more');
+  process.exit(2);
+}
 const kun = valg('--kun')?.split(',');
 if (kun) for (const id of kun) if (!porter.some((p) => p.id === id)) { console.error(`no gate called ${id}`); process.exit(2); }
-if (kun && porter.some((p) => kun.includes(p.id) && p.trenger === 'build')) kun.push('build');
+// What a chosen gate needs runs too.
+if (kun) for (const id of kun) { const t = porter.find((p) => p.id === id)?.trenger; if (t && !kun.includes(t)) kun.push(t); }
 
 const py = existsSync(join(rot, '.venv/bin/python')) ? join(rot, '.venv/bin/python') : 'python';
 const rapporter = join(rot, '.check/rapport');
@@ -19,7 +27,7 @@ rmSync(rapporter, { recursive: true, force: true });
 mkdirSync(rapporter, { recursive: true });
 
 const miljo = { ...process.env, NO_COLOR: '1' };
-for (const k of ['FORCE_COLOR', 'SNOBOMS_TEST', 'SNOBOMS_UT']) delete miljo[k];
+for (const k of ['FORCE_COLOR', 'SNOBOMS_TEST', 'SNOBOMS_UT', 'SNOBOMS_DATA', 'SNOBOMS_BRUDD']) delete miljo[k];
 
 const kjor = (kommando, ekstra = {}) =>
   spawnSync(kommando[0], kommando.slice(1), { cwd: rot, env: { ...miljo, ...ekstra }, encoding: 'utf8', timeout: 900_000, maxBuffer: 64 * 1024 * 1024 });
@@ -51,7 +59,7 @@ const TELLERE = {
 let bestatt = 0;
 let feilet = 0;
 let inaktive = 0;
-let byggFeilet = false;
+const feilede = new Set();
 
 for (const port of porter) {
   if (kun && !kun.includes(port.id)) continue;
@@ -68,7 +76,7 @@ for (const port of porter) {
 
   const mangler = (port.krever ?? []).filter((f) => !existsSync(join(rot, f)));
   if (mangler.length) grunner.push(`missing: ${mangler.join(', ')}`);
-  else if (port.trenger === 'build' && byggFeilet) grunner.push('the build failed, so there is nothing to test');
+  else if (port.trenger && feilede.has(port.trenger)) grunner.push(`${port.trenger} failed, so there is nothing to test`);
   else {
     // Never test an old build.
     if (port.id === 'build') rmSync(join(rot, 'dist'), { recursive: true, force: true });
@@ -93,7 +101,7 @@ for (const port of porter) {
   const info = [antall === null ? null : `${antall} tested`, `${((Date.now() - start) / 1000).toFixed(1)} s`].filter(Boolean).join(', ');
   if (grunner.length) {
     feilet++;
-    if (port.id === 'build') byggFeilet = true;
+    feilede.add(port.id);
     console.log(`FAIL      ${port.id}  ${grunner.join('; ')}  (${info})`);
     const linjer = ut.replaceAll(rot, '').trim().split('\n').filter((l) => l.trim() && !l.startsWith('TESTET:'));
     for (const l of linjer.slice(-150)) console.log(`            ${l}`);

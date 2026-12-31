@@ -1,0 +1,229 @@
+"""The whole pipeline offline: contract, repeatability, dead sources, the ranking table, the archive. Also the
+transport. No network."""
+import datetime as dt
+import json
+import time
+from pathlib import Path
+
+import jsonschema
+import numpy as np
+import pytest
+
+from pipeline import kjor
+from pipeline.kilder import nett as nettmodul
+from pipeline.kilder.nett import Feil, Nett, Svar
+from pipeline.kilder.opptak import Opptak
+
+ROT = Path(__file__).resolve().parents[2]
+OPPTAK = ROT / "tests" / "fixtures" / "pipeline"
+NA = "2026-12-31T15:45:00Z"
+SKJEMA = json.loads((ROT / "schema" / "kontrakt.schema.json").read_text(encoding="utf-8"))
+TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "treff": "Treff"}
+
+
+def valider(obj, type_):
+    skjema = {"definitions": SKJEMA["definitions"]}
+    skjema |= {"type": "array", "items": {"$ref": "#/definitions/Sted"}} if type_ == "Sted" else {"$ref": f"#/definitions/{type_}"}
+    jsonschema.Draft7Validator(skjema).validate(obj)
+
+
+def kjoer(ut: Path, *ekstra: str) -> int:
+    return kjor.main(["--ut", str(ut), "--opptak", str(OPPTAK), "--na", NA, *ekstra])
+
+
+def les(ut: Path, navn: str):
+    return json.loads((ut / f"{navn}.json").read_text(encoding="utf-8"))
+
+
+def innhold(mappe: Path) -> dict:
+    return {str(f.relative_to(mappe)): f.read_bytes() for f in sorted(mappe.rglob("*")) if f.is_file()}
+
+
+@pytest.fixture(scope="module")
+def normal(tmp_path_factory):
+    mappe = tmp_path_factory.mktemp("normal")
+    t0 = time.monotonic()
+    assert kjoer(mappe / "data", "--arkiv", str(mappe / "arkiv")) == 0
+    return mappe, time.monotonic() - t0
+
+
+def test_output_follows_the_contract_and_holds_approved_places_only(normal):
+    ut = normal[0] / "data"
+    for navn, type_ in TYPER.items():
+        valider(les(ut, navn), type_)
+    steder = les(ut, "steder")
+    valider(steder, "Sted")
+    assert steder and all(s["status"] == "godkjent" and "merknad" not in s for s in steder)
+    prognose, meta, v = les(ut, "prognose"), les(ut, "meta"), les(ut, "varsom")
+    assert set(prognose["steder"]) == {s["id"] for s in steder}
+    assert meta["fixture"] is True and [k["id"] for k in meta["kilder"]] == ["nve-gts", "ecmwf", "varsom"]
+    assert meta["kjort"] == prognose["kjort"] == v["kjort"] == NA
+    assert prognose["dager"][0] == "2026-12-31" and len(prognose["dager"]) == 9
+    assert {r["id"] for r in v["regioner"]} == {s["varsomRegion"] for s in steder if s["varsomRegion"]}
+    dager = [d for s in prognose["steder"].values() for d in s["dager"]]
+    assert all(d["sjanse"] is not None and d["sprik"] and d["vind"] is not None and d["temp"] is not None for d in dager)
+
+
+def test_web_normal_is_this_output(normal):
+    """Everyone builds on tests/fixtures/web/normal/. Regenerate it (see lag_web.py) when the model or a source changes."""
+    assert innhold(normal[0] / "data") == innhold(ROT / "tests" / "fixtures" / "web" / "normal")
+
+
+def test_two_runs_are_byte_identical_and_quick(normal, tmp_path):
+    assert kjoer(tmp_path / "data", "--arkiv", str(tmp_path / "arkiv")) == 0
+    assert innhold(tmp_path / "data") == innhold(normal[0] / "data")
+    assert innhold(tmp_path / "arkiv") == innhold(normal[0] / "arkiv")
+    assert normal[1] < 30
+
+
+def test_the_archive_has_every_place_and_only_approved_ones_are_ranked(normal, tmp_path):
+    fil = normal[0] / "arkiv" / "2026" / "2026-12-31.json"
+    dag = json.loads(fil.read_text(encoding="utf-8"))
+    valider(dag, "ArkivDag")
+    fakta = {f["id"]: f for f in json.loads((OPPTAK / "steder.json").read_text(encoding="utf-8"))}
+    assert set(dag["steder"]) == {i for i, f in fakta.items() if f["status"] != "avvist"}
+    ikke = [i for i in dag["steder"] if fakta[i]["status"] != "godkjent"]
+    assert ikke and not any(any(dag["steder"][i]["rangert"]) for i in ikke)
+    assert all(len(dag["steder"][ikke[0]][k]) == 9 for k in ("score", "sjanse", "losSno", "niva", "rangert", "sprik"))
+    foer = fil.read_bytes()
+    assert kjoer(tmp_path / "data", "--arkiv", str(normal[0] / "arkiv")) == 0 and fil.read_bytes() == foer   # never overwritten
+
+
+@pytest.mark.parametrize("art", ["500", "tidsavbrudd", "soppel", "tom"])
+@pytest.mark.parametrize("kilde", ["nve-gts", "ecmwf", "varsom"])
+def test_a_dead_source_with_and_without_cache(tmp_path, kilde, art):
+    cache, ut = tmp_path / "cache", tmp_path / "data"
+    assert kjoer(ut, "--cache", str(cache)) == 0
+    assert kjoer(ut, "--cache", str(cache), "--brudd", f"{kilde}={art}", "--arkiv", str(tmp_path / "a")) == 0
+    st = {k["id"]: k for k in les(ut, "meta")["kilder"]}
+    assert not st[kilde]["ok"] and st[kilde]["hentet"] == NA and st[kilde]["feil"]
+    assert all(s["ok"] for i, s in st.items() if i != kilde)
+    assert (tmp_path / "a").exists() == (kilde != "nve-gts")     # old NVE data is not archived as today's forecast
+
+    ny = tmp_path / "uten"
+    kode = kjoer(ny, "--brudd", f"{kilde}={art}")
+    if kilde == "nve-gts":
+        assert kode == 1 and not ny.exists()
+        return
+    assert kode == 0
+    st = {k["id"]: k for k in les(ny, "meta")["kilder"]}
+    assert st[kilde]["hentet"] is None
+    steder = {s["id"]: s for s in les(ny, "steder")}
+    for i, p in les(ny, "prognose")["steder"].items():
+        for q, d in enumerate(p["dager"]):
+            if kilde == "ecmwf" and q >= 5:                      # NVE's wind stops at day 4
+                assert d["sjanse"] is None and not d["rangering"]["rangert"]
+            if kilde == "varsom" and steder[i]["land"] == "NO":
+                assert d["fare"]["status"] == ("mangler" if q < 2 else "ikke-vurdert") and d["fare"]["niva"] is None
+                assert q >= 2 or d["rangering"] == {"rangert": False, "hvorforIkke": "mangler-varsel"}
+
+
+def test_without_label_plus_9_day_8_has_no_number(tmp_path, monkeypatch):
+    ekte = Opptak.__init__
+
+    def kort(self, mappe):
+        ekte(self, mappe)
+        n = (dt.date(2027, 1, 8) - dt.date.fromisoformat(self.nve["start"])).days + 1
+        self.nve["themes"] = {t: {c: v[:n] for c, v in celler.items()} for t, celler in self.nve["themes"].items()}
+
+    monkeypatch.setattr(Opptak, "__init__", kort)
+    assert kjoer(tmp_path / "data") == 0
+    assert les(tmp_path / "data", "meta")["kilder"][0]["ok"]
+    for p in les(tmp_path / "data", "prognose")["steder"].values():
+        assert p["dager"][7]["sjanse"] is not None and p["dager"][8]["sjanse"] is None
+        assert not p["dager"][8]["rangering"]["rangert"]
+
+
+def test_offline_never_touches_the_live_cache_or_archive(tmp_path):
+    for flagg, sti in (("--cache", kjor.CACHE), ("--arkiv", kjor.ARKIV)):
+        with pytest.raises(SystemExit):
+            kjoer(tmp_path / "data", flagg, str(sti))
+
+
+def test_only_a_data_folder_is_replaced(tmp_path):
+    (tmp_path / "viktig.txt").write_text("ikke slett")
+    assert kjoer(tmp_path) == 1 and (tmp_path / "viktig.txt").exists()
+
+
+def test_brudd_can_come_from_the_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("SNOBOMS_BRUDD", "ecmwf=500,varsom=tom")
+    assert kjoer(tmp_path / "data") == 0
+    assert [k["ok"] for k in les(tmp_path / "data", "meta")["kilder"]] == [True, False, False]
+
+
+# ───────── The ranking table ─────────
+
+def fare(status, niva=None):
+    return {"status": status, "niva": niva}
+
+
+@pytest.mark.parametrize("status,niva,tur,bratt", [
+    ("varslet", 1, 1, 1), ("varslet", 2, 1, 1), ("varslet", 3, 0.7, "faregrad"), ("varslet", 4, "faregrad", "faregrad"),
+    ("varslet", 5, "faregrad", "faregrad"), ("tendens", 2, 0.9, "bratt-uten-varsel"), ("tendens", 3, 0.7, "faregrad"),
+    ("tendens", 4, "faregrad", "faregrad"), ("ikke-vurdert", None, 0.9, "bratt-uten-varsel"),
+    ("utenfor-norge", None, 0.9, "bratt-uten-varsel"), ("mangler", None, "mangler-varsel", "mangler-varsel"),
+])
+def test_every_cell_of_the_table(status, niva, tur, bratt):
+    for type_, ventet in (("tur", tur), ("heis", tur), ("bratt", bratt)):
+        svar = kjor.forventet(type_, fare(status, niva), False, 60)
+        assert svar == ({"rangert": False, "hvorforIkke": ventet} if isinstance(ventet, str) else {"rangert": True, "faktor": ventet})
+
+
+def test_closed_periods_may_cross_new_year():
+    nyttaar = [{"fra": "12-15", "til": "02-01"}]
+    assert kjor.er_stengt(nyttaar, "2026-12-31") and kjor.er_stengt(nyttaar, "2027-02-01") and not kjor.er_stengt(nyttaar, "2027-02-02")
+    assert not kjor.er_stengt([{"fra": "05-01", "til": "06-15"}], "2026-12-31")
+
+
+def test_a_broken_table_stops_the_run_and_nothing_is_written(tmp_path, monkeypatch):
+    ekte = kjor.m.lag_sted
+
+    def snill(*a):
+        prognose, score = ekte(*a)
+        prognose["dager"][0]["rangering"] = {"rangert": True, "faktor": 1}
+        prognose["dager"][0]["fare"] = {**prognose["dager"][0]["fare"], "status": "varslet", "niva": 4}
+        return prognose, score
+
+    monkeypatch.setattr(kjor.m, "lag_sted", snill)
+    assert kjoer(tmp_path / "data", "--arkiv", str(tmp_path / "arkiv")) == 1
+    assert not (tmp_path / "data").exists() and not (tmp_path / "arkiv").exists()
+
+
+# ───────── Transport ─────────
+
+def test_retries_are_bounded_and_back_off():
+    kall, ventet = [], []
+
+    def nede(*a, **k):
+        kall.append(1)
+        return Svar(503)
+
+    with pytest.raises(Feil):
+        Nett(nede, sov=ventet.append).hent("ecmwf", "GET", "u", forsok=5)
+    assert len(kall) == 5 and len(ventet) == 4 and ventet[3] > ventet[0] * 3
+    ferdig = Nett(lambda *a, **k: Svar(404), sov=ventet.append).hent("varsom", "GET", "u")
+    assert ferdig.status == 404
+
+
+def test_live_requests_identify_themselves(monkeypatch):
+    sett = {}
+
+    def spor(self, metode, url, **kw):
+        sett.update(self.headers)
+        r = type("R", (), {"status_code": 200, "content": b"{}", "headers": {}})
+        return r()
+
+    monkeypatch.setattr(nettmodul.requests.Session, "request", spor)
+    Nett(sov=lambda _: None).hent("varsom", "GET", "https://example.invalid/")
+    assert sett["User-Agent"] == "snoboms (+https://github.com/MathiasUkkelberg/snoboms)"
+
+
+def test_an_unknown_brudd_is_refused():
+    with pytest.raises(ValueError):
+        Nett(brudd={"regobs": "500"})
+
+
+def test_no_nan_reaches_a_file(normal):
+    for navn in ("prognose", "varsom", "meta"):
+        assert "NaN" not in (normal[0] / "data" / f"{navn}.json").read_text(encoding="utf-8")
+    assert np.isfinite(les(normal[0] / "data", "prognose")["steder"]["snota"]["hoyde"])

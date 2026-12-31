@@ -1,10 +1,11 @@
-"""Builds web/, ulovlig/, prototype/ and historikk/ from the freeze of 31 December 2026 and the recorded warnings.
+"""Builds web/sikkerhet, web/rart, ulovlig/, prototype/ and historikk/.
 
     .venv/bin/python tests/fixtures/lag_web.py
 
 Needs ../inputs (outside the repo), so it runs on the build machine only; the output is committed. Every file is
 validated against schema/kontrakt.schema.json, and every file in ulovlig/ must be rejected.
-THIS IS NOT THE MODEL. web/normal/ repeats the prototype's numbers with simple stand-ins for reasons and layers.
+web/normal/ is NOT built here: it is the pipeline's own offline output,
+    .venv/bin/python -m pipeline.kjor --ut tests/fixtures/web/normal --opptak tests/fixtures/pipeline --na 2026-12-31T15:45:00Z
 """
 import contextlib
 import copy
@@ -12,34 +13,22 @@ import datetime as dt
 import gzip
 import hashlib
 import json
-import math
 import shutil
-import struct
 import sys
 from pathlib import Path
-from urllib.parse import quote
-from zoneinfo import ZoneInfo
 
-import numpy as np
 from jsonschema import Draft7Validator
-from pyproj import Transformer
 
 sys.dont_write_bytecode = True
 FX = Path(__file__).resolve().parent
 ROT = FX.parents[1]                       # site/
 INN = ROT.parent / "inputs"
 FRYS = INN / "data" / "raw_2026-12-31"
-sys.path.insert(0, str(INN / "reference"))
-import model  # noqa: E402  the prototype's pure model, only for the profile strip
 
-OSLO, UTC = ZoneInfo("Europe/Oslo"), dt.timezone.utc
-RETNINGER = ["N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"]
+UTC = dt.timezone.utc
 I_DAG = dt.date(2026, 12, 31)
 DAGER = [I_DAG + dt.timedelta(i) for i in range(9)]
 KREDIT = "Varsler fra Snøskredvarslingen i Norge og www.varsom.no"
-# When the answers were fetched (freeze: its own stamp; Regobs: recorded for these fixtures, Varsom: normal_hentet.json).
-HENTET_FRYS = "2026-12-31T14:42:05Z"
-HENTET_REGOBS = "2026-12-31T15:01:04Z"   # when the recorded answer was written to disk
 # Looked up 2026-12-31 (Kartverket stedsnavn: Snota; Wikidata: Åreskutan). Synthetic places borrow these.
 SNOTA, ARESKUTAN = (62.85798, 9.09577), (63.43083, 13.09306)
 # Placeholder for synthetic places. Kept in one spot so nobody mistakes them for real ones.
@@ -61,85 +50,6 @@ def z(t: dt.datetime) -> str:
     return t.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def oslo(tekst: str) -> str:
-    return z(dt.datetime.fromisoformat(tekst).replace(tzinfo=OSLO))
-
-
-def heltall(x):
-    return None if x is None else int(round(x))
-
-
-def avrund(x, n=1):
-    return None if x is None else round(float(x), n)
-
-
-# ───────── Regions ─────────
-
-REG_RAA = les(INN / "data" / "varsom_regioner.json")
-REG_NAVN = {r["Id"]: (r["Name"], r["TypeName"]) for r in REG_RAA}
-
-
-def region_av(lat, lon):
-    for r in REG_RAA:
-        for ring in r["Polygon"]:
-            p = [tuple(map(float, s.split(","))) for s in ring.split()]          # "lat,lon"
-            inne = False
-            for (a, b), (c, d) in zip(p, p[-1:] + p[:-1]):
-                if (a > lat) != (c > lat) and lon < (d - b) * (lat - a) / (c - a) + b:
-                    inne = not inne
-            if inne:
-                return r["Id"]
-    return None
-
-
-# ───────── Warnings ─────────
-
-def lenke_varsom(region, dato):
-    return f"https://www.varsom.no/snoskred/varsling/varsel/{quote(REG_NAVN[region][0])}/{dato}"
-
-
-def hoydeband(p):
-    kode, a, b = p.get("ExposedHeightFill"), p.get("ExposedHeight1"), p.get("ExposedHeight2")
-    if kode == 1:
-        return {"type": "over", "fra": a}
-    if kode == 2:
-        return {"type": "under", "til": a}
-    if kode == 3:
-        return {"type": "over-og-under", "over": a, "under": b}
-    if kode == 4:
-        return {"type": "mellom", "fra": b, "til": a}
-    return None
-
-
-def varsom_tekst(w):
-    def t(x):
-        x = (x or "").strip()
-        return x or None
-
-    problemer = []
-    for p in w.get("AvalancheProblems") or []:
-        himmel = [r for r, bit in zip(RETNINGER, p.get("ValidExpositions") or "") if bit == "1"]
-        problemer.append({"type": p["AvalancheProblemTypeName"].strip(), "arsak": t(p.get("AvalCauseName")),
-                          "sannsynlighet": t(p.get("AvalProbabilityName")), "utloser": t(p.get("AvalTriggerSimpleName")),
-                          "storrelse": t(p.get("DestructiveSizeExtName")), "utbredelse": t(p.get("AvalPropagationName")),
-                          "himmelretninger": himmel or None, "hoyde": hoydeband(p)})
-    nod = t(w.get("EmergencyWarning"))
-    return {"nivaNavn": t(w.get("DangerLevelName")), "hovedbudskap": w["MainText"],
-            "nodvarsel": None if nod in ("Ikke gitt", "Not given") else nod,
-            "rad": [a["Text"] for a in w.get("AvalancheAdvices") or [] if a.get("Text")], "problemer": problemer}
-
-
-def fare_for(region, dato, raa):
-    if region is None:
-        return {"status": "utenfor-norge", "niva": None, "region": None, "publisert": None, "lenke": "https://lavinprognoser.se/"}
-    w = raa[region]["nb"].get(dato)
-    lenke = lenke_varsom(region, dato)
-    if w is None or w["DangerLevel"] == "0":
-        return {"status": "ikke-vurdert", "niva": None, "region": region, "publisert": None, "lenke": lenke}
-    return {"status": "tendens" if w["IsTendency"] else "varslet", "niva": int(w["DangerLevel"]), "region": region,
-            "publisert": oslo(w["PublishTime"]), "lenke": lenke}
-
-
 # The ranking table, written out (ops/specs/phase-0.md §10, "warning fetched ≤ 12 h ago").
 def rangering(fare, type_, har_data, mangler_dag=True):
     status, niva = fare["status"], fare["niva"]
@@ -157,219 +67,6 @@ def rangering(fare, type_, har_data, mangler_dag=True):
     if status == "tendens":
         return {"rangert": True, "faktor": 0.7 if niva == 3 else 0.9}
     return {"rangert": True, "faktor": 0.9}
-
-
-def tom_dag(dato, fare, type_):
-    return {"dato": str(dato), "fare": fare, "vent": None, "losSno": None, "sale": None, "nysno24": None, "nysno72": None,
-            "nysnoDag": None, "temp": None, "vind": None, "vindFra": None, "sky": None, "sprik": None, "grunner": [],
-            "sjanse": None, "modus": {"pudder": None, "blatur": None, "stormdag": None, "varfore": None},
-            "rangering": rangering(fare, type_, False, dato <= I_DAG + dt.timedelta(1))}
-
-
-# ───────── Weather at a height, 12 UTC ─────────
-
-class Ecmwf:
-    def __init__(self):
-        self.g = np.load(FRYS / "ecmwf_grid.npz")
-        self.x = np.load(FRYS / "ecmwf_extra_grid.npz")
-        self.tider = {str(t)[:13]: i for i, t in enumerate(self.g["times"])}
-        assert [str(t) for t in self.g["times"]] == [str(t) for t in self.x["times"]]
-        self.la, self.lo = self.g["LA"], self.g["LO"]
-
-    def ved(self, lat, lon, hoyde, dato):
-        i = self.tider.get(f"{dato}T12")
-        if i is None:
-            return None
-        a, b = (self.la[0] - lat) / 0.25, (lon - self.lo[0]) / 0.25
-        r, c, fa, fb = int(a), int(b), a - int(a), b - int(b)
-
-        def v(f, n):
-            m = f[n][i, r:r + 2, c:c + 2]
-            return float((m * np.outer([1 - fa, fa], [1 - fb, fb])).sum())
-
-        gh = [v(self.x, f"gh{p}") for p in (925, 850, 700)]
-        u = np.interp(hoyde, gh, [v(self.g, f"u{p}") for p in (925, 850, 700)])
-        w = np.interp(hoyde, gh, [v(self.g, f"v{p}") for p in (925, 850, 700)])
-        t = np.interp(hoyde, gh, [v(self.x, f"t{p}") for p in (925, 850, 700)]) - 273.15
-        return {"temp": round(float(t), 1), "vind": round(float(math.hypot(u, w)), 1),
-                "vindFra": int(round(math.degrees(math.atan2(-u, -w)))) % 360, "sky": int(round(min(1, max(0, v(self.g, "tcc"))) * 100))}
-
-
-# ───────── web/normal ─────────
-
-def grunner(d, rrl):
-    """Thresholds chosen for the fixture, not taken from the model."""
-    ut = []
-    def g(kode, retning, tall=None, **kw):
-        ut.append({"kode": kode, "retning": retning, **({} if tall is None else {"tall": tall}), **kw})
-    if rrl is not None and rrl >= 1 and (d["sale"] or 0) > 0:
-        g("REGN", "mot", round(rrl, 1))
-    if d["vind"] is not None and d["vind"] > 10:
-        g("VINDSKADE", "mot", d["vind"], vindFra=RETNINGER[int((d["vindFra"] + 22.5) // 45) % 8])
-    if (d["nysno72"] or 0) >= 10:
-        g("NYSNO", "for", d["nysno72"])
-    if d["sale"] is not None and d["sale"] < 30:
-        g("TYNT_DEKKE", "mot", d["sale"])
-    if d["losSno"] is not None and d["losSno"] < 5:
-        g("LITE_LOSSNO", "mot", d["losSno"])
-    if d["temp"] is not None and d["temp"] <= -15:
-        g("STERK_KULDE", "mot", d["temp"])
-    elif d["temp"] is not None and d["temp"] <= -5:
-        g("KALDT_TORT", "for", d["temp"])
-    if d["vind"] is not None and d["vind"] < 5:
-        g("LITE_VIND", "for", d["vind"])
-    return ut
-
-
-def normal():
-    spots = les(FRYS / "spots.json")
-    rank = {(r["navn"], r["omrade"]): r for r in les(FRYS / "ranking.json")}
-    inn = {(s["navn"], s["omrade"]): s for s in les(FRYS / "model_inputs.json.gz")["spots"]}
-    assert len({(s["navn"], s["omrade"]) for s in spots}) == len(spots), "join key is not unique"
-    start = dt.date.fromisoformat(les(FRYS / "model_inputs.json.gz")["start"])
-    i0 = (I_DAG - start).days
-    nve = les(FRYS / "nve_spots_ranking.json.gz")["themes"]
-    extra = les(FRYS / "nve_spots_extra.json.gz")["themes"]
-    params = les(FRYS / "params.json")
-    ec = Ecmwf()
-
-    land = {s["id"]: "SE" if region_av(s["lat"], s["lon"]) is None else "NO" for s in spots}
-    region = {s["id"]: region_av(s["lat"], s["lon"]) for s in spots}
-
-    # warnings, as published: all regions with a place or a cell
-    hentet = les(FX / "kilder/varsom/normal_hentet.json")
-    raa = {}
-    for r in sorted({int(k.split("_")[0]) for k in hentet}):
-        raa[r] = {lang: {dt.date.fromisoformat(w["ValidFrom"][:10]): w for w in les(FX / f"kilder/varsom/normal_{r}_{n}.json")}
-                  for lang, n in (("nb", 1), ("en", 2))}
-
-    steder, prognose, profiler, celler, publisert = [], {}, {}, {}, []
-    for s in spots:
-        key = (s["navn"], s["omrade"])
-        r, m = rank.get(key), inn.get(key)
-        hs = [v["z"] for v in s["heng"].values() if v["ha"] and v["z"] is not None]
-        steder.append({"id": s["id"], "navn": s["navn"], "type": s["type"], "omrade": s["omrade"], "land": land[s["id"]],
-                       "lat": s["lat"], "lon": s["lon"], "status": "sjekkes",
-                       **({"merknad": s["sjekk"]} if s["sjekk"] else {}), "parkering": None, "omtale": None, "anlegg": None,
-                       "vinterstengt": None, "hensyn": [], "stengt": [], "kilder": [], "kontrollert": None,
-                       "topp": s["topp_dem"], "skiHoyde": [min(hs), max(hs)] if hs else [s["topp_dem"], s["topp_dem"]],
-                       "heng": {k: v["ha"] for k, v in s["heng"].items()}, "kjoretid": None, "varsomRegion": region[s["id"]]})
-        hoyde = r["z"] if r else s["topp_dem"]
-        dager = []
-        for q, dato in enumerate(DAGER):
-            fare = fare_for(region[s["id"]], dato, raa)
-            if not r:
-                dager.append(tom_dag(dato, fare, s["type"]))
-                continue
-            i, cell = i0 + q, str(m["cell"])
-            ny = extra["sdfsw"][cell][1]
-            rrl = extra["rrl"][cell][1]
-            vaer = ec.ved(s["lat"], s["lon"], hoyde, dato) or {"temp": None, "vind": None, "vindFra": None, "sky": None}
-            sd = nve["sd"][cell][1][i]
-            sjanse = int(round(r["p"][q] * 100))
-            d = {"dato": str(dato), "fare": fare, "vent": None, "losSno": r["pool"][q],
-                 "sale": heltall(None if sd is None else sd * (1 + 0.0006 * (m["z"] - m["z_cell"]))),
-                 "nysno24": avrund(ny[i]), "nysno72": None if None in ny[i - 2:i + 1] else avrund(sum(ny[i - 2:i + 1])),
-                 "nysnoDag": avrund(ny[i + 1]) if i + 1 < len(ny) else None, **vaer, "sprik": None}
-            mest = max((x for x in (ny[i], ny[i + 1] if i + 1 < len(ny) else None) if x is not None), default=0)
-            regn = max((x for x in (rrl[i], rrl[i + 1] if i + 1 < len(rrl) else None) if x is not None), default=0)
-            if mest >= 30:                                                            # SAFETY rule 5
-                d["vent"] = "mye-nysno"
-            elif mest >= 20 and (vaer["vind"] is None or vaer["vind"] > 10):
-                d["vent"] = "nysno-og-vind"
-            elif regn >= 1 and (sd or 0) > 0:
-                d["vent"] = "regn-pa-sno"
-            d["grunner"] = grunner(d, rrl[i])
-            d.update(sjanse=sjanse, modus={"pudder": sjanse, "blatur": None, "stormdag": None, "varfore": None},
-                     rangering=rangering(fare, s["type"], True, q <= 1))
-            dager.append(d)
-        prognose[s["id"]] = {"hoyde": hoyde, "dager": dager}
-        publisert += [x["fare"]["publisert"] for x in dager if x["fare"]["publisert"]]
-        if r:
-            assert dager[0]["sale"] == r["base"], (s["id"], dager[0]["sale"], r["base"])
-            celler.setdefault(m["cell"], {"p": [d["sjanse"] for d in dager], "z": m["z_cell"]})
-
-        # profile strip: 6 days back, today, 8 ahead
-        lag_dager = []
-        states = model.run(m["rr"], m["tm"], m["sd"], m["wind"], m["z_cell"], m["z"], params) if m else None
-        for q in range(-6, 9):
-            lag = None
-            if states:
-                st, ny = states[i0 + q], extra["sdfsw"][str(m["cell"])][1][i0 + q]
-                total = int(round(st["base"]))
-                los = min(total, int(round(st["pool"])))
-                nysno = min(los, int(round(ny or 0)))
-                lag = [{"type": t, "cm": c} for t, c in (("gammel", total - los), ("los", los - nysno), ("nysno", nysno)) if c > 0]
-            lag_dager.append({"dato": str(I_DAG + dt.timedelta(q)), "prognose": q > 0, "lag": lag, "spenn": None})
-        profiler[s["id"]] = lag_dager
-
-    # observations: last 5 days
-    obs = []
-    for o in les(FX / "kilder/regobs/sok_14_dogn.json"):
-        x, sted, tid = o["SnowSurfaceObservation"], o["ObsLocation"], dt.datetime.fromisoformat(o["DtObsTime"])
-        if not x or tid.astimezone(OSLO).date() < I_DAG - dt.timedelta(4) or tid.astimezone(OSLO).date() > I_DAG:
-            continue
-        naer = []
-        for s in spots:
-            km = math.hypot((s["lat"] - sted["Latitude"]) * 111.2,
-                            (s["lon"] - sted["Longitude"]) * 111.2 * math.cos(math.radians(sted["Latitude"])))
-            if km <= 10:
-                naer.append({"sted": s["id"], "km": round(km, 1)})
-        obs.append({"id": o["RegId"], "tid": z(tid), "lat": round(sted["Latitude"], 5), "lon": round(sted["Longitude"], 5),
-                    "hoyde": sted["Height"], "region": sted["ForecastRegionTID"] or None,
-                    "fore": x["SkiConditionsTID"] // 10 if x["SkiConditionsTID"] else None,
-                    "overflate": x["SnowSurfaceName"] if x["SnowSurfaceTID"] else None,
-                    "nysno24": None if x["NewSnowDepth24"] is None else round(x["NewSnowDepth24"] * 100),
-                    "snodybde": None if x["SnowDepth"] is None else round(x["SnowDepth"] * 100),
-                    "lenke": f"https://regobs.no/Registration/{o['RegId']}", "naer": sorted(naer, key=lambda n: n["km"])})
-
-    # terrain cells: only the cells the prototype ranked a place in; value = that place's chance
-    bak = Transformer.from_crs(25833, 4326, always_xy=True)
-    gts = sorted(celler)
-    creg = []
-    for c in gts:
-        lon, lat = bak.transform((c % 1195) * 1000 - 74500, 7999500 - (c // 1195) * 1000)
-        creg.append(region_av(lat, lon) or 9001)
-
-    regioner = sorted(set(raa) & ({v for v in region.values() if v} | set(creg)))
-    varsom_regioner = []
-    for r in regioner:
-        dager = []
-        for dato in DAGER:
-            nb, en = raa[r]["nb"].get(dato), raa[r]["en"].get(dato)
-            vurdert = nb is not None and nb["DangerLevel"] != "0"
-            dager.append({"dato": str(dato), "fare": fare_for(r, dato, raa), "varselId": nb["RegId"] if vurdert else None,
-                          "nesteVarsel": oslo(nb["NextWarningTime"]) if vurdert else None,
-                          "nb": varsom_tekst(nb) if vurdert else None, "en": varsom_tekst(en) if vurdert and en else None})
-        varsom_regioner.append({"id": r, "navn": REG_NAVN[r][0], "type": REG_NAVN[r][1], "hentet": hentet[f"{r}_1"], "dager": dager})
-
-    varsom_hentet = min(x["hentet"] for x in varsom_regioner)
-    siste = max([HENTET_FRYS, HENTET_REGOBS, *hentet.values()])
-    kjort = z(dt.datetime.fromisoformat(siste).replace(second=0) + dt.timedelta(minutes=1))
-    modell = "fixture-prototype-v0"
-
-    def kilde(i, h, utgitt=None, feil=None):
-        return {"id": i, "ok": h is not None, "hentet": h, "utgitt": utgitt, "feil": feil}
-
-    ut = FX / "web/normal"
-    shutil.rmtree(ut, ignore_errors=True)
-    skriv(ut / "meta.json", {"kontrakt": 1, "kjort": kjort, "modell": modell, "fixture": True, "kilder": [
-        kilde("nve-gts", HENTET_FRYS), kilde("ecmwf", HENTET_FRYS, "2026-12-31T00:00:00Z"),
-        kilde("met", None, feil="not in the frozen inputs"), kilde("varsom", varsom_hentet, max(publisert)),
-        kilde("regobs", HENTET_REGOBS)]})
-    skriv(ut / "steder.json", steder)
-    skriv(ut / "prognose.json", {"kjort": kjort, "modell": modell, "dager": [str(d) for d in DAGER], "steder": prognose})
-    skriv(ut / "varsom.json", {"kjort": kjort, "kreditering": KREDIT, "regioner": varsom_regioner})
-    skriv(ut / "obs.json", {"kjort": kjort, "observasjoner": sorted(obs, key=lambda o: o["tid"], reverse=True)})
-    skriv(ut / "treff.json", {"oppdatert": kjort, "modell": modell, "bakprove": [], "regioner": [], "varsler": [], "bom": [], "pastander": []})
-    for i, lag in profiler.items():
-        skriv(ut / "profil" / f"{i}.json", {"id": i, "kjort": kjort, "dager": lag})
-    versjon = "fixture-2026-12-31"
-    n = len(gts)
-    skriv(ut / "celler.json", {"kjort": kjort, "versjon": versjon, "antall": n, "dager": [str(d) for d in DAGER]})
-    (ut / "celler.bin").write_bytes(bytes(celler[c]["p"][q] for q in range(len(DAGER)) for c in gts))
-    (ut / f"celler-index.{versjon}.bin").write_bytes(
-        struct.pack(f"<{n}I", *gts) + struct.pack(f"<{n}H", *(celler[c]["z"] for c in gts)) + struct.pack(f"<{n}H", *creg) + bytes(8 * n))
 
 
 # ───────── Synthetic sets ─────────
@@ -620,7 +317,6 @@ def main():
     skjema = les(ROT / "schema" / "kontrakt.schema.json")
     with contextlib.suppress(FileNotFoundError):
         (FX / ".DS_Store").unlink()
-    normal()
     sikkerhet()
     rart()
     n = valider(skjema)

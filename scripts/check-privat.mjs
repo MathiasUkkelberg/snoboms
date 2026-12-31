@@ -1,14 +1,18 @@
-// Gate check:privat. No e-mail address, no observer names, no secrets, no unknown domains in what we publish.
-// `--rot <dir>` scans another copy of site/ (used to prove that the gate fails).
+// Gate check:privat. No e-mail address, no observer names, no secrets, no unknown domains in what we publish, and no link
+// that names a person. `--rot <dir>` scans another copy of site/ (used to prove that the gate fails). `--data <dir>` scans
+// only fresh pipeline output, which is how the workflows run it before anything is published or committed.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { alleFiler } from './lib/filer.ts';
+import { personlenke, sjekkDataLenker, strenger } from './lib/lenker.mjs';
 
 const i = process.argv.indexOf('--rot');
-const rot = i > -1 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL('..', import.meta.url));
-const HOPP = ['node_modules', '.venv', '.git', '.check', 'test-results', 'playwright-report', '__pycache__', '.ruff_cache', '.pytest_cache'];
+const d = process.argv.indexOf('--data');
+const bareData = d > -1;
+const rot = bareData ? resolve(process.argv[d + 1] ?? '') : i > -1 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL('..', import.meta.url));
+const HOPP = ['node_modules', '.venv', '.git', '.check', '.cache', '.arkiv', 'test-results', 'playwright-report', '__pycache__', '.ruff_cache', '.pytest_cache'];
 
 /** Hosts the published page may mention. Data files (dist/data/) hold source links and are not checked for this. */
 const DOMENER = [
@@ -25,7 +29,7 @@ const HEMMELIG = [
 ];
 
 const feil = [];
-const filer = alleFiler(rot, HOPP);
+const filer = existsSync(rot) ? alleFiler(rot, bareData ? [] : HOPP) : [];
 for (const fil of filer) {
   let bytes = readFileSync(join(rot, fil));
   let navn = fil;
@@ -52,7 +56,27 @@ for (const fil of filer) {
   }
   if (HEMMELIG.some((r) => r.test(tekst))) feil.push(`${fil}: looks like a secret`);
 
-  if (fil.startsWith('dist/') && !fil.startsWith('dist/data/') && !binaer) {
+  // Published data: an address only under url, lenke or anlegg. Everywhere else in the repo: no link to a person.
+  const publisert = bareData || fil.startsWith('dist/data/');
+  if (/\.json$/i.test(navn)) {
+    let innhold;
+    try {
+      innhold = JSON.parse(tekst);
+    } catch {
+      if (publisert) feil.push(`${fil}: not readable as JSON`);
+    }
+    if (innhold !== undefined) {
+      if (publisert) feil.push(...sjekkDataLenker(innhold).map((f) => `${fil}: ${f}`));
+      else {
+        for (const [nokkel, verdi] of strenger(innhold)) {
+          const grunn = (nokkel === 'url' || nokkel === 'lenke' || nokkel === 'anlegg') && /^https?:/.test(verdi) && personlenke(verdi);
+          if (grunn) feil.push(`${fil}: ${grunn}: ${verdi}`);
+        }
+      }
+    }
+  }
+
+  if (!bareData && fil.startsWith('dist/') && !fil.startsWith('dist/data/') && !binaer) {
     const verter = [
       ...tekst.matchAll(/(?:https?|wss?):\/\/([A-Za-z0-9.-]+)/g),
       ...tekst.matchAll(/(?:src|href)\s*=\s*["']\/\/([A-Za-z0-9.-]+)/g),
@@ -61,7 +85,8 @@ for (const fil of filer) {
     for (const vert of new Set(verter)) if (!DOMENER.includes(vert)) feil.push(`${fil}: unknown domain ${vert}`);
   }
 }
-if (!existsSync(join(rot, 'dist/index.html'))) feil.push('dist/index.html is missing: build first');
+if (bareData && !filer.length) feil.push(`${rot}: no data to check`);
+if (!bareData && !existsSync(join(rot, 'dist/index.html'))) feil.push('dist/index.html is missing: build first');
 
 console.log(`TESTET: ${filer.length}`);
 if (feil.length) {

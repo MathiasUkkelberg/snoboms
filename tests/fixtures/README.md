@@ -3,7 +3,8 @@
 Owner: `data`. Recorded on 31 December 2026 unless stated. **Recorded** = a real answer (cut as noted), **rebuilt** = real values put
 back into the answer's shape, **synthetic** = made up. Tests never call live sources.
 
-`web/`, `ulovlig/`, `prototype/` and `historikk/` are written by `lag_web.py` (needs `../inputs`, outside the repo).
+`web/sikkerhet`, `web/rart`, `ulovlig/`, `prototype/` and `historikk/` are written by `lag_web.py`, `pipeline/` by `pipeline/lag.py`
+(both need `../inputs`, outside the repo). `web/normal/` is the pipeline's own output.
 
 ## kilder/ (raw answers)
 
@@ -29,17 +30,20 @@ back into the answer's shape, **synthetic** = made up. Tests never call live sou
 
 `Author`, free observation text, location names and nicknames are not stored.
 
-## web/normal/ (31 December 2026 in contract format; works as `SNOBOMS_DATA`)
+## pipeline/ (what an offline run reads instead of the network)
 
-`meta.fixture = true`, so a publish build refuses it. **It is not the model.**
+The freeze of 31 December (NVE cells, ECMWF 00z run with a week of history), that run's ensemble spread and precipitation
+probabilities (recorded live the same day; the freeze had none), the recorded Varsom answers, and frozen copies of the two
+place files (`merknad` removed). Places in both the freeze and the place files. Served by `pipeline/kilder/opptak.py` in the
+sources' own shapes. 09 UTC is not recorded, so offline ski hours are 12 UTC only. `nve.json.gz` keeps NVE's bad temperatures.
 
-- Numbers: the frozen prototype ranking (`sjanse` = its calibrated chance), NVE snow from the freeze, ECMWF at 12 UTC at the place's height.
-  Warnings and observations are real. Three lift places have no numbers (`mangler-data`).
-- Stand-ins: `grunner` come from fixed thresholds, `vent` from SAFETY rule 5, profile layers from the prototype model (no `spenn`).
-- Unknown is `null` or empty: parking, texts, driving time, `sprik`, the three other modes, MET, "Treffer vi?".
-- All 98 places are `status: "sjekkes"` (none is approved yet). The web must not filter on status: the pipeline does that.
-- `celler*`: only the 93 cells the prototype ranked a place in (95 places, some share one); `heng` in the index is all 0; no 1 km scan exists yet.
-- Varsom links follow `varsom.no/snoskred/varsling/varsel/<region>/<date>`; **not verified in a browser**.
+## web/normal/ (the pipeline on `pipeline/`, clock 2026-12-31T15:45:00Z; works as `SNOBOMS_DATA`)
+
+    .venv/bin/python -m pipeline.kjor --ut tests/fixtures/web/normal --opptak tests/fixtures/pipeline --na 2026-12-31T15:45:00Z
+
+The real model and real sources, `meta.fixture = true`, so a publish build refuses it. Approved places only. No `obs.json`,
+`profil/` or `celler*` (Phase 2). Run the command again when the model, a source module or `pipeline/` changes:
+`tests/py/test_kilder_kjor.py` fails until the two agree.
 
 ## web/sikkerhet/ (synthetic)
 

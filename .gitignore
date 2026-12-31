@@ -3,6 +3,8 @@ node_modules/
 dist/
 dist-test/
 .check/
+.cache/
+.arkiv/
 /data/
 __pycache__/
 *.pyc

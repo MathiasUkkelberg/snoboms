@@ -1,0 +1,247 @@
+"""ECMWF: the 06-06 window, which runs are used, throttling, and that what is decoded is what was asked for. No network."""
+import datetime as dt
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from pipeline.kilder import ecmwf
+from pipeline.kilder import nett as nettmodul
+from pipeline.kilder.nett import Nett, Svar
+from pipeline.kilder.opptak import Opptak
+
+ROT = Path(__file__).resolve().parents[1] / "fixtures"
+UTC = dt.timezone.utc
+I_DAG = dt.date(2026, 12, 31)
+NA = dt.datetime(2026, 12, 31, 15, 45, tzinfo=UTC)
+NA_TEKST = "2026-12-31T15:45:00Z"
+K00 = dt.datetime(2026, 12, 31, tzinfo=UTC)
+K12 = K00 + dt.timedelta(hours=12)
+PUNKT = (62.85798, 9.09577, 1500)          # Snota, Kartverket
+
+
+@pytest.fixture(scope="module")
+def opptak():
+    return Opptak(ROT / "pipeline")
+
+
+def med_12z(o: Opptak) -> Opptak:
+    """A recording that also has today's 12z run: the 00z fields, 12 hours later in the run."""
+    ny = Opptak(ROT / "pipeline")
+    for strom in ("oper", "enfo"):
+        felt = {}
+        for (steg, navn), v in o.ec["2026123100", strom].items():
+            deler = [int(x) - 12 for x in steg.split("-")]
+            if deler[0] >= 0:
+                felt["-".join(map(str, deler)), navn] = v
+        ny.ec["2026123112", strom] = felt
+    return ny
+
+
+# ───────── The window ─────────
+
+def test_the_wind_of_label_d_is_06_12_18_and_00_utc_ending_on_d():
+    tider = [dt.datetime(2026, 12, 30, tzinfo=UTC) + dt.timedelta(hours=6 * k) for k in range(12)]
+    vaer = ecmwf.Vaer(None, {}, {})
+    vaer.plass = {t: i for i, t in enumerate(tider)}
+    serie = {"u": np.arange(12.0), "v": np.zeros(12)}           # speed = position in the list
+    middel, maks = vaer.doegn(serie, ["2026-12-31", "2027-01-01"])
+    # label 31 Dec: 30 06, 30 12, 30 18, 31 00 = positions 1-4; label 1 Jan: positions 5-8
+    assert list(middel) == [2.5, 6.5] and list(maks) == [4, 8]
+    serie["u"][3] = np.nan                                      # one step missing: the whole label is unknown
+    middel, maks = vaer.doegn(serie, ["2026-12-31", "2027-01-01"])
+    assert np.isnan(middel[0]) and np.isnan(maks[0]) and middel[1] == 6.5
+
+
+def test_ski_hours_average_09_and_12_through_the_vector():
+    vaer = ecmwf.Vaer(None, {}, {})
+    vaer.plass = {dt.datetime(2026, 12, 31, 9, tzinfo=UTC): 0, dt.datetime(2026, 12, 31, 12, tzinfo=UTC): 1}
+    # wind from 350 and from 010 degrees, 10 m/s: the direction is north, not south
+    fra = np.radians([350, 10])
+    serie = {"u": -10 * np.sin(fra), "v": -10 * np.cos(fra), "temp": np.array([-6.0, -4.0]), "sky": np.array([0.0, 100.0])}
+    d = vaer.dagvaer(serie, ["2026-12-31"])
+    assert d["temp"][0] == -5 and d["sky"][0] == 50 and d["vind"][0] == pytest.approx(10)
+    assert min(d["vindFra"][0], 360 - d["vindFra"][0]) < 0.01
+
+
+def test_precipitation_windows_are_the_two_that_overlap_the_nve_day():
+    # ski day 2 January from a 00z run on 31 December: windows start 1 Jan 00 and 1 Jan 12 (label D = 1 Jan 06 - 2 Jan 06)
+    assert ecmwf.vinduer(K00, dt.date(2027, 1, 2)) == [24, 36]
+    assert ecmwf.vinduer(K00, I_DAG) == [0]                     # before the run: the earliest window stands in
+    assert ecmwf.vinduer(K12, I_DAG + dt.timedelta(1)) == [0]
+
+
+# ───────── Which runs ─────────
+
+def test_only_00z_and_12z_and_no_later_time_is_mixed():
+    for kjoring in (K00, K12):
+        krav, ekstra = ecmwf.behov(kjoring, I_DAG)
+        assert all(r.hour in (0, 12) for r, *_ in krav + ekstra)
+        assert {r for r, *_ in krav} == {kjoring}               # everything required comes from the chosen run
+        assert all(r + dt.timedelta(hours=int(steg)) < kjoring for r, strom, steg, _ in ekstra if strom == "oper" and r != kjoring)
+        siste = max(r + dt.timedelta(hours=int(s)) for r, strom, s, _ in krav if strom == "oper")
+        assert siste == ecmwf.siste_tid(I_DAG) == dt.datetime(2027, 1, 9, tzinfo=UTC)
+
+
+def test_a_cached_run_fetches_nothing_new_and_a_dead_source_keeps_its_stamp(tmp_path, opptak):
+    nett = Nett(opptak)
+    _, st = ecmwf.hent(nett, tmp_path, NA, I_DAG)
+    assert st == {"id": "ecmwf", "ok": True, "hentet": NA_TEKST, "utgitt": "2026-12-31T00:00:00Z", "feil": None}
+    nett = Nett(opptak)
+    _, st = ecmwf.hent(nett, tmp_path, NA + dt.timedelta(hours=1), I_DAG)
+    # index look-ups only: the newer run, the cached one, and the 09 UTC steps the recording does not have
+    assert st["ok"] and nett.byte["ecmwf"] < 100_000 and nett.kall["ecmwf"] < 20
+    vaer, st = ecmwf.hent(Nett(opptak, {"ecmwf": "500"}), tmp_path, NA + dt.timedelta(hours=2), I_DAG)
+    assert not st["ok"] and st["hentet"] == "2026-12-31T16:45:00Z" and st["utgitt"] == "2026-12-31T00:00:00Z"
+    assert np.isfinite(vaer.ved(*PUNKT)["u"]).any()
+
+
+def test_dead_without_cache_gives_no_weather(tmp_path, opptak):
+    vaer, st = ecmwf.hent(Nett(opptak, {"ecmwf": "tidsavbrudd"}), tmp_path, NA, I_DAG)
+    assert st["hentet"] is None and st["utgitt"] is None and st["feil"]
+    assert not vaer.tider and np.isnan(vaer.dagvaer(vaer.ved(*PUNKT), [str(I_DAG)])["vind"]).all()
+
+
+def test_an_evening_12z_run_is_used_and_the_hours_before_it_come_from_earlier_runs(tmp_path, opptak):
+    kveld = dt.datetime(2026, 12, 31, 20, tzinfo=UTC)
+    vaer, st = ecmwf.hent(Nett(med_12z(opptak)), tmp_path, kveld, I_DAG)
+    assert st["ok"] and st["utgitt"] == "2026-12-31T12:00:00Z"
+    ved = vaer.ved(*PUNKT)
+    middel, maks = vaer.doegn(ved, [str(I_DAG + dt.timedelta(q)) for q in range(-5, 10)])
+    assert np.isfinite(middel).all() and np.isfinite(maks).all()       # today and tomorrow start before the run did
+    s = vaer.spredning(*PUNKT[:2], [str(I_DAG + dt.timedelta(q)) for q in range(9)])
+    assert all(np.isfinite(v).all() for v in s.values())               # day 0 has a class too
+
+
+def test_a_run_older_than_24_hours_is_not_fresh(tmp_path, opptak):
+    sent = dt.datetime(2027, 1, 1, 2, tzinfo=UTC)
+    _, st = ecmwf.hent(Nett(opptak), tmp_path, sent, I_DAG)
+    assert not st["ok"] and st["hentet"] is None and "24 hours" in st["feil"]
+
+
+def test_a_newer_run_that_cannot_be_fetched_falls_back_and_says_since_when(tmp_path, opptak):
+    o = med_12z(opptak)
+    del o.ec["2026123112", "oper"]["24", "u850"]               # one step of the newest run never arrives
+    _, st = ecmwf.hent(Nett(o), tmp_path, dt.datetime(2026, 12, 31, 20, tzinfo=UTC), I_DAG)
+    assert not st["ok"] and st["utgitt"] == "2026-12-31T00:00:00Z"
+    assert st["hentet"] == "2026-12-31T12:00:00Z"               # the old run was the newest at least until the new one started
+
+
+# ───────── Throttling ─────────
+
+class Bremset:
+    """S3 answers 503 SlowDown; data.ecmwf.int works (or not)."""
+
+    def __init__(self, transport, ogsaa_data=False):
+        self.transport, self.ogsaa_data, self.kall = transport, ogsaa_data, []
+
+    def __call__(self, metode, url, **kw):
+        self.kall.append(url.startswith(ecmwf.S3))
+        if url.startswith(ecmwf.S3) or self.ogsaa_data:
+            return Svar(503, b"<Error><Code>SlowDown</Code></Error>")
+        return self.transport(metode, url, **kw)
+
+
+def test_on_503_it_backs_off_then_moves_to_the_other_host_and_stays(tmp_path, opptak):
+    bremset, ventet = Bremset(opptak), []
+    _, st = ecmwf.hent(Nett(bremset, sov=ventet.append), tmp_path, NA, I_DAG)
+    assert st["ok"]
+    assert len(ventet) >= 4 and all(a * 0.75 <= v <= a * 1.25 for v, a in zip(ventet, (2, 4, 8, 16)))
+    assert sum(bremset.kall) < 30 < 600 < len(bremset.kall)     # a few tries on S3, then everything on the other host
+
+
+def test_both_throttled_gives_up_quickly(tmp_path, opptak):
+    bremset = Bremset(opptak, ogsaa_data=True)
+    _, st = ecmwf.hent(Nett(bremset), tmp_path, NA, I_DAG)
+    assert not st["ok"] and st["hentet"] is None and len(bremset.kall) <= 40
+
+
+# ───────── Decoding ─────────
+
+GRIB = ROT / "kilder" / "ecmwf" / "grib"
+
+
+@pytest.fixture
+def lite_utsnitt(monkeypatch):
+    """The recorded GRIB fields are cropped to 62.5-64 N, 8.75-11 E."""
+    monkeypatch.setattr(ecmwf, "LA", np.arange(64.0, 62.49, -0.25))
+    monkeypatch.setattr(ecmwf, "LO", np.arange(8.75, 11.01, 0.25))
+    monkeypatch.setattr(ecmwf, "FORM", (len(ecmwf.LA), len(ecmwf.LO)))
+
+
+def test_real_grib_decodes_and_the_wrong_field_is_refused(lite_utsnitt):
+    pytest.importorskip("eccodes")
+    u = (GRIB / "u850.grib2").read_bytes()
+    ut = ecmwf.pakk_ut(ecmwf.dekod(u, K00, "24", "u850"), "u850")
+    assert ut.shape == ecmwf.FORM and np.abs(ut).max() < 80
+    for galt in (dict(kjoring=K12), dict(steg="30"), dict(navn="v850"), dict(navn="u700"), dict(navn="t850"),
+                 dict(melding=u[:-10])):
+        arg = {"melding": u, "kjoring": K00, "steg": "24", "navn": "u850"} | galt
+        with pytest.raises(ecmwf.Feil):
+            ecmwf.dekod(**arg)
+
+
+def test_the_index_line_is_matched_on_type_level_and_step():
+    linjer = [json.loads(x) for x in (ROT / "kilder" / "ecmwf" / "enfo_00z_240h_ep.index").read_text().splitlines()]
+    es = ecmwf.i_indeks(linjer, "enfo", "162", "es_t850")
+    assert (es["type"], es["param"], es["levelist"]) == ("es", "t", "850")          # never the mean
+    p = ecmwf.i_indeks(linjer, "enfo", "96-120", "tpg10")
+    assert (p["type"], p["param"], p["step"]) == ("ep", "tpg10", "96-120")
+    assert ecmwf.i_indeks(linjer, "enfo", "150", "es_t850") is None
+    oper = [json.loads(x) for x in (ROT / "kilder" / "ecmwf" / "oper_00z_24h.index").read_text().splitlines()]
+    assert ecmwf.i_indeks(oper, "oper", "24", "gh700")["levelist"] == "700"
+    assert ecmwf.i_indeks(oper, "oper", "30", "gh700") is None
+
+
+def test_old_data_keeps_ageing_while_newer_runs_exist_but_cannot_be_read(tmp_path, opptak):
+    _, st = ecmwf.hent(Nett(opptak), tmp_path, NA, I_DAG)
+    assert st["hentet"] == NA_TEKST
+    o = med_12z(opptak)                                        # the 12z run answers its index, but a field never comes
+    del o.ec["2026123112", "oper"]["24", "u850"]
+    neste = dt.datetime(2027, 1, 1, tzinfo=UTC)
+    for strom in ("oper", "enfo"):                             # and so does the next day's 00z run
+        o.ec["2027010100", strom] = {k: v for k, v in o.ec["2026123112", strom].items() if k != ("24", "u850")}
+    for timer in (4, 9, 16, 22, 29, 37):
+        sent = NA + dt.timedelta(hours=timer)
+        _, st = ecmwf.hent(Nett(o), tmp_path, sent, sent.date() if sent < neste else dt.date(2027, 1, 1))
+        assert not st["ok"] and st["hentet"] == NA_TEKST, timer
+
+
+# ───────── Time ─────────
+
+def test_a_source_that_hangs_is_given_up_within_its_budget():
+    na = [1000.0]
+    tidsgrenser = []
+
+    def henger(metode, url, *, timeout, **kw):
+        tidsgrenser.append(timeout)
+        na[0] += timeout                                       # the request takes all the time it is given
+        raise nettmodul.Nettfeil("ReadTimeout")
+
+    def sov(sek):
+        na[0] += sek
+
+    for kilde, budsjett in nettmodul.FRIST.items():
+        nett, start = Nett(henger, sov=sov, klokke=lambda: na[0]), na[0]
+        for _ in range(50):                                    # however many requests the source module would make
+            with pytest.raises(nettmodul.Feil):
+                nett.hent(kilde, "GET", "u", forsok=5, timeout=90)
+        assert na[0] - start <= budsjett + 0.001
+    assert max(tidsgrenser) == 90 and min(tidsgrenser) > 0
+    assert sum(nettmodul.FRIST.values()) <= 8 * 60             # of the workflow's 12 minutes
+
+
+def test_a_hanging_ecmwf_gives_up_and_the_cache_is_used(tmp_path, opptak):
+    ecmwf.hent(Nett(opptak), tmp_path, NA, I_DAG)
+    na, kall = [0.0], []
+
+    def henger(metode, url, *, timeout, **kw):
+        kall.append(url)
+        na[0] += timeout
+        raise nettmodul.Nettfeil("ReadTimeout")
+
+    nett = Nett(henger, sov=lambda s: na.__setitem__(0, na[0] + s), klokke=lambda: na[0])
+    vaer, st = ecmwf.hent(nett, tmp_path, NA + dt.timedelta(hours=2), I_DAG)
+    assert na[0] <= nettmodul.FRIST["ecmwf"] + 0.001 and len(kall) < 10
+    assert not st["ok"] and st["hentet"] == NA_TEKST and np.isfinite(vaer.ved(*PUNKT)["u"]).any()

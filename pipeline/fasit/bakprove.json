@@ -1,0 +1,914 @@
+{
+ "modell": "1-1901cb56",
+ "bakprove": [
+  {
+   "tilpasset": "2024/25",
+   "testet": "2025/26",
+   "n": 917,
+   "rangkorrelasjon": 0.541,
+   "rangkorrelasjonNysno72": 0.467,
+   "brier": 0.196,
+   "brierKlima": 0.248,
+   "kalibrering": [
+    {
+     "fra": 25,
+     "til": 50,
+     "n": 489,
+     "sagt": 32.8,
+     "faktisk": 35.6
+    },
+    {
+     "fra": 50,
+     "til": 75,
+     "n": 216,
+     "sagt": 62.0,
+     "faktisk": 68.1
+    },
+    {
+     "fra": 75,
+     "til": 95,
+     "n": 212,
+     "sagt": 80.1,
+     "faktisk": 85.8
+    }
+   ]
+  },
+  {
+   "tilpasset": "2025/26",
+   "testet": "2024/25",
+   "n": 759,
+   "rangkorrelasjon": 0.473,
+   "rangkorrelasjonNysno72": 0.389,
+   "brier": 0.217,
+   "brierKlima": 0.25,
+   "kalibrering": [
+    {
+     "fra": 0,
+     "til": 25,
+     "n": 106,
+     "sagt": 17.8,
+     "faktisk": 28.3
+    },
+    {
+     "fra": 25,
+     "til": 50,
+     "n": 129,
+     "sagt": 35.8,
+     "faktisk": 31.0
+    },
+    {
+     "fra": 50,
+     "til": 75,
+     "n": 354,
+     "sagt": 62.7,
+     "faktisk": 53.7
+    },
+    {
+     "fra": 75,
+     "til": 95,
+     "n": 170,
+     "sagt": 87.5,
+     "faktisk": 81.8
+    }
+   ]
+  },
+  {
+   "tilpasset": "2024/25 og 2025/26",
+   "testet": "desember 2026",
+   "n": 134,
+   "rangkorrelasjon": 0.504,
+   "rangkorrelasjonNysno72": 0.326,
+   "brier": 0.222,
+   "brierKlima": 0.26,
+   "kalibrering": [
+    {
+     "fra": 0,
+     "til": 25,
+     "n": 10,
+     "sagt": 21.9,
+     "faktisk": null
+    },
+    {
+     "fra": 25,
+     "til": 50,
+     "n": 35,
+     "sagt": 40.7,
+     "faktisk": null
+    },
+    {
+     "fra": 50,
+     "til": 75,
+     "n": 63,
+     "sagt": 65.0,
+     "faktisk": 42.9
+    },
+    {
+     "fra": 75,
+     "til": 95,
+     "n": 26,
+     "sagt": 85.9,
+     "faktisk": null
+    }
+   ]
+  }
+ ],
+ "regioner": [
+  {
+   "navn": "Hedmark",
+   "n": 14,
+   "rangkorrelasjon": null
+  },
+  {
+   "navn": "Helgeland",
+   "n": 226,
+   "rangkorrelasjon": 0.574
+  },
+  {
+   "navn": "Jotunheimen",
+   "n": 545,
+   "rangkorrelasjon": 0.317
+  },
+  {
+   "navn": "Nord-Gudbrandsdalen",
+   "n": 21,
+   "rangkorrelasjon": null
+  },
+  {
+   "navn": "Nord-Trøndelag",
+   "n": 10,
+   "rangkorrelasjon": null
+  },
+  {
+   "navn": "Romsdal",
+   "n": 166,
+   "rangkorrelasjon": 0.5
+  },
+  {
+   "navn": "Sunnmøre",
+   "n": 246,
+   "rangkorrelasjon": 0.448
+  },
+  {
+   "navn": "Sør-Trøndelag",
+   "n": 23,
+   "rangkorrelasjon": null
+  },
+  {
+   "navn": "Trollheimen",
+   "n": 425,
+   "rangkorrelasjon": 0.571
+  }
+ ],
+ "motEnkle": {
+  "rhoMotNysno72": {
+   "gevinst": 0.079,
+   "lav": 0.007,
+   "hoy": 0.144
+  },
+  "brierMotKlima": {
+   "gevinst": 0.042,
+   "lav": 0.023,
+   "hoy": 0.058
+  }
+ },
+ "detaljer": {
+  "2025/26": {
+   "sagt": 50.59,
+   "faktisk": 54.853,
+   "brierStedMaaned": 0.251,
+   "brierNysno72": 0.205,
+   "region": [
+    {
+     "navn": "Hedmark",
+     "n": 8,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Helgeland",
+     "n": 110,
+     "rho": 0.664,
+     "rhoNysno72": 0.604,
+     "sagt": 57.7,
+     "faktisk": 65.5
+    },
+    {
+     "navn": "Jotunheimen",
+     "n": 277,
+     "rho": 0.349,
+     "rhoNysno72": 0.138,
+     "sagt": 56.1,
+     "faktisk": 60.3
+    },
+    {
+     "navn": "Nord-Gudbrandsdalen",
+     "n": 11,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Nord-Trøndelag",
+     "n": 4,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Romsdal",
+     "n": 106,
+     "rho": 0.656,
+     "rhoNysno72": 0.571,
+     "sagt": 49.7,
+     "faktisk": 61.3
+    },
+    {
+     "navn": "Sunnmøre",
+     "n": 165,
+     "rho": 0.459,
+     "rhoNysno72": 0.327,
+     "sagt": 53.6,
+     "faktisk": 66.1
+    },
+    {
+     "navn": "Sør-Trøndelag",
+     "n": 6,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Trollheimen",
+     "n": 230,
+     "rho": 0.542,
+     "rhoNysno72": 0.656,
+     "sagt": 39.3,
+     "faktisk": 35.2
+    }
+   ],
+   "maaned": [
+    {
+     "navn": "01",
+     "n": 220,
+     "rho": 0.641,
+     "rhoNysno72": 0.493,
+     "sagt": 50.2,
+     "faktisk": 45.5
+    },
+    {
+     "navn": "02",
+     "n": 190,
+     "rho": 0.726,
+     "rhoNysno72": 0.561,
+     "sagt": 56.3,
+     "faktisk": 54.2
+    },
+    {
+     "navn": "03",
+     "n": 191,
+     "rho": 0.384,
+     "rhoNysno72": 0.426,
+     "sagt": 49.8,
+     "faktisk": 60.7
+    },
+    {
+     "navn": "04",
+     "n": 144,
+     "rho": 0.261,
+     "rhoNysno72": 0.16,
+     "sagt": 48.0,
+     "faktisk": 65.3
+    },
+    {
+     "navn": "05",
+     "n": 53,
+     "rho": 0.584,
+     "rhoNysno72": 0.436,
+     "sagt": 39.6,
+     "faktisk": 54.7
+    },
+    {
+     "navn": "12",
+     "n": 119,
+     "rho": 0.504,
+     "rhoNysno72": 0.668,
+     "sagt": 51.6,
+     "faktisk": 51.3
+    }
+   ],
+   "hoyde": [
+    {
+     "navn": "0-399",
+     "n": 16,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "1200+",
+     "n": 311,
+     "rho": 0.401,
+     "rhoNysno72": 0.273,
+     "sagt": 50.2,
+     "faktisk": 56.6
+    },
+    {
+     "navn": "400-799",
+     "n": 174,
+     "rho": 0.598,
+     "rhoNysno72": 0.55,
+     "sagt": 51.1,
+     "faktisk": 56.9
+    },
+    {
+     "navn": "800-1199",
+     "n": 416,
+     "rho": 0.59,
+     "rhoNysno72": 0.542,
+     "sagt": 50.5,
+     "faktisk": 52.4
+    }
+   ],
+   "overflate": [
+    {
+     "navn": "Annet",
+     "n": 11,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Ikke observert",
+     "n": 99,
+     "rho": 0.339,
+     "rhoNysno72": 0.11,
+     "sagt": 51.7,
+     "faktisk": 62.6
+    },
+    {
+     "navn": "Litt tørr løssnø (1-10cm)",
+     "n": 142,
+     "rho": 0.25,
+     "rhoNysno72": 0.288,
+     "sagt": 52.1,
+     "faktisk": 67.6
+    },
+    {
+     "navn": "Mye tørr løssnø (10-30cm)",
+     "n": 138,
+     "rho": 0.265,
+     "rhoNysno72": 0.058,
+     "sagt": 67.5,
+     "faktisk": 92.0
+    },
+    {
+     "navn": "Overflatekantkorn",
+     "n": 15,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på hardt underlag",
+     "n": 28,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på mykt underlag",
+     "n": 11,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Skare",
+     "n": 63,
+     "rho": 0.05,
+     "rhoNysno72": 0.128,
+     "sagt": 37.8,
+     "faktisk": 19.0
+    },
+    {
+     "navn": "Svært mye tørr løssnø (>30cm)",
+     "n": 42,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Vindpakket hard",
+     "n": 155,
+     "rho": 0.366,
+     "rhoNysno72": 0.42,
+     "sagt": 37.8,
+     "faktisk": 14.8
+    },
+    {
+     "navn": "Vindpakket myk",
+     "n": 128,
+     "rho": 0.271,
+     "rhoNysno72": 0.214,
+     "sagt": 56.2,
+     "faktisk": 65.6
+    },
+    {
+     "navn": "Våt løssnø",
+     "n": 85,
+     "rho": 0.27,
+     "rhoNysno72": 0.119,
+     "sagt": 41.4,
+     "faktisk": 42.4
+    }
+   ]
+  },
+  "2024/25": {
+   "sagt": 57.435,
+   "faktisk": 52.569,
+   "brierStedMaaned": 0.264,
+   "brierNysno72": 0.228,
+   "region": [
+    {
+     "navn": "Hedmark",
+     "n": 6,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Helgeland",
+     "n": 116,
+     "rho": 0.547,
+     "rhoNysno72": 0.424,
+     "sagt": 67.4,
+     "faktisk": 59.5
+    },
+    {
+     "navn": "Jotunheimen",
+     "n": 268,
+     "rho": 0.263,
+     "rhoNysno72": 0.182,
+     "sagt": 53.5,
+     "faktisk": 45.5
+    },
+    {
+     "navn": "Nord-Gudbrandsdalen",
+     "n": 10,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Nord-Trøndelag",
+     "n": 6,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Romsdal",
+     "n": 60,
+     "rho": 0.264,
+     "rhoNysno72": 0.336,
+     "sagt": 60.1,
+     "faktisk": 66.7
+    },
+    {
+     "navn": "Sunnmøre",
+     "n": 81,
+     "rho": 0.494,
+     "rhoNysno72": 0.467,
+     "sagt": 63.5,
+     "faktisk": 55.6
+    },
+    {
+     "navn": "Sør-Trøndelag",
+     "n": 17,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Trollheimen",
+     "n": 195,
+     "rho": 0.625,
+     "rhoNysno72": 0.536,
+     "sagt": 53.4,
+     "faktisk": 55.4
+    }
+   ],
+   "maaned": [
+    {
+     "navn": "01",
+     "n": 135,
+     "rho": 0.499,
+     "rhoNysno72": 0.518,
+     "sagt": 66.7,
+     "faktisk": 57.8
+    },
+    {
+     "navn": "02",
+     "n": 196,
+     "rho": 0.582,
+     "rhoNysno72": 0.52,
+     "sagt": 61.5,
+     "faktisk": 52.0
+    },
+    {
+     "navn": "03",
+     "n": 167,
+     "rho": 0.574,
+     "rhoNysno72": 0.242,
+     "sagt": 62.2,
+     "faktisk": 59.3
+    },
+    {
+     "navn": "04",
+     "n": 94,
+     "rho": 0.055,
+     "rhoNysno72": 0.147,
+     "sagt": 34.9,
+     "faktisk": 50.0
+    },
+    {
+     "navn": "05",
+     "n": 51,
+     "rho": 0.367,
+     "rhoNysno72": 0.33,
+     "sagt": 38.1,
+     "faktisk": 54.9
+    },
+    {
+     "navn": "12",
+     "n": 116,
+     "rho": 0.529,
+     "rhoNysno72": 0.479,
+     "sagt": 59.7,
+     "faktisk": 38.8
+    }
+   ],
+   "hoyde": [
+    {
+     "navn": "0-399",
+     "n": 18,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "1200+",
+     "n": 286,
+     "rho": 0.334,
+     "rhoNysno72": 0.268,
+     "sagt": 50.7,
+     "faktisk": 47.9
+    },
+    {
+     "navn": "400-799",
+     "n": 192,
+     "rho": 0.574,
+     "rhoNysno72": 0.464,
+     "sagt": 66.0,
+     "faktisk": 63.0
+    },
+    {
+     "navn": "800-1199",
+     "n": 263,
+     "rho": 0.461,
+     "rhoNysno72": 0.385,
+     "sagt": 57.9,
+     "faktisk": 49.0
+    }
+   ],
+   "overflate": [
+    {
+     "navn": "Annet",
+     "n": 7,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Ikke observert",
+     "n": 62,
+     "rho": 0.417,
+     "rhoNysno72": 0.342,
+     "sagt": 48.4,
+     "faktisk": 43.5
+    },
+    {
+     "navn": "Litt tørr løssnø (1-10cm)",
+     "n": 140,
+     "rho": 0.163,
+     "rhoNysno72": 0.125,
+     "sagt": 62.4,
+     "faktisk": 65.7
+    },
+    {
+     "navn": "Mye tørr løssnø (10-30cm)",
+     "n": 108,
+     "rho": 0.257,
+     "rhoNysno72": 0.165,
+     "sagt": 76.1,
+     "faktisk": 90.7
+    },
+    {
+     "navn": "Overflatekantkorn",
+     "n": 5,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på hardt underlag",
+     "n": 10,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på mykt underlag",
+     "n": 23,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Skare",
+     "n": 77,
+     "rho": 0.049,
+     "rhoNysno72": -0.106,
+     "sagt": 38.4,
+     "faktisk": 14.3
+    },
+    {
+     "navn": "Svært mye tørr løssnø (>30cm)",
+     "n": 42,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Vindpakket hard",
+     "n": 65,
+     "rho": 0.139,
+     "rhoNysno72": 0.155,
+     "sagt": 50.8,
+     "faktisk": 13.8
+    },
+    {
+     "navn": "Vindpakket myk",
+     "n": 122,
+     "rho": 0.225,
+     "rhoNysno72": 0.359,
+     "sagt": 64.3,
+     "faktisk": 53.3
+    },
+    {
+     "navn": "Våt løssnø",
+     "n": 98,
+     "rho": -0.034,
+     "rhoNysno72": -0.071,
+     "sagt": 35.8,
+     "faktisk": 39.8
+    }
+   ]
+  },
+  "desember 2026": {
+   "sagt": 59.494,
+   "faktisk": 38.806,
+   "brierStedMaaned": 0.225,
+   "brierNysno72": 0.284,
+   "region": [
+    {
+     "navn": "Helgeland",
+     "n": 16,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Jotunheimen",
+     "n": 52,
+     "rho": 0.507,
+     "rhoNysno72": 0.098,
+     "sagt": 61.7,
+     "faktisk": 25.0
+    },
+    {
+     "navn": "Nord-Gudbrandsdalen",
+     "n": 2,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Romsdal",
+     "n": 8,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Sunnmøre",
+     "n": 26,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Sør-Trøndelag",
+     "n": 1,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Trollheimen",
+     "n": 28,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Ytre Nordmøre",
+     "n": 1,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    }
+   ],
+   "maaned": [
+    {
+     "navn": "12",
+     "n": 134,
+     "rho": 0.504,
+     "rhoNysno72": 0.326,
+     "sagt": 59.5,
+     "faktisk": 38.8
+    }
+   ],
+   "hoyde": [
+    {
+     "navn": "0-399",
+     "n": 7,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "1200+",
+     "n": 38,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "400-799",
+     "n": 22,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "800-1199",
+     "n": 67,
+     "rho": 0.596,
+     "rhoNysno72": 0.411,
+     "sagt": 61.2,
+     "faktisk": 38.8
+    }
+   ],
+   "overflate": [
+    {
+     "navn": "Annet",
+     "n": 1,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Ikke observert",
+     "n": 10,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Litt tørr løssnø (1-10cm)",
+     "n": 35,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Mye tørr løssnø (10-30cm)",
+     "n": 23,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Overflatekantkorn",
+     "n": 3,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på hardt underlag",
+     "n": 2,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Rim på mykt underlag",
+     "n": 2,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Skare",
+     "n": 9,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Svært mye tørr løssnø (>30cm)",
+     "n": 10,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Vindpakket hard",
+     "n": 9,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Vindpakket myk",
+     "n": 21,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    },
+    {
+     "navn": "Våt løssnø",
+     "n": 9,
+     "rho": null,
+     "rhoNysno72": null,
+     "sagt": null,
+     "faktisk": null
+    }
+   ]
+  }
+ }
+}

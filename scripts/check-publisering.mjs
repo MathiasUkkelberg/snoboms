@@ -1,12 +1,27 @@
 // Gate check:publisering. Runs the real publish build on made-up data folders: the bad ones must be refused.
+// `--data <dir>` asks whether real pipeline output may be published; `--nekt <dir>` demands that test output may not.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alleFiler } from './lib/filer.ts';
 import { sjekkPublisering } from './lib/publisering.ts';
 
 const rot = fileURLToPath(new URL('..', import.meta.url));
+
+const mappevalg = ['--data', '--nekt'].find((v) => process.argv.includes(v));
+if (mappevalg) {
+  const mappe = resolve(rot, process.argv[process.argv.indexOf(mappevalg) + 1] ?? '');
+  // sjekkPublisering lets a missing or empty folder through (Phase 0). Here there must be data.
+  const filer = existsSync(mappe) ? alleFiler(mappe) : [];
+  const grunner = filer.length ? sjekkPublisering(mappe) : [`${mappe}: no data`];
+  console.log(`TESTET: ${filer.length}`);
+  if (mappevalg === '--data' && grunner.length) console.error(grunner.join('\n'));
+  else if (mappevalg === '--nekt' && !filer.length) console.error(grunner.join('\n'));
+  else if (mappevalg === '--nekt' && !grunner.some((g) => g.includes('has "fixture"'))) console.error(`${mappe} is test data but would be PUBLISHED`);
+  else process.exit(0);
+  process.exit(1);
+}
 const arbeid = join(rot, '.check/publisering');
 const meta = { kontrakt: 1, kjort: '2026-12-31T14:00:00Z', modell: 'x', kilder: [] };
 const sted = { id: 'a', status: 'godkjent' };

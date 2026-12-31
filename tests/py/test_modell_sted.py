@@ -1,0 +1,272 @@
+"""lag_sted: one place in the contract's format. Synthetic weather, one thing changed at a time."""
+import datetime as dt
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+from jsonschema import Draft7Validator
+
+from pipeline.modell import lag_sted, les_modell, sjanse_raa
+from pipeline.modell.usikkerhet import dagklasse, sprik_serie, trekk
+
+SKJEMA = json.loads((Path(__file__).parents[2] / "schema/kontrakt.schema.json").read_text())
+SJEKK = Draft7Validator({"$ref": "#/definitions/StedPrognose", "definitions": SKJEMA["definitions"]})
+MODELL = les_modell()
+I_DAG = dt.date(2026, 12, 31)
+DAGER = [str(I_DAG + dt.timedelta(i)) for i in range(9)]
+DATOER = [str(I_DAG + dt.timedelta(i)) for i in range(-45, 10)]
+T = 45                                                       # index of today
+STED = {"id": "x", "type": "tur", "topp": 1000, "stengt": []}
+VARSLET = {"status": "varslet", "niva": 2, "region": 3022, "publisert": "2026-12-31T15:00:00Z", "lenke": "https://www.varsom.no/"}
+SNO = {T - 2: 12.0, T - 1: 12.0, T: 12.0}
+
+
+def lag_inn(**endret):
+    """Cold, calm, deep base, forecasts agree. endret: field={index: value}, or a whole new value."""
+    n = len(DATOER)
+    inn = {"datoer": DATOER, "z_celle": 1000, "rr": [0.0] * n, "rrl": [0.0] * n, "tm": [-8.0] * n, "sd": [150.0] * n, "nve_vind": [1.0] * n,
+           "ec_vind": [3.0] * n, "ec_vind_maks": [5.0] * n,
+           "dagvaer": {"temp": [-7.0] * 9, "vind": [4.0] * 9, "vindFra": [225.0] * 9, "sky": [40] * 9},
+           "spredning": {"t850": [0.5] * 9, "ws850": [1.0] * 9, "tpg5": [2.0] * 9, "tpg10": [0.0] * 9}}
+    for felt, v in endret.items():
+        if isinstance(v, dict) and all(isinstance(k, int) for k in v):
+            for i, x in v.items():
+                inn[felt][i] = x
+        else:
+            inn[felt] = v
+    return inn
+
+
+def kjor(sted=STED, fare=None, **endret):
+    p, score = lag_sted(sted, lag_inn(**endret), DAGER, fare or [VARSLET] * 9, MODELL)
+    json.dumps(p, allow_nan=False)
+    feil = list(SJEKK.iter_errors(p))
+    assert not feil, feil[0]
+    assert len(p["dager"]) == len(score) == 9
+    for d, s in zip(p["dager"], score):
+        assert d["modus"] == {"pudder": d["sjanse"], "blatur": None, "stormdag": None, "varfore": None}
+        assert s is None or 0 <= s <= 100
+        assert not (d["rangering"]["rangert"] and d["sjanse"] is None)
+    return p, score
+
+
+def koder(dag, retning=None):
+    return [g["kode"] for g in dag["grunner"] if retning in (None, g["retning"])]
+
+
+def test_en_god_dag():
+    p, score = kjor(rr=SNO)
+    d = p["dager"][0]
+    assert p["hoyde"] == 1000 and [x["dato"] for x in p["dager"]] == DAGER
+    assert d["sjanse"] >= 75 and d["sjanse"] <= 95 and score[0] > 80
+    assert d["rangering"] == {"rangert": True, "faktor": 1} and d["vent"] is None and d["sprik"] == "enig"
+    assert koder(d, "for") == ["NYSNO", "KALDT_TORT", "GOD_SALE"] and koder(d, "mot") == []
+    assert d["nysno72"] == pytest.approx(3 * d["nysno24"], abs=0.2) and d["losSno"] > 20 and d["sale"] == 150
+    assert (d["temp"], d["vind"], d["vindFra"], d["sky"]) == (-7.0, 4.0, 225, 40)
+
+
+def test_sjanse_paa_dag_0_er_modellens_raa_sjanse():
+    inn = lag_inn(rr=SNO)
+    rad = {k: inn[k][:T + 1] for k in ("rr", "tm", "sd")} | {"vind": inn["nve_vind"][:T + 1], "z_celle": 1000, "z": 1000}
+    assert kjor(rr=SNO)[0]["dager"][0]["sjanse"] == round(100 * sjanse_raa([rad], MODELL)[0])
+
+
+# ───────── missing data ─────────
+
+@pytest.mark.parametrize("felt", ["rr", "tm", "sd"])
+def test_hull_i_prognosen_gir_null_fra_den_dagen(felt):
+    p, score = kjor(**{felt: {T + 4: None}})
+    s = [d["sjanse"] for d in p["dager"]]
+    assert None not in s[:3] and s[3:] == [None] * 6             # day 3 needs label 4 (rule 5)
+    assert None not in score[:4] and score[4:] == [None] * 5
+    assert p["dager"][3]["losSno"] is not None and p["dager"][3]["grunner"] == []
+    for d in p["dager"][4:]:
+        assert all(d[k] is None for k in ("losSno", "sale", "nysno24", "nysno72", "nysnoDag"))
+        assert d["rangering"] == {"rangert": False, "hvorforIkke": "mangler-data"} and d["grunner"] == []
+        assert d["temp"] == -7.0                                 # the weather is still known
+
+
+def test_siste_dag_trenger_merkelapp_9():
+    p, _ = kjor(rr={T + 9: None})
+    assert p["dager"][7]["sjanse"] is not None and p["dager"][8]["sjanse"] is None
+    inn = lag_inn()
+    for k in ("datoer", "rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks"):
+        inn[k] = inn[k][:-1]
+    p, _ = lag_sted(STED, inn, DAGER, [VARSLET] * 9, MODELL)
+    assert p["dager"][7]["sjanse"] is not None and p["dager"][8]["sjanse"] is None and p["dager"][8]["nysnoDag"] is None
+
+
+@pytest.mark.parametrize("hull,ok", [(T - 21, True), (T - 20, False), (T - 1, False), (T, False)])
+def test_serien_starter_etter_hullet_og_trenger_20_dager(hull, ok):
+    p, score = kjor(rr=SNO | {hull: None})
+    assert (p["dager"][0]["sjanse"] is not None) is ok
+    if not ok:
+        assert score == [None] * 9 and all(d["sjanse"] is None and d["losSno"] is None for d in p["dager"])
+
+
+def test_vind():
+    p, _ = kjor(nve_vind={i: None for i in range(T + 5, T + 10)})                       # NVE's wind ends, ECMWF takes over
+    assert None not in [d["sjanse"] for d in p["dager"]]
+    p, _ = kjor(nve_vind={T + 5: None}, ec_vind={T + 5: None})                          # neither: no stand-in
+    assert [d["sjanse"] is None for d in p["dager"]] == [False] * 5 + [True] * 4
+
+
+def test_ingen_celle_gir_null_overalt():
+    p, score = kjor(z_celle=None, rr=[None] * 55, tm=[None] * 55, sd=[None] * 55, rrl=None, nve_vind=None)
+    assert p["hoyde"] == 1000 and score == [None] * 9 and {d["sjanse"] for d in p["dager"]} == {None}
+
+
+def test_alt_mangler():
+    tom = dict.fromkeys(("z_celle", "rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks", "dagvaer", "spredning"))
+    p, score = kjor(**tom)
+    assert score == [None] * 9
+    for d in p["dager"]:
+        assert all(d[k] is None for k in ("sjanse", "losSno", "sale", "temp", "vind", "vindFra", "sky", "sprik", "nysnoDag"))
+
+
+def test_feil_lengde_eller_hull_i_datoene_stopper():
+    with pytest.raises(ValueError, match="rr"):
+        kjor(rr=[0.0] * 54)
+    with pytest.raises(ValueError, match="consecutive"):
+        kjor(datoer=DATOER[:10] + DATOER[9:-1])
+    with pytest.raises(ValueError, match="fare"):
+        kjor(fare=[VARSLET] * 8)
+
+
+# ───────── danger ─────────
+
+def test_fare_endrer_rangeringen_men_aldri_sjansen():
+    uendret = [d["sjanse"] for d in kjor(rr=SNO)[0]["dager"]]
+    fare = [{**VARSLET, "niva": n} for n in (1, 2, 3, 4, 5)] + [{"status": "ikke-vurdert", "niva": None, "region": 3022, "publisert": None, "lenke": "x"}] * 4
+    p, _ = kjor(rr=SNO, fare=fare)
+    assert [d["sjanse"] for d in p["dager"]] == uendret and [d["fare"] for d in p["dager"]] == fare
+    assert [d["rangering"].get("faktor") for d in p["dager"]] == [1, 1, 0.7, None, None, 0.9, 0.9, 0.9, 0.9]
+
+
+def test_stengt_periode():
+    p, _ = kjor({**STED, "stengt": [{"fra": "01-02", "til": "01-04"}]})
+    assert [d["rangering"].get("hvorforIkke") for d in p["dager"]] == [None, None, "stengt", "stengt", "stengt", None, None, None, None]
+
+
+def test_regel_5_ser_paa_merkelapp_d_og_d_pluss_1():
+    p, _ = kjor(rr={T + 3: 40})
+    assert [d["vent"] for d in p["dager"]] == [None, None, "mye-nysno", "mye-nysno"] + [None] * 5
+    assert p["dager"][2]["nysnoDag"] == p["dager"][3]["nysno24"] >= 30
+    p, _ = kjor(rr={T + 3: 25}, ec_vind_maks={T + 3: 12})
+    assert [d["vent"] for d in p["dager"]][1:5] == [None, "nysno-og-vind", "nysno-og-vind", None]
+    p, _ = kjor(rr={T + 3: 25}, ec_vind_maks={T + 3: None})
+    assert p["dager"][2]["vent"] == "nysno-og-vind"
+
+
+def test_regn_paa_sno_fra_modellen_eller_nve():
+    assert kjor(rr={T + 1: 5}, tm={T + 1: 3})[0]["dager"][0]["vent"] == "regn-pa-sno"
+    assert kjor(rrl={T + 1: 1.5})[0]["dager"][0]["vent"] == "regn-pa-sno"               # NVE says rain in the cell, we say snow
+    assert kjor(rr={T + 1: 5}, tm={T + 1: 3}, sd=[0.0] * 55)[0]["dager"][0]["vent"] is None
+
+
+def test_regel_5_virker_selv_uten_historikk():
+    p, _ = kjor(rr={T - 5: None, T: 40})
+    assert p["dager"][0]["sjanse"] is None and p["dager"][0]["vent"] == "mye-nysno"
+
+
+# ───────── reasons ─────────
+
+def test_vindskade_forklarer_med_ekte_vind():
+    p, _ = kjor(rr=SNO, nve_vind={T + 2: 14}, ec_vind={T + 2: 17.0})
+    g = p["dager"][2]["grunner"]
+    assert next(x for x in g if x["kode"] == "VINDSKADE") == {"kode": "VINDSKADE", "retning": "mot", "tall": 17.0, "siden": DAGER[1], "vindFra": "SV"}
+    p, _ = kjor(rr=SNO, nve_vind={T: 14}, ec_vind={T: None})                              # real wind unknown: no number, never the scaled one
+    g = next(x for x in p["dager"][0]["grunner"] if x["kode"] == "VINDSKADE")
+    assert g == {"kode": "VINDSKADE", "retning": "mot", "siden": str(I_DAG - dt.timedelta(1))}
+    assert "VINDSKADE" not in koder(kjor(rr=SNO)[0]["dager"][0])
+
+
+def test_regn_og_mildvaer():
+    regn = kjor(rr=SNO | {T: 6}, tm={T: 1.2})[0]["dager"][0]                              # sleet just above zero
+    mild = kjor(rr={T - 3: 12, T - 2: 12, T - 1: 12}, tm={T: 4})[0]["dager"][0]
+    assert "MILDVAER" in koder(mild, "mot") and "REGN" not in koder(mild)
+    assert next(g for g in mild["grunner"] if g["kode"] == "MILDVAER")["tall"] == 4.0
+    assert {"REGN", "MILDVAER"} & set(koder(regn, "mot"))
+
+
+def test_regn_i_mildvaer_blir_ikke_uforklart():
+    """Each alone would have ruined the snow, so taking away only one of them can change nothing. Both must still be given."""
+    d = kjor(rr={T - 3: 12, T - 2: 12, T - 1: 12, T: 20}, tm={T: 4})[0]["dager"][0]
+    g = {x["kode"]: x for x in d["grunner"]}
+    assert d["sjanse"] < 40 and g["REGN"]["tall"] == 20.0 and g["MILDVAER"]["tall"] == 4.0
+    assert g["REGN"]["siden"] == g["MILDVAER"]["siden"] == str(I_DAG - dt.timedelta(1))
+
+
+def test_skare():
+    d = kjor(rr={T - 6: 12, T: 3}, tm={T - 2: 3})[0]["dager"][0]
+    g = next(x for x in d["grunner"] if x["kode"] == "SKARE")
+    assert g == {"kode": "SKARE", "retning": "mot", "siden": str(I_DAG - dt.timedelta(2))}    # froze in label T-1
+
+
+def test_tynt_dekke_lite_losno():
+    d = kjor(rr=SNO, sd=[25.0] * 55)[0]["dager"][0]
+    assert {"kode": "TYNT_DEKKE", "retning": "mot", "tall": 25.0} in d["grunner"] and "GOD_SALE" not in koder(d)
+    d = kjor()[0]["dager"][0]
+    assert koder(d) == ["GOD_SALE", "LITE_LOSSNO"] and d["grunner"][1]["tall"] == 0.0
+
+
+def test_lite_losno_sies_ikke_om_en_god_dag():
+    """Reasons must not contradict the number: 5-10 cm on a deep base is a good day in this model."""
+    d = kjor(rr=SNO, nve_vind={T: 14})[0]["dager"][0]
+    assert 5 <= d["losSno"] < 10 and d["sjanse"] >= 60 and "LITE_LOSSNO" not in koder(d) and "NYSNO" in koder(d, "for")
+
+
+def test_sterkeste_foerst_og_aldri_nan():
+    rng = np.random.default_rng(2)
+    for _ in range(60):
+        inn = {"rr": list(rng.gamma(.5, 15, 55)), "tm": list(rng.normal(-4, 6, 55)), "sd": list(rng.uniform(0, 250, 55)),
+               "nve_vind": list(rng.gamma(2, 2, 55)), "ec_vind": list(rng.gamma(3, 3, 55)), "ec_vind_maks": list(rng.gamma(4, 4, 55))}
+        for d in kjor({**STED, "topp": 1400}, **inn)[0]["dager"]:
+            assert 0 <= d["sjanse"] <= 95 and len(koder(d)) == len(set(koder(d)))
+            assert all(math.isfinite(g.get("tall", 0)) for g in d["grunner"])
+
+
+# ───────── uncertainty ─────────
+
+GRENSER = MODELL["antatt"]["sprik"]
+
+
+@pytest.mark.parametrize("t850,ws850,tpg5,tpg10,ventet", [
+    (0.5, 1, 2, 0, "enig"), (1.5, 1, 2, 0, "litt"), (3, 1, 2, 0, "mye"), (0.5, 2, 2, 0, "litt"), (0.5, 4, 2, 0, "mye"),
+    (0.5, 1, 14.9, 0, "enig"), (0.5, 1, 15, 0, "litt"), (0.5, 1, 30, 0, "mye"), (0.5, 1, 100, 70, "mye"), (0.5, 1, 100, 85, "litt"),
+    (0.5, 1, 100, 98, "enig"), (0.5, 1, [2, 40], [0, 10], "mye"), (0.5, 1, 95, 50, "mye"),
+    (None, 1, 2, 0, None), (0.5, 1, None, 0, None), (2, float("nan"), 2, 0, None), (None, 5, 2, 0, "mye"), (0.5, 1, [2, None], [0, 0], None),
+])
+def test_dagklasse(t850, ws850, tpg5, tpg10, ventet):
+    assert dagklasse(t850, ws850, tpg5, tpg10, GRENSER) == ventet
+
+
+def test_sprik_husker():
+    rolig, litt, mye, ukjent = ({"t850": t, "ws850": 1, "tpg5": 0, "tpg10": 0} for t in (0.5, 2, 4, None))
+    assert sprik_serie([rolig, litt, rolig, mye, rolig], GRENSER) == ["enig", "litt", "litt", "mye", "mye"]
+    assert sprik_serie([rolig, ukjent, rolig, mye, rolig], GRENSER) == ["enig", None, None, "mye", "mye"]
+
+
+def test_vill_90_paa_dag_6_slaar_ikke_70_i_morgen():
+    assert trekk(0.90, 6, "mye", MODELL) < trekk(0.70, 1, "enig", MODELL)
+    assert trekk(0.90, 6, "mye", MODELL) < trekk(0.75, 1, "enig", MODELL)
+
+
+def test_trekk_mot_normalen():
+    n = 100 * MODELL["normal"]
+    assert trekk(0.90, 0, "mye", MODELL) == trekk(0.90, 0, None, MODELL) == 90          # today isn't pulled
+    for raa in (0.05, 0.90):
+        for sprik in ("enig", "litt", "mye", None):
+            avstand = [abs(trekk(raa, d, sprik, MODELL) - n) for d in range(1, 9)]
+            assert all(b <= a + 1 for a, b in zip(avstand, avstand[1:])) and avstand[-1] < avstand[0]
+    assert trekk(0.90, 3, None, MODELL) == trekk(0.90, 3, "mye", MODELL) < trekk(0.90, 3, "litt", MODELL) < trekk(0.90, 3, "enig", MODELL)
+
+
+def test_sprik_i_utdata():
+    p, _ = kjor(rr=SNO, spredning={"t850": [0.5] * 4 + [4] + [0.5] * 4, "ws850": [1] * 9, "tpg5": [0] * 9, "tpg10": [0] * 9})
+    assert [d["sprik"] for d in p["dager"]] == ["enig"] * 4 + ["mye"] * 5
+    assert "SPRIK" in koder(p["dager"][4], "mot") and "SPRIK" not in koder(p["dager"][3])
+    per_dag = [{"t850": 0.5, "ws850": 1, "tpg5": 0, "tpg10": 0}] * 9                      # a list of days works too
+    assert {d["sprik"] for d in kjor(spredning=per_dag)[0]["dager"]} == {"enig"}

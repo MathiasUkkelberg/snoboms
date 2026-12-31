@@ -74,7 +74,7 @@ export default defineConfig(({ command }) => ({
   build: { outDir: command === 'build' ? utmappe() : resolve(rot, 'dist'), emptyOutDir: true },
   test: {
     root: rot,
-    include: ['tests/web/**/*.test.{ts,tsx}'],
+    include: ['tests/web/**/*.test.{ts,tsx}', 'web/src/**/*.test.{ts,tsx}'],
     environment: 'node',
     allowOnly: false,
   },

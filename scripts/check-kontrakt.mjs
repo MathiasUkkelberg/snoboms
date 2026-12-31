@@ -1,6 +1,7 @@
-// Gate check:kontrakt. Schema up to date, fixtures valid, illegal cases rejected. `--data <dir>` checks pipeline output instead.
+// Gate check:kontrakt. Schema up to date, fixtures valid, illegal cases rejected. `--data <dir>` checks pipeline output instead,
+// `--arkiv <file>` an archive file before it is committed. Both may be given.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { alleFiler } from './lib/filer.ts';
@@ -17,6 +18,8 @@ if (readFileSync(SCHEMAFIL, 'utf8') !== lagSchema()) feil.push('schema/kontrakt.
 const ajv = new Ajv({ allErrors: true, strict: false });
 ajv.addSchema(schema, 'k');
 const TYPER = { meta: 'Meta', prognose: 'Prognose', varsom: 'VarsomFil', obs: 'ObsFil', treff: 'Treff', celler: 'CellerMeta', profil: 'Profil', steder: 'Sted' };
+/** What a pipeline run must write. A missing treff.json would otherwise pass unnoticed. */
+const UTDATA = ['meta.json', 'steder.json', 'prognose.json', 'varsom.json', 'treff.json'];
 // A file of places is a list. contracts.ts has no root type for it, so it is read as Sted[].
 ajv.addSchema({ type: 'array', items: { $ref: 'k#/definitions/Sted' } }, 'stedliste');
 const validator = (type) => (type === 'Sted' ? ajv.getSchema('stedliste') : ajv.getSchema(`k#/definitions/${type}`));
@@ -130,10 +133,42 @@ function sjekkMerket(mappe, navn) {
   }
 }
 
-const i = process.argv.indexOf('--data');
-if (i > -1) {
-  const mappe = resolve(rot, process.argv[i + 1] ?? 'data');
-  sjekkMappe(mappe, 'data');
+/** An ArkivDag file: the schema, the name and folder it has, and one value per day in every list. */
+function sjekkArkiv(full) {
+  const navn = full.replace(rot, '');
+  testet++;
+  try {
+    const dag = les(full);
+    const sjekk = validator('ArkivDag');
+    if (!sjekk(dag)) {
+      feil.push(`${navn} is not a valid ArkivDag: ${kort(sjekk.errors)}`);
+      return;
+    }
+    const dato = dag.dager[0];
+    if (basename(full) !== `${dato}.json` || basename(dirname(full)) !== dato.slice(0, 4)) feil.push(`${navn}: should be ${dato.slice(0, 4)}/${dato}.json`);
+    if (dag.dager.length !== 9) feil.push(`${navn}: ${dag.dager.length} days, not 9`);
+    if (!Object.keys(dag.steder).length) feil.push(`${navn}: no places`);
+    for (const [id, rad] of Object.entries(dag.steder)) {
+      testet++;
+      const skjev = Object.entries(rad).filter(([, v]) => Array.isArray(v) && v.length !== dag.dager.length).map(([k]) => k);
+      if (skjev.length) feil.push(`${navn}: ${id} has another number of days in ${skjev.join(', ')}`);
+      // The archive's lists are plain numbers to the schema. A chance is still never above 95.
+      if (rad.sjanse.some((s) => s !== null && !(Number.isInteger(s) && s >= 0 && s <= 95))) feil.push(`${navn}: ${id} has a chance outside 0-95`);
+    }
+  } catch (e) {
+    feil.push(`${navn}: ${e.message}`);
+  }
+}
+
+const valg = (navn) => (process.argv.includes(navn) ? resolve(rot, process.argv[process.argv.indexOf(navn) + 1] ?? '') : null);
+const data = valg('--data');
+const arkiv = valg('--arkiv');
+if (data || arkiv) {
+  if (data) {
+    sjekkMappe(data, 'data');
+    for (const fil of UTDATA) if (!existsSync(join(data, fil))) feil.push(`data/${fil} is missing`);
+  }
+  if (arkiv) sjekkArkiv(arkiv);
 } else {
   const fix = join(rot, 'tests/fixtures');
   for (const m of ['web/normal', 'web/sikkerhet', 'web/rart']) {
