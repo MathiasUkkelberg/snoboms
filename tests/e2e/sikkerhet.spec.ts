@@ -124,16 +124,28 @@ test('the warning in an opened card is the published one for that region and day
   expect(varsler, 'warnings compared').toBeGreaterThan(0);
 });
 
-/** One place alone on the front page, so the sentence has to be about it. */
-const ENE: { navn: string; id: string; vent?: string }[] = [
-  ...[1, 2, 3, 4, 5].map((n) => ({ navn: `level ${n}`, id: `varslet-${n}-tur` })),
+/** Why nothing is ranked, when that is so: the whole sentence, so a wrong reason can't pass. */
+const INGEN = {
+  faregrad: 'Ingen turer rangert i dag: faregrad eller tendens 4 eller 5 der vi har steder.',
+  'mangler-varsel': 'Ingen turer rangert i dag: skredvarselet kunne ikke hentes.',
+  stengt: 'Ingen turer rangert i dag: stedene er stengt.',
+  blandet: 'Ingen turer rangert i dag. Grunnen står på hvert sted.',
+};
+
+/** One place alone on the front page (or a few that can't be ranked), so the sentence has to be about it. */
+const ENE: { navn: string; id: string; med?: string; vent?: string; stengt?: true; ingen?: keyof typeof INGEN }[] = [
+  ...[1, 2, 3].map((n) => ({ navn: `level ${n}`, id: `varslet-${n}-tur` })),
+  { navn: 'level 4', id: 'varslet-4-tur', ingen: 'faregrad' },
+  { navn: 'level 5', id: 'varslet-5-tur', ingen: 'faregrad' },
+  { navn: 'closed', id: 'varslet-1-tur', stengt: true, ingen: 'stengt' },
+  { navn: 'level 4 and warning not fetched', id: 'varslet-4-tur', med: 'mangler-tur', ingen: 'blandet' },
   { navn: 'level 3 at a lift', id: 'varslet-3-heis' },
   { navn: 'tendency 3', id: 'tendens-3-tur' },
-  { navn: 'tendency 4', id: 'tendens-4-tur' },
+  { navn: 'tendency 4', id: 'tendens-4-tur', ingen: 'faregrad' },
   { navn: 'not assessed', id: 'ikke-vurdert-tur' },
   { navn: 'B region', id: 'b-region-tur' },
   { navn: 'Sweden', id: 'sverige-tur' },
-  { navn: 'warning not fetched', id: 'mangler-tur' },
+  { navn: 'warning not fetched', id: 'mangler-tur', ingen: 'mangler-varsel' },
   { navn: 'much new snow', id: 'vent-mye-nysno-tur' },
   { navn: 'new snow and wind', id: 'vent-nysno-og-vind-tur' },
   { navn: 'rain on snow', id: 'vent-regn-pa-sno-tur' },
@@ -147,13 +159,19 @@ test('the front page sentence never stands without its danger', async ({ page, v
   const iDag = '2026-12-31';
   const s = await vis(page, vakt, les('sikkerhet'), NA);
   for (const sak of ENE) {
-    const d = bare(les('sikkerhet'), sak.id);
+    const d = bare(les('sikkerhet'), sak.id, ...(sak.med ? [sak.med] : []));
     if (sak.vent) d.prognose.steder[sak.id]!.dager.forEach((x) => { x.vent = sak.vent!; });
+    if (sak.stengt) {
+      // As the pipeline writes it: the period on the place, and no rank on the days inside it.
+      d.steder[0]!.stengt = [{ fra: '12-01', til: '01-31', grunn: { nb: 'Vinterstengt område.', en: null }, url: 'https://www.varsom.no/' } as { fra: string; til: string }];
+      d.prognose.steder[sak.id]!.dager.forEach((x) => { x.rangering = { rangert: false, hvorforIkke: 'stengt' }; });
+    }
     s.data = d;
     await page.reload();
     await expect(page.locator('.forside'), sak.navn).toBeVisible();
     const topp = lister(d, iDag, new Date(NA)).turer.rangert[0];
     const h1 = page.locator('h1');
+    expect(topp === undefined, `${sak.navn}: ranked or not`).toBe(sak.ingen !== undefined);
     if (topp) {
       const { fare, vent } = topp.dag;
       await expect(h1, sak.navn).toContainText('i dag');
@@ -175,7 +193,7 @@ test('the front page sentence never stands without its danger', async ({ page, v
       expect(boks.y, `${sak.navn}: the danger starts below the first screen`).toBeLessThan(page.viewportSize()!.height - 40);
     } else {
       // Nothing ranked: why, and no name.
-      await expect(h1, sak.navn).toHaveText(/^Ingen turer rangert i dag: /);
+      await expect(h1, sak.navn).toHaveText(INGEN[sak.ingen!]);
       await expect(h1, sak.navn).not.toContainText('Syntetisk');
       await expect(page.locator('section.svar .sjanse'), sak.navn).toHaveCount(0);
     }
