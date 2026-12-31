@@ -128,7 +128,7 @@ function Sentence({ valg, dato, iDag, region, varsomFersk }: SentenceProps) {
         dato={dato} iDag={iDag}
         // A ranked place always has a chance: without one, modus.pudder is null and rangverdi() keeps it out.
         topp={{ sted, dag: dag as typeof dag & { sjanse: Sjanse }, regionType: r?.type ?? null }}
-        gammeltFra={varsomFersk ? null : (r?.hentet ?? null)}
+        gammeltFra={varsomFersk ? null : (r?.hentet ?? true)}
       />
       {/* Where, which day and why: the reasons follow the sentence, after its danger. */}
       {grunner.length > 0 && <div class="svar-grunner"><Grunner grunner={grunner} dato={dato} /></div>}

@@ -158,7 +158,7 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
   const fare = (
     <Farefelt
       fare={dag.fare} vent={dag.vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
-      gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? null)}
+      gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
     />
   );
   // Level 3 and "vent" come first in the card. Otherwise the badge has its fixed place under the name.

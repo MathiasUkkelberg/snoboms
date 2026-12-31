@@ -15,13 +15,16 @@ import numpy as np
 
 STIGNING = 8.0
 GRENSER = {
-    "NYSNO": "≥ 10 cm new snow in 72 h, and ≥ 5 cm soft snow left",
-    "KALDT_TORT": "≤ -5 °C each of the last three days, no rain in them, and ≥ 5 cm soft snow",
+    "NYSNO": "≥ 5 cm soft snow left, and ≥ 10 cm new snow in 72 h. Less than that in 72 h: the latest snowfall that gives ≥ 10 cm up to now, "
+             "with `siden`. Days with ≥ 1 cm in a row are one snowfall. Only 7 days are counted: a snowfall that began earlier gets the first of them",
+    "KALDT_TORT": "≤ -5 °C each of the last three days, no rain in them, and ≥ 5 cm soft snow. For days after today the ski-hour "
+                  "temperature on the card must be ≤ -5 °C too, and there is no `tall`: NVE's forecast is often colder than the card",
     "GOD_SALE": "≥ 100 cm base",
     "LITE_LOSSNO": "< 5 cm soft snow (the model already rates 5 cm on a good base above normal)",
     "SPRIK": "forecasts spread 'mye', from tomorrow on",
 }
 NYSNO_CM, LOS_CM, KALDT_C, SALE_CM = 10.0, 5.0, -5.0, 100.0
+SNOFALL_DAGER, SNODAG_CM = 7, 1.0
 STYRKE = {"NYSNO": 30.0, "KALDT_TORT": 15.0, "GOD_SALE": 10.0, "LITE_LOSSNO": 7.0, "SPRIK": 6.0}
 RETNINGER = ("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV")
 
@@ -47,11 +50,27 @@ def _verste_dag(tap, hendt, settle, k):
     return int(dager[-1]) if len(dager) else None
 
 
-def finn(k, t, raa, settle, datoer, ec_vind, vind_fra, sprik):
+def _dagen_for(dato):
+    """18 of a label's 24 hours belong to the calendar day before it."""
+    return str(dt.date.fromisoformat(dato) - dt.timedelta(1))
+
+
+def _snofall(nysno, k):
+    """(first label, cm up to and including k) of the latest snowfall that gives ≥ NYSNO_CM, or None."""
+    eldste = max(0, k - SNOFALL_DAGER + 1)
+    for j in range(k, eldste - 1, -1):
+        if nysno[j:k + 1].sum() >= NYSNO_CM:
+            while j > eldste and nysno[j - 1] >= SNODAG_CM:
+                j -= 1
+            return j, nysno[j:k + 1].sum()
+    return None
+
+
+def finn(k, i_dag, t, raa, settle, datoer, ec_vind, vind_fra, temp_ski, sprik):
     """Reasons for label k, strongest first.
 
-    t: state arrays (days,) of the real run. raa: raw chance (runs, days). ec_vind: real daily wind per label.
-    vind_fra: {date: degrees} in ski hours. sprik: the class if it applies to this day, else None.
+    i_dag: today's label. t: state arrays (days,) of the real run. raa: raw chance (runs, days). ec_vind: real daily wind per label.
+    vind_fra, temp_ski: {date: degrees}, {date: °C} in ski hours, as on the card. sprik: the class if it applies to this day, else None.
     """
     funn = []
 
@@ -59,16 +78,15 @@ def finn(k, t, raa, settle, datoer, ec_vind, vind_fra, sprik):
         g = {"kode": kode, "retning": retning}
         if tall is not None and np.isfinite(tall):
             g["tall"] = round(float(tall), 1)
-        if label is not None:                              # 18 of the label's 24 hours belong to the calendar day before it
-            g["siden"] = str(dt.date.fromisoformat(datoer[label]) - dt.timedelta(1))
+        if label is not None:
+            g["siden"] = _dagen_for(datoer[label])
         funn.append((styrke, {**g, **ekstra}))
 
     stiger = {kj: 100 * (raa[i, k] - raa[0, k]) for i, kj in enumerate(KJORINGER) if kj}
 
     if (s := stiger["VINDSKADE",]) >= STIGNING:
         j = _verste_dag(t["tap_vind"], t["tap_vind"] > 0, settle, k)
-        dag = str(dt.date.fromisoformat(datoer[j]) - dt.timedelta(1))
-        fra = vind_fra.get(dag)
+        fra = vind_fra.get(_dagen_for(datoer[j]))
         legg("VINDSKADE", "mot", s, ec_vind[j], j, **({} if fra is None else {"vindFra": himmelretning(fra)}))
 
     regn, mild, begge = stiger["REGN",], stiger["MILDVAER",], stiger["REGN", "MILDVAER"]
@@ -88,8 +106,11 @@ def finn(k, t, raa, settle, datoer, ec_vind, vind_fra, sprik):
     los, nysno72 = t["los"][k], t["nysno"][k - 2:k + 1].sum()
     if nysno72 >= NYSNO_CM and los >= LOS_CM:
         legg("NYSNO", "for", STYRKE["NYSNO"], nysno72)
-    if los >= LOS_CM and t["temp"][k - 2:k + 1].max() <= KALDT_C and t["regn"][k - 2:k + 1].max() == 0:
-        legg("KALDT_TORT", "for", STYRKE["KALDT_TORT"], t["temp"][k - 2:k + 1].mean())
+    elif los >= LOS_CM and (fall := _snofall(t["nysno"], k)):
+        legg("NYSNO", "for", STYRKE["NYSNO"], fall[1], fall[0])
+    kortet_kaldt = all(temp_ski.get(_dagen_for(datoer[j]), np.inf) <= KALDT_C for j in range(k - 2, k + 1) if j > i_dag)
+    if los >= LOS_CM and t["temp"][k - 2:k + 1].max() <= KALDT_C and t["regn"][k - 2:k + 1].max() == 0 and kortet_kaldt:
+        legg("KALDT_TORT", "for", STYRKE["KALDT_TORT"], None if k > i_dag else t["temp"][k - 2:k + 1].mean())
     if t["sale"][k] >= SALE_CM:
         legg("GOD_SALE", "for", STYRKE["GOD_SALE"], t["sale"][k])
     if los < LOS_CM:

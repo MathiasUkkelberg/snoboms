@@ -27,6 +27,8 @@ import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
+
 from pipeline import arkiv
 from pipeline import modell as m
 from pipeline.kilder import ecmwf, nve, varsom
@@ -129,6 +131,40 @@ def sjekk_rangering(sted: dict, prognose: dict, dager: list[str]) -> None:
         krev(d["rangering"] == ventet, f"ranking table broken: {d['rangering']} where {ventet} is required")
 
 
+# ───────────────────────── What the model gets for one place ─────────────────────────
+
+def kl12(vaer: ecmwf.Vaer, serie: dict, datoer: list[str]) -> np.ndarray:
+    """ECMWF temperature at 12 UTC inside each label. Label D ends 06 UTC on date D, so that is 12 UTC on D-1."""
+    ut = np.full(len(datoer), np.nan)
+    for q, d in enumerate(datoer):
+        i = vaer.plass.get(ecmwf.utc_kl(dt.date.fromisoformat(d) - dt.timedelta(1), 12))
+        if i is not None:
+            ut[q] = serie["temp"][i]
+    return ut
+
+
+def lag_inn(sted: dict, data: nve.NveData, blokk: list[int], vaer: ecmwf.Vaer, dager: list[str]) -> tuple[dict, int]:
+    """(`inn` for modell.lag_sted, forecast temperatures replaced)."""
+    datoer = data.datoer()
+    frem = datoer.index(dager[0]) + 1                              # the first label after today
+    celle, z_celle, serie = nve.velg_celle(data, blokk)
+    lat, lon = sted["lat"], sted["lon"]
+    ved = vaer.ved(lat, lon, m.hoyde(z_celle, sted["topp"]))       # the skiing height
+    tm, byttet = nve.rett_tm(serie["tm"], kl12(vaer, vaer.ved(lat, lon, z_celle), datoer), frem)
+    # Rain on snow (SAFETY rule 5): ECMWF thawing at the skiing height, without any offset, makes NVE's precipitation
+    # rain. The model uses rrl for that rule only, so no chance changes.
+    mildt = kl12(vaer, ved, datoer) >= 0
+    mildt[:frem] = False
+    rrl = np.where(mildt, np.fmax(serie["rrl"], serie["rr"]), serie["rrl"])
+    middel, _ = vaer.doegn(ved, datoer)
+    _, maks = vaer.doegn(vaer.ved(lat, lon, sted["topp"]), datoer)  # rule 5 means ridge wind: at the summit
+    inn = {"datoer": datoer, "rr": serie["rr"], "rrl": rrl, "tm": tm, "sd": serie["sd"],
+           "nve_vind": serie["windSpeed10m24h06"], "z_celle": None if celle is None else z_celle,
+           "ec_vind": middel, "ec_vind_maks": maks, "dagvaer": vaer.dagvaer(ved, dager),
+           "spredning": vaer.spredning(lat, lon, dager)}
+    return inn, byttet
+
+
 # ───────────────────────── The run ─────────────────────────
 
 def lag_treff(kjort: str, modell: dict) -> dict | None:
@@ -159,19 +195,14 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
         print(f"{navn}: {sek:.1f} s, {nett.kall[navn]} calls, {nett.byte[navn] / 1e6:.1f} MB", flush=True)
 
     modell = m.les_modell()
-    datoer = data.datoer()
-    i = datoer.index(dager[0])
-    rader, med_data = {}, 0
+    i = data.datoer().index(dager[0])
+    rader, med_data, byttet = {}, 0, []
     for sted in steder:
-        celle, z_celle, serie = nve.velg_celle(data, blokker[sted["id"]])
-        med_data += all(serie[t][i:i + 2].size == 2 and not any(x != x for x in serie[t][i:i + 2]) for t in nve.BAERENDE)
-        ved = vaer.ved(sted["lat"], sted["lon"], m.hoyde(z_celle, sted["topp"]))
-        middel, maks = vaer.doegn(ved, datoer)
-        inn = {"datoer": datoer, "rr": serie["rr"], "rrl": serie["rrl"], "tm": serie["tm"], "sd": serie["sd"],
-               "nve_vind": serie["windSpeed10m24h06"], "z_celle": None if celle is None else z_celle,
-               "ec_vind": middel, "ec_vind_maks": maks, "dagvaer": vaer.dagvaer(ved, dager),
-               "spredning": vaer.spredning(sted["lat"], sted["lon"], dager)}
-        fare = [varsom.fare(varsler, sted["varsomRegion"], d, i_dag) for d in dager]
+        inn, n = lag_inn(sted, data, blokker[sted["id"]], vaer, dager)
+        med_data += all(inn[t][i:i + 2].size == 2 and not any(x != x for x in inn[t][i:i + 2]) for t in nve.BAERENDE)
+        if n and sted["status"] == "godkjent":
+            byttet.append(n)
+        fare =[varsom.fare(varsler, sted["varsomRegion"], d, i_dag) for d in dager]
         prognose, score = m.lag_sted(sted, inn, dager, fare, modell)
         sjekk_rangering(sted, prognose, dager)
         rader[sted["id"]] = (prognose, score, sted["status"] == "godkjent")
@@ -180,6 +211,10 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
     print(f"places: {len(steder)}, with NVE data for today: {med_data}", flush=True)
 
     publisert = [s for s in steder if s["status"] == "godkjent"]
+    if byttet:                                      # said also when ok
+        tekst = (f"{sum(byttet)} of {len(publisert) * nve.FRAM} forecast temperatures at {len(byttet)} of {len(publisert)} "
+                 f"published places replaced by ECMWF (NVE more than {nve.EC_AVVIK:.0f} K off)")
+        st_nve["feil"] = "; ".join(x for x in (st_nve["feil"], tekst) if x)
     i_bruk = {s["varsomRegion"] for s in publisert if s["varsomRegion"] is not None}
     meta = {"kontrakt": KONTRAKT, "kjort": kjort, "modell": modell["versjon"], "kilder": [st_nve, st_ec, st_varsom]}
     if fixture:

@@ -38,7 +38,9 @@
     9.126
    ],
    "dato": "2026-12-31",
-   "kjoretid": 2.3,
+   "regel": 2,
+   "kjoretid": 2.4,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 2.34,
    "osrm_km": 119,
@@ -117,7 +119,9 @@
     9.14876
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.58,
    "osrm_km": 155,
@@ -165,7 +169,9 @@
     9.46417
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.2,
    "osrm_km": 130,
@@ -226,7 +232,9 @@
     9.27791
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.5,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.47,
    "osrm_km": 148,
@@ -311,7 +319,9 @@
     9.09549
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.63,
    "osrm_km": 158,
@@ -762,7 +772,9 @@
     7.64456
    ],
    "dato": "2026-12-31",
-   "kjoretid": 5.2,
+   "regel": 2,
+   "kjoretid": 4.9,
+   "fra": "valhalla egen veg",
    "hvorfor_null": null,
    "osrm_t": 5.21,
    "osrm_km": 303,
@@ -773,7 +785,8 @@
    "unngatt": [],
    "valhalla_egen_veg": {
     "t": 4.94,
-    "km": 253
+    "km": 253,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -813,7 +826,9 @@
     7.82597
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.3,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.25,
    "osrm_km": 311,
@@ -1050,8 +1065,10 @@
     6.35262
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 17% tregere enn Valhallas egen (429 mot 317 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 6.3,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 7.42,
    "osrm_km": 429,
    "valhalla_t": 7.0,
@@ -1061,7 +1078,8 @@
    "unngatt": [],
    "valhalla_egen_veg": {
     "t": 6.34,
-    "km": 317
+    "km": 317,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -1913,7 +1931,9 @@
     11.6808
    ],
    "dato": "2026-12-31",
-   "kjoretid": 1.6,
+   "regel": 2,
+   "kjoretid": 1.7,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.58,
    "osrm_km": 89,
@@ -2026,7 +2046,9 @@
     9.64976
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 1.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 1.56,
    "osrm_km": 87,
@@ -2118,7 +2140,9 @@
     9.49889
    ],
    "dato": "2026-12-31",
-   "kjoretid": 1.0,
+   "regel": 2,
+   "kjoretid": 1.1,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.05,
    "osrm_km": 63,
@@ -2179,8 +2203,10 @@
     10.40327
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "kildene spriker 40% på samme veg",
+   "regel": 2,
+   "kjoretid": 0.4,
+   "fra": "valhalla",
+   "hvorfor_null": null,
    "osrm_t": 0.3,
    "osrm_km": 15,
    "valhalla_t": 0.41,
@@ -2478,7 +2504,9 @@
     13.92541
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 6.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 6.18,
    "osrm_km": 389,
@@ -2529,7 +2557,9 @@
     7.83357
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.15,
    "osrm_km": 309,
@@ -2704,7 +2734,9 @@
     8.30016
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 3.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 3.59,
    "osrm_km": 209,
@@ -2752,7 +2784,9 @@
     7.83357
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.15,
    "osrm_km": 309,
@@ -2800,7 +2834,9 @@
     7.64456
    ],
    "dato": "2026-12-31",
-   "kjoretid": 5.2,
+   "regel": 2,
+   "kjoretid": 4.9,
+   "fra": "valhalla egen veg",
    "hvorfor_null": null,
    "osrm_t": 5.21,
    "osrm_km": 303,
@@ -2811,7 +2847,8 @@
    "unngatt": [],
    "valhalla_egen_veg": {
     "t": 4.94,
-    "km": 253
+    "km": 253,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -2947,8 +2984,10 @@
     6.7397
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 26% tregere enn Valhallas egen (440 mot 329 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 7.8,
+   "fra": "osrm",
+   "hvorfor_null": null,
    "osrm_t": 7.82,
    "osrm_km": 440,
    "valhalla_t": 6.88,
@@ -2960,7 +2999,10 @@
    ],
    "valhalla_egen_veg": {
     "t": 6.22,
-    "km": 329
+    "km": 329,
+    "ikke_brukt_pga": [
+     "Norangsdalen"
+    ]
    }
   }
  },
@@ -3127,7 +3169,9 @@
     10.52769
    ],
    "dato": "2026-12-31",
-   "kjoretid": 1.2,
+   "regel": 2,
+   "kjoretid": 1.3,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.24,
    "osrm_km": 53,
@@ -3247,8 +3291,10 @@
     6.83736
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "kildene spriker 16% på samme veg",
+   "regel": 2,
+   "kjoretid": 5.7,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 7.32,
    "osrm_km": 409,
    "valhalla_t": 6.33,
@@ -3260,7 +3306,8 @@
    ],
    "valhalla_egen_veg": {
     "t": 5.67,
-    "km": 298
+    "km": 298,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -3300,7 +3347,9 @@
     9.6851
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 1.9,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 1.94,
    "osrm_km": 118,
@@ -3413,8 +3462,10 @@
     13.08085
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "kildene spriker 20% på samme veg",
+   "regel": 2,
+   "kjoretid": 2.8,
+   "fra": "osrm",
+   "hvorfor_null": null,
    "osrm_t": 2.8,
    "osrm_km": 165,
    "valhalla_t": 2.34,
@@ -3464,7 +3515,9 @@
     12.36349
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.3,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.34,
    "osrm_km": 138,
@@ -3593,8 +3646,10 @@
     10.28528
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "kildene spriker 68% på samme veg",
+   "regel": 2,
+   "kjoretid": 0.4,
+   "fra": "valhalla",
+   "hvorfor_null": null,
    "osrm_t": 0.22,
    "osrm_km": 8,
    "valhalla_t": 0.36,
@@ -3644,7 +3699,9 @@
     11.6808
    ],
    "dato": "2026-12-31",
-   "kjoretid": 1.6,
+   "regel": 2,
+   "kjoretid": 1.7,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.58,
    "osrm_km": 89,
@@ -3705,7 +3762,9 @@
     9.30105
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.4,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.42,
    "osrm_km": 145,
@@ -3756,7 +3815,9 @@
     9.09549
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.63,
    "osrm_km": 158,
@@ -3807,7 +3868,9 @@
     9.126
    ],
    "dato": "2026-12-31",
-   "kjoretid": 2.3,
+   "regel": 2,
+   "kjoretid": 2.4,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 2.34,
    "osrm_km": 119,
@@ -3868,7 +3931,9 @@
     8.98696
    ],
    "dato": "2026-12-31",
-   "kjoretid": 2.2,
+   "regel": 2,
+   "kjoretid": 2.3,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 2.19,
    "osrm_km": 123,
@@ -3929,7 +3994,9 @@
     8.30016
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 3.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 3.59,
    "osrm_km": 209,
@@ -3980,8 +4047,10 @@
     6.82153
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 26% tregere enn Valhallas egen (422 mot 311 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 6.0,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 7.57,
    "osrm_km": 422,
    "valhalla_t": 6.66,
@@ -3993,7 +4062,8 @@
    ],
    "valhalla_egen_veg": {
     "t": 5.99,
-    "km": 311
+    "km": 311,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -4036,8 +4106,10 @@
     7.21578
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 23% tregere enn Valhallas egen (397 mot 286 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 5.3,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 6.55,
    "osrm_km": 397,
    "valhalla_t": 5.99,
@@ -4049,7 +4121,8 @@
    ],
    "valhalla_egen_veg": {
     "t": 5.32,
-    "km": 286
+    "km": 286,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -4089,8 +4162,10 @@
     6.97134
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 26% tregere enn Valhallas egen (375 mot 264 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 4.9,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 6.19,
    "osrm_km": 375,
    "valhalla_t": 5.58,
@@ -4100,7 +4175,8 @@
    "unngatt": [],
    "valhalla_egen_veg": {
     "t": 4.92,
-    "km": 264
+    "km": 264,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -4140,7 +4216,9 @@
     7.82597
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.3,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.25,
    "osrm_km": 311,
@@ -4191,7 +4269,9 @@
     11.53349
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 1.7,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.67,
    "osrm_km": 93,
@@ -4259,8 +4339,10 @@
     6.17792
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 19% tregere enn Valhallas egen (456 mot 344 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 6.6,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 7.83,
    "osrm_km": 456,
    "valhalla_t": 7.21,
@@ -4272,7 +4354,8 @@
    ],
    "valhalla_egen_veg": {
     "t": 6.55,
-    "km": 344
+    "km": 344,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -4380,7 +4463,9 @@
     9.64493
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.0,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 1.99,
    "osrm_km": 120,
@@ -4428,7 +4513,9 @@
     12.10578
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 1.8,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 1.83,
    "osrm_km": 106,
@@ -4476,7 +4563,9 @@
     8.2164527
    ],
    "dato": "2026-12-31",
-   "kjoretid": 4.1,
+   "regel": 2,
+   "kjoretid": 4.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 4.15,
    "osrm_km": 252,
@@ -4589,7 +4678,9 @@
     11.8507
    ],
    "dato": "2026-12-31",
-   "kjoretid": 3.0,
+   "regel": 2,
+   "kjoretid": 3.1,
+   "fra": "valhalla egen veg",
    "hvorfor_null": null,
    "osrm_t": 2.99,
    "osrm_km": 173,
@@ -4600,7 +4691,8 @@
    "unngatt": [],
    "valhalla_egen_veg": {
     "t": 3.07,
-    "km": 182
+    "km": 182,
+    "ikke_brukt_pga": []
    }
   },
   "veto": {
@@ -4653,8 +4745,10 @@
     10.50951
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "kildene spriker 22% på samme veg",
+   "regel": 2,
+   "kjoretid": 0.6,
+   "fra": "valhalla",
+   "hvorfor_null": null,
    "osrm_t": 0.52,
    "osrm_km": 28,
    "valhalla_t": 0.64,
@@ -4714,7 +4808,9 @@
     9.19715
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.5,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.46,
    "osrm_km": 146,
@@ -4775,7 +4871,9 @@
     7.82597
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.3,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.25,
    "osrm_km": 311,
@@ -4836,7 +4934,9 @@
     9.46349
    ],
    "dato": "2026-12-31",
-   "kjoretid": 1.2,
+   "regel": 2,
+   "kjoretid": 1.4,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.24,
    "osrm_km": 74,
@@ -4897,7 +4997,9 @@
     7.3997882
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.3,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.33,
    "osrm_km": 322,
@@ -4945,7 +5047,9 @@
     9.55709
    ],
    "dato": "2026-12-31",
-   "kjoretid": 2.0,
+   "regel": 2,
+   "kjoretid": 2.1,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 1.95,
    "osrm_km": 121,
@@ -5006,8 +5110,10 @@
     6.5635009
    ],
    "dato": "2026-12-31",
-   "kjoretid": null,
-   "hvorfor_null": "OSRM sin veg er 24% tregere enn Valhallas egen (455 mot 345 km): kildene er uenige om hvilken veg som går",
+   "regel": 2,
+   "kjoretid": 6.6,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
    "osrm_t": 8.11,
    "osrm_km": 455,
    "valhalla_t": 7.22,
@@ -5019,7 +5125,8 @@
    ],
    "valhalla_egen_veg": {
     "t": 6.56,
-    "km": 345
+    "km": 345,
+    "ikke_brukt_pga": []
    }
   }
  },
@@ -5062,7 +5169,9 @@
     8.2164527
    ],
    "dato": "2026-12-31",
-   "kjoretid": 4.1,
+   "regel": 2,
+   "kjoretid": 4.2,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 4.15,
    "osrm_km": 252,
@@ -5123,7 +5232,9 @@
     7.53775
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 5.1,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 5.12,
    "osrm_km": 312,
@@ -5184,7 +5295,9 @@
     12.03248
    ],
    "dato": "2026-12-31",
-   "kjoretid": 3.1,
+   "regel": 2,
+   "kjoretid": 3.2,
+   "fra": "valhalla",
    "hvorfor_null": null,
    "osrm_t": 3.11,
    "osrm_km": 184,
@@ -5235,7 +5348,9 @@
     11.11908
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.6,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.63,
    "osrm_km": 162,
@@ -5314,7 +5429,9 @@
     11.27922
    ],
    "dato": "2026-12-31",
+   "regel": 2,
    "kjoretid": 2.9,
+   "fra": "osrm",
    "hvorfor_null": null,
    "osrm_t": 2.93,
    "osrm_km": 171,

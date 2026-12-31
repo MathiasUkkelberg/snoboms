@@ -65,6 +65,19 @@ test('only a published or previewed level gets an official colour', () => {
   expect(rar.querySelector('[data-fare]')!.getAttribute('data-fare')).toBe('mangler');
 });
 
+test('a level of unknown age says it may be out of date', () => {
+  const linje = (fare: Fare, gammeltFra: true | null) =>
+    tegn(h(Farefelt, { fare, vent: null, regionType: 'A', dagerFrem: 0, gammeltFra })).querySelector('.fm-gammel');
+  expect(linje(varslet(2), true)!.textContent).toBe('Vet ikke når dette ble hentet. Kan være utdatert.');
+  expect(linje(varslet(2, 'tendens'), true)).not.toBeNull();
+  expect(linje(SVERIGE, true)).toBeNull();
+  expect(linje(uten('mangler'), true)).toBeNull();
+  expect(linje(varslet(2), null)).toBeNull();
+  const region = { id: 9000, navn: 'R', type: 'A' as const, hentet: null, dager: [VARSEL] };
+  expect(kort({ fare: varslet(2) }, { region, varsom: 'skjul' }).querySelector('.fm-gammel')).not.toBeNull();
+  expect(kort({ fare: varslet(2) }, { region }).querySelector('.fm-gammel')).toBeNull();
+});
+
 test('"vent" in a B region or Sweden says at once that no warning is coming', () => {
   const b = tegn(h(Farefelt, { fare: uten('ikke-vurdert'), vent: 'mye-nysno', regionType: 'B', dagerFrem: 3 }));
   expect(b.querySelector('.vent')!.textContent).toBe('Mye nysnø: vent på skredvarselet. Varsom varsler ikke daglig her.');
@@ -133,8 +146,8 @@ test('quoted warning text equals the published strings, and the legal line is in
 });
 
 test('the front page words follow the chance, and the danger is in the same block', () => {
-  expect([95, 75, 74, 60, 59, 53, 52, 0].map(svarNokkel)).toEqual(
-    ['svar.best', 'svar.best', 'svar.kanskje', 'svar.kanskje', 'svar.ingenting', 'svar.ingenting', 'svar.daarlig', 'svar.daarlig'],
+  expect([95, 77, 76, 75, 60, 59, 53, 52, 0].map(svarNokkel)).toEqual(
+    ['svar.best', 'svar.best', 'svar.kanskje', 'svar.kanskje', 'svar.kanskje', 'svar.ingenting', 'svar.ingenting', 'svar.daarlig', 'svar.daarlig'],
   );
   const topp = (over: Partial<StedDag>) => ({ sted: sted('a', 'Eksempel'), dag: dag(0, over) as never, regionType: 'A' as const });
   const vanlig = tegn(h(Svar, { dato: I_DAG, iDag: I_DAG, topp: topp({}) }));

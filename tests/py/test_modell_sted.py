@@ -218,6 +218,68 @@ def test_lite_losno_sies_ikke_om_en_god_dag():
     assert 5 <= d["losSno"] < 10 and d["sjanse"] >= 60 and "LITE_LOSSNO" not in koder(d) and "NYSNO" in koder(d, "for")
 
 
+def grunn(dag, kode):
+    return next((g for g in dag["grunner"] if g["kode"] == kode), None)
+
+
+def kort_temp(temp):
+    return {"temp": temp, "vind": [4.0] * 9, "vindFra": [225.0] * 9, "sky": [40] * 9}
+
+
+def test_kaldt_trenger_at_kortet_ogsaa_er_kaldt():
+    """NVE's forecast can say -8 while the card says -3. Then "cold and dry" is not given for any day after today."""
+    ny = {i: 12.0 for i in range(T - 2, T + 10)}                                          # loose snow on every day
+    kaldt = kjor(rr=ny)[0]["dager"]
+    assert grunn(kaldt[0], "KALDT_TORT") == {"kode": "KALDT_TORT", "retning": "for", "tall": -8.0}
+    assert all(grunn(d, "KALDT_TORT") == {"kode": "KALDT_TORT", "retning": "for"} for d in kaldt[1:])      # no number after today
+    mildt = kjor(rr=ny, dagvaer=kort_temp([-3.0] * 9))[0]["dager"]
+    assert [grunn(d, "KALDT_TORT") is not None for d in mildt] == [True] + [False] * 8
+    assert [d["sjanse"] for d in mildt] == [d["sjanse"] for d in kaldt]
+
+
+@pytest.mark.parametrize("verdi", [-4.9, None, float("nan")])
+def test_kortets_temperatur_gjelder_dagen_foer_merkelappen(verdi):
+    ny = {i: 12.0 for i in range(T - 2, T + 10)}
+    dager = kjor(rr=ny, dagvaer=kort_temp([verdi] + [-7.0] * 8))[0]["dager"]              # today's card → label T+1, in days 1-3
+    assert [grunn(d, "KALDT_TORT") is not None for d in dager] == [True] + [False] * 3 + [True] * 5
+    dager = kjor(rr=ny, dagvaer=kort_temp([-7.0] * 8 + [verdi]))[0]["dager"]              # day 8's card → label T+9, used by none
+    assert all(grunn(d, "KALDT_TORT") for d in dager)
+
+
+def test_nysno_siden_naar_snoefallet_er_ute_av_tre_doegn():
+    p, _ = kjor(rr={T - 5: 12, T - 4: 12})
+    d = p["dager"][0]
+    assert d["nysno72"] == 0 and d["losSno"] >= 5
+    assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "tall": 26.7, "siden": str(I_DAG - dt.timedelta(6))}
+    inne = kjor(rr=SNO)[0]["dager"][0]
+    assert "siden" not in grunn(inne, "NYSNO") and grunn(inne, "NYSNO")["tall"] == inne["nysno72"]          # in 72 h: as before
+
+
+def test_nysno_siden_ser_hoeyst_sju_dager_tilbake():
+    d = kjor(rr={T - 6: 18})[0]["dager"][0]
+    assert d["losSno"] >= 5 and grunn(d, "NYSNO")["siden"] == str(I_DAG - dt.timedelta(7))
+    d = kjor(rr={T - 7: 18})[0]["dager"][0]
+    assert d["losSno"] >= 5 and grunn(d, "NYSNO") is None
+
+
+def test_nysno_siden_teller_bare_de_sju_dagene():
+    """It snowed from label T-9 to T-4. Sum and date both start at the window, so "x cm since" stays true."""
+    g = grunn(kjor(rr={i: 6 for i in range(T - 9, T - 3)})[0]["dager"][0], "NYSNO")
+    assert g["siden"] == str(I_DAG - dt.timedelta(7)) and g["tall"] == pytest.approx(20.0, abs=0.05)      # 3 of the 6 days
+
+
+def test_nysno_siden_trenger_10_cm_og_5_cm_loest():
+    assert grunn(kjor(rr={T - 4: 8})[0]["dager"][0], "NYSNO") is None                     # 8.9 cm
+    d = kjor(rr={T - 4: 12}, nve_vind={T - 3: 20})[0]["dager"][0]                         # blown away
+    assert d["losSno"] < 5 and grunn(d, "NYSNO") is None
+
+
+def test_nysno_siden_dagen_snoefallet_begynte():
+    """A stray centimetre days earlier is not the start. A smaller fall after the big one is counted in the sum."""
+    g = grunn(kjor(rr={T - 6: 1.0, T - 4: 12, T - 1: 3})[0]["dager"][0], "NYSNO")
+    assert g["siden"] == str(I_DAG - dt.timedelta(5)) and g["tall"] == pytest.approx(16.7, abs=0.05)
+
+
 def test_sterkeste_foerst_og_aldri_nan():
     rng = np.random.default_rng(2)
     for _ in range(60):

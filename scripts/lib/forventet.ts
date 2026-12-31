@@ -107,7 +107,7 @@ export function svar(d: Datasett, dato: string, na: Date): { tekst: string; rad:
   const dag = dagNavn(dato, osloDato(na));
   const x = rad.sted.navn;
   const s = rad.dag.sjanse!;
-  const tekst = s >= 75 ? `Best ${dag}: ${x}`
+  const tekst = s >= 77 ? `Best ${dag}: ${x}`
     : s >= 60 ? `Kanskje bra ${dag}: ${x}`
     : s >= 53 ? `Ingenting peker seg ut ${dag}. Høyest nå: ${x}`
     : `Ingen av turene ser bra ut ${dag}. Minst dårlig: ${x}`;
@@ -133,3 +133,8 @@ export const VENT_TEKST: Record<string, string> = {
 export const B_REGION = 'Varsom varsler ikke daglig her.';
 export const SVERIGE = 'Ikke vurdert her. Sjekk lavinprognoser.se';
 export const FAST = 'Snøboms viser hvor snøen kan være god, ikke om det er trygt. Les varselet på varsom.no og vurder selv.';
+/** SAFETY rule 10: the emergency number, right under the line above and always visible. */
+export const NODNUMMER = 'Nødnummer: 112';
+/** The footer's two lines, only when they stand in this order with nothing between them. */
+export const NODLINJE = 'footer [data-tekst="sikkerhet.fast"] + [data-tekst="sikkerhet.nodnummer"]';
+export const OSM_LENKE = 'https://www.openstreetmap.org/copyright';

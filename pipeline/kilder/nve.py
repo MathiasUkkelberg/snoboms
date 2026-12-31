@@ -24,6 +24,8 @@ NYTT = 10                      # days refetched when the history is cached
 BOLK = 200
 LAPSE = 0.006                  # K per metre, only to compare neighbouring cells
 AVVIK = 20.0                   # K from the median of the 3 x 3 cells: not believed (NVE has sent -55.9 C)
+EC_AVVIK = 10.0                # K from ECMWF, forecast labels only: not believed. An ASSUMPTION, not tested
+EC_AVSTAND = -3.0              # K, NVE minus ECMWF, when fewer than 2 labels pass. An ASSUMPTION, not tested
 
 _utm = Transformer.from_crs(4326, 25833, always_xy=True)
 
@@ -222,3 +224,19 @@ def velg_celle(data: NveData, celler9: list[int]) -> tuple[int | None, float, di
         if all(np.isfinite(serie[t][leverte[t]]).all() for t in BAERENDE):
             return her[i], float(z[i]), serie
     return None, np.nan, tom
+
+
+# ───────────────────────── Forecast temperature against ECMWF ─────────────────────────
+
+def rett_tm(tm: np.ndarray, ec: np.ndarray, frem: int) -> tuple[np.ndarray, int]:
+    """(tm, labels replaced). NVE's forecast can be 10-20 K off in a whole block of cells, which the 3 x 3 check can't see.
+
+    tm: NVE per label. ec: ECMWF at 12 UTC inside the same label, at the cell's height. frem: index of the first label
+    after today; earlier ones are never touched. A label more than EC_AVVIK off becomes ECMWF plus the median of
+    NVE - ECMWF over the forecast labels that pass. Where either value is missing, nothing changes.
+    """
+    avvik = tm - ec
+    avvik[:frem] = np.nan
+    passer, galt = np.abs(avvik) <= EC_AVVIK, np.abs(avvik) > EC_AVVIK
+    avstand = np.median(avvik[passer]) if passer.sum() >= 2 else EC_AVSTAND
+    return np.where(galt, ec + avstand, tm), int(galt.sum())

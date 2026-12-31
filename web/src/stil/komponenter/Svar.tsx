@@ -6,16 +6,16 @@ import { SjanseTall } from './Smatt.tsx';
 
 const STED = '\u0001';
 
-/** What the words mean (spec phase 1 §4). */
+/** What the words mean. "Best" starts at 77: the calibration step at 74,7 % must not turn "Kanskje bra" into "Best" by rounding. */
 export function svarNokkel(sjanse: Sjanse): 'svar.best' | 'svar.kanskje' | 'svar.ingenting' | 'svar.daarlig' {
-  if (sjanse >= 75) return 'svar.best';
+  if (sjanse >= 77) return 'svar.best';
   if (sjanse >= 60) return 'svar.kanskje';
   return sjanse >= 53 ? 'svar.ingenting' : 'svar.daarlig';
 }
 
 export type SvarProps = { dato: Dato; iDag: Dato } & (
   /** The top of the tur + heis list, chosen by rangverdi. */
-  | { topp: { sted: Sted; dag: StedDag & { sjanse: Sjanse }; regionType: RegionType }; grunn?: undefined; gammeltFra?: Tid | null }
+  | { topp: { sted: Sted; dag: StedDag & { sjanse: Sjanse }; regionType: RegionType }; grunn?: undefined; gammeltFra?: Tid | true | null }
   /** Nothing ranked: say why, no name. 'gammel' = data older than 30 h. */
   | { topp: null; grunn: HvorforIkke | 'blandet' | 'gammel' }
 );

@@ -73,7 +73,8 @@ def lag_sted(sted, inn, dager, fare, modell):
 
     sprik = sprik_serie([{k: _dag(inn.get("spredning"), k, d) for k in ("t850", "ws850", "tpg5", "tpg10")} for d in range(len(dager))],
                         modell["antatt"]["sprik"])
-    vind_fra = {dato: v for d, dato in enumerate(dager) if (v := _dag(inn.get("dagvaer"), "vindFra", d)) is not None and np.isfinite(v)}
+    vind_fra, temp_ski = ({dato: v for d, dato in enumerate(dager) if (v := _dag(inn.get("dagvaer"), x, d)) is not None and np.isfinite(v)}
+                          for x in ("vindFra", "temp"))
 
     ut, arkiv = [], []
     for d, dato in enumerate(dager):
@@ -95,7 +96,7 @@ def lag_sted(sted, inn, dager, fare, modell):
             "nysnoDag": _tall(nysno[k + 1], 1) if kjent and neste else None,
             "temp": _tall(temp, 1), "vind": _tall(vind, 1), "vindFra": None if fra is None else fra % 360, "sky": _tall(sky),
             "sprik": sprik[d],
-            "grunner": [] if sjanse is None else grunner.finn(k, t, raa, p["settle"], datoer, ec_vind, vind_fra, sprik[d] if d else None),
+            "grunner": [] if sjanse is None else grunner.finn(k, i_dag, t, raa, p["settle"], datoer, ec_vind, vind_fra, temp_ski, sprik[d] if d else None),
             "sjanse": sjanse,
             "modus": {"pudder": sjanse, "blatur": None, "stormdag": None, "varfore": None},
             "rangering": rangering(sted["type"], fare[d], er_stengt(sted.get("stengt"), dato), sjanse),

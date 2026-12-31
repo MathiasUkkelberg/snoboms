@@ -1,7 +1,7 @@
 // SAFETY rule 6 on screen, and the things that go wrong out there: a phone that loses the network, files from two
 // runs, garbage from the server, links that are not links.
 import type { Page } from '@playwright/test';
-import { lister, samletTrinn, svar, trinnFor, type Datasett } from '../../scripts/lib/forventet.ts';
+import { lister, NODLINJE, NODNUMMER, samletTrinn, svar, trinnFor, type Datasett } from '../../scripts/lib/forventet.ts';
 import {
   alderMeta, apneAlle, expect, ider, kort, kunMobil, les, medMeta, ordtest, server, test, velgDag, vis, visBratte,
 } from './hjelp.ts';
@@ -39,11 +39,18 @@ async function sjekkAlder(page: Page, d: Datasett, na: Date): Promise<void> {
     expect(tall.length).toBeGreaterThan(0);
     for (const t of tall) expect(t).toContain('Gammelt tall');
   }
-  // A warning that was fetched too long ago says so where its level stands.
-  const utdatert = turer.filter((k) => k.fareTekst.includes('Kan være utdatert.')).length;
-  // It names the time it was fetched, so there is none to name for a region that never was.
-  const medTid = turer.filter((k) => d.varsom.regioner.find((r) => r.id === d.steder.find((s) => s.id === k.id)!.varsomRegion)?.hentet);
-  expect(utdatert, 'badges that say the warning may be out of date').toBe(varsom === 'fersk' ? 0 : medTid.length);
+  // A warning that was fetched too long ago says so where its level stands: with the time when there is one. Without a
+  // time only a shown level can be out of date, and the line says that the time is unknown.
+  const hentet = (id: string) => d.varsom.regioner.find((r) => r.id === d.steder.find((s) => s.id === id)!.varsomRegion)?.hentet;
+  const niva = (id: string) => ['varslet', 'tendens'].includes(d.prognose.steder[id]!.dager.find((x) => x.dato === dato)!.fare.status);
+  const medTid = turer.filter((k) => hentet(k.id));
+  const utenTid = turer.filter((k) => !hentet(k.id) && niva(k.id));
+  const utdatert = turer.filter((k) => k.fareTekst.includes('Kan være utdatert.')).map((k) => k.id);
+  const ukjent = turer.filter((k) => k.fareTekst.includes('Vet ikke når dette ble hentet. Kan være utdatert.')).map((k) => k.id);
+  expect(utdatert, 'badges that say the warning may be out of date')
+    .toEqual(varsom === 'fersk' ? [] : turer.filter((k) => medTid.includes(k) || utenTid.includes(k)).map((k) => k.id));
+  expect(ukjent, 'badges that say the fetch time is unknown').toEqual(varsom === 'fersk' ? [] : utenTid.map((k) => k.id));
+  if (varsom !== 'fersk') expect(utdatert.length, 'an old warning with no badge saying so').toBeGreaterThan(0);
 }
 
 for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-varsom-11t', 'meta-bare-varsom-13t',
@@ -110,6 +117,8 @@ test('a phone that goes offline in the middle', async ({ page, vakt, context }) 
   await page.goto('./');
   await expect(page.getByText('Fikk ikke hentet dataene. Sjekk dekningen og prøv igjen.')).toBeVisible();
   await expect(page.locator('footer [data-tekst="sikkerhet.fast"]')).toBeVisible();
+  await expect(page.locator(NODLINJE)).toBeVisible();
+  await expect(page.locator(NODLINJE)).toHaveText(NODNUMMER);
   await ordtest(page, null);
   // Back on the network: the page tries again by itself.
   s.svikt = null;
@@ -137,6 +146,8 @@ for (const svikt of ['500', 'soppel', 'mangler'] as const) {
     await page.goto('./');
     await expect(page.getByText('Fikk ikke hentet dataene.')).toBeVisible();
     await expect(page.locator('article')).toHaveCount(0);
+    await expect(page.locator(NODLINJE)).toBeVisible();
+    await expect(page.locator(NODLINJE)).toHaveText(NODNUMMER);
   });
 }
 

@@ -2,7 +2,11 @@
 import type { Meta } from '../contracts.ts';
 import { finnes, t, tidspunkt } from '../i18n/index.ts';
 
+// The address in the credit text that OpenStreetMap wants as a link.
+const OSM = 'openstreetmap.org/copyright';
+
 export function Kilder({ meta, kreditering }: { meta: Meta; kreditering: string }) {
+  const [foran, ...etter] = t('kilder.kreditering').split(OSM);
   return (
     <>
       <p>{kreditering}</p>
@@ -19,6 +23,15 @@ export function Kilder({ meta, kreditering }: { meta: Meta; kreditering: string 
           );
         })}
       </ul>
+      <p>
+        {foran}
+        {etter.length > 0 && (
+          <>
+            <a href={`https://www.${OSM}`}>{OSM}</a>
+            {etter.join(OSM)}
+          </>
+        )}
+      </p>
     </>
   );
 }

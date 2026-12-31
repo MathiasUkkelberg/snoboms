@@ -24,4 +24,7 @@ Copernicus DEM notice, for adapted data: "produced using Copernicus WorldDEM-30 
 provided under COPERNICUS by the European Union and ESA; all rights reserved"
 ([source](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)).
 
+Copernicus DEM, no liability (the licence's article 6(c)), as the site words it:
+"Organisasjonene som etter lov eller delegasjon har ansvar for Copernicus-programmet, har ikke noe ansvar for bruk av Copernicus WorldDEM-30."
+
 Tour, resort and guide pages named at a place are linked as evidence for facts about it. Their text is not copied.

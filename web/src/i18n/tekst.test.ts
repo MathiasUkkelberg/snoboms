@@ -24,6 +24,7 @@ test('the SAFETY sentences are word for word', () => {
   expect(t('vent.mye-nysno')).toBe('Mye nysnø: vent på skredvarselet.');
   expect(t('vent.nysno-og-vind')).toBe('Mye nysnø og vind: vent på skredvarselet.');
   expect(t('vent.regn-pa-sno')).toBe('Regn på snø: vent på skredvarselet.');
+  expect(t('sikkerhet.nodnummer')).toBe('Nødnummer: 112');
 });
 
 test('every reason code is a sentence with any mix of numbers', () => {

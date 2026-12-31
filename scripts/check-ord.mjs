@@ -11,6 +11,7 @@ const i = process.argv.indexOf('--rot');
 const rot = i > -1 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL('..', import.meta.url));
 /** SAFETY rule 10, kept here on its own: editing nb.json must make this gate fail. */
 const FAST = 'Snøboms viser hvor snøen kan være god, ikke om det er trygt. Les varselet på varsom.no og vurder selv.';
+const NODNUMMER = 'Nødnummer: 112';
 
 const tillatt = JSON.parse(readFileSync(new URL('./ord-tillatt.json', import.meta.url), 'utf8'));
 const les = (fil) => JSON.parse(readFileSync(join(rot, fil), 'utf8'));
@@ -28,6 +29,7 @@ function strenger(verdi, hvor, nokkel = null) {
 
 const nb = les('web/src/i18n/nb.json');
 if (nb['sikkerhet.fast'] !== FAST) feil.push('nb.json: sikkerhet.fast is not the SAFETY rule 10 line');
+if (nb['sikkerhet.nodnummer'] !== NODNUMMER) feil.push('nb.json: sikkerhet.nodnummer is not the line with 112');
 for (const fil of finn('web/src/i18n').filter((f) => f.endsWith('.json'))) {
   for (const [nokkel, verdi] of Object.entries(les(fil))) strenger(verdi, `${fil} ${nokkel}`, nokkel);
 }
@@ -53,6 +55,8 @@ for (const fil of sider) {
   const linje = dok.querySelector('[data-tekst="sikkerhet.fast"]');
   if (ren(linje?.textContent ?? '') !== FAST) feil.push(`${fil}: the SAFETY rule 10 line is missing or changed`);
   if (!linje?.querySelector('a[href^="https://www.varsom.no"]')) feil.push(`${fil}: no link to varsom.no in the rule 10 line`);
+  const nod = linje?.nextElementSibling;
+  if (nod?.getAttribute('data-tekst') !== 'sikkerhet.nodnummer' || ren(nod.textContent ?? '') !== NODNUMMER) feil.push(`${fil}: no line with 112 right under the rule 10 line`);
   await vindu.happyDOM.close();
 }
 feil.push(...sjekkTekster(biter, tillatt, sitater));

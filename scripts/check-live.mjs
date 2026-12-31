@@ -3,7 +3,7 @@
 // this script against a local build.
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { dagValg, FAST, lister, merkeTittel, svar, VENT_TEKST } from './lib/forventet.ts';
+import { dagValg, FAST, lister, merkeTittel, NODLINJE, NODNUMMER, OSM_LENKE, svar, VENT_TEKST } from './lib/forventet.ts';
 import { ren, samleTekst, sjekkTekster } from './lib/ord.ts';
 
 const i = process.argv.indexOf('--na');
@@ -44,6 +44,8 @@ async function sjekk(nettleser) {
   if (!krev(svaret?.status() === 200, `${url} answered ${svaret?.status()}`)) return;
   const linje = side.locator('footer [data-tekst="sikkerhet.fast"]');
   krev(ren(await linje.textContent({ timeout: 5000 }).catch(() => '')) === FAST, 'the SAFETY rule 10 line is missing or changed');
+  const nod = side.locator(NODLINJE);
+  krev(await nod.isVisible() && ren(await nod.textContent()) === NODNUMMER, 'the line with 112 is missing, hidden or changed');
   if (fase <= 4) {
     krev(await side.locator('meta[name="robots"][content*="noindex"]').count() === 1, 'no noindex');
     krev(ren(await side.locator('body').innerText()).includes('Under utprøving'), 'the words "Under utprøving" are gone');
@@ -58,6 +60,7 @@ async function sjekk(nettleser) {
       d[navn] = innhold;
     }
     const { meta } = d;
+    krev(await side.locator(`footer a[href="${OSM_LENKE}"]`).isVisible(), 'no link to the OpenStreetMap credit page');
     krev(meta.fixture !== true, 'the published data are test data');
     const timer = (tid) => (na.getTime() - Date.parse(tid)) / 3_600_000;
     krev(timer(meta.kjort) >= -1 && timer(meta.kjort) < 14, `data are not newer than 14 h (run ${meta.kjort})`);

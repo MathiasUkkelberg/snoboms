@@ -11,8 +11,8 @@ export interface FarefeltProps {
   regionType: RegionType;
   /** Days from today to the ski day: decides between "not published yet" and "no level set". */
   dagerFrem: number;
-  /** Set when the warnings were fetched too long ago. */
-  gammeltFra?: Tid | null;
+  /** Set when the warnings were fetched too long ago: the time, or true when the time is unknown. */
+  gammeltFra?: Tid | true | null;
 }
 
 const KJENT = ['varslet', 'tendens', 'ikke-vurdert', 'utenfor-norge', 'mangler'];
@@ -78,7 +78,9 @@ export function Farefelt({ fare, vent, regionType, dagerFrem, gammeltFra = null 
             {fare.status === 'varslet' || fare.status === 'tendens' ? <span>{`${t('fare.utgitt', { tid: tidspunkt(fare.publisert) })}. `}</span> : null}
             <a class="fm-lenke" href={fare.lenke}>{t(sverige ? 'fare.lesSverige' : 'fare.les')}</a>
           </p>
-          {gammeltFra && <p class="fm-linje fm-gammel">{t('fare.hentet', { tid: tidspunkt(gammeltFra) })}</p>}
+          {typeof gammeltFra === 'string' && <p class="fm-linje fm-gammel">{t('fare.hentet', { tid: tidspunkt(gammeltFra) })}</p>}
+          {/* Without a time only a level can be out of date: "not assessed" and "missing" say nothing that ages. */}
+          {gammeltFra === true && niva !== null && <p class="fm-linje fm-gammel">{t('fare.hentetUkjent')}</p>}
         </div>
       </div>
     </div>

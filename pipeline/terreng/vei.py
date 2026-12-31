@@ -1,16 +1,20 @@
 """Driving time Trondheim -> parking place, computed once and stored.
 
-First source:  the public OSRM server (OpenStreetMap roads and speeds). This is the number we store.
+First source:  the public OSRM server (OpenStreetMap roads and speeds).
 Second source: the public Valhalla server. SAME road data, so it checks the speeds, not whether a road exists.
+The number:    the fastest winter-open route either router finds; when both take the same road, the slower of the two
+               times (velg_tid). Valhalla's own road is often a ferry road the public OSRM doesn't take.
 Closed roads:  every road object in NVDB with a yearly winter closure (type 107 "Vaerutsatt veg": Trollstigen,
                Sognefjellet, Valdresflye and the rest), plus Aursjoevegen from OpenStreetMap, which NVDB doesn't
                list (a private toll road). The route's geometry is tested against them, not its road names.
+Unconfirmed:   Norangsdalen (fv. 655): no source for its winter status, so it is never a reason for a shorter time.
 Both routers give ferry crossing time without waiting. No key, no account.
 """
 from __future__ import annotations
 
 import json
 import time
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 import requests
@@ -28,7 +32,7 @@ OSRM = "https://router.project-osrm.org/route/v1/driving/"
 VALHALLA = "https://valhalla1.openstreetmap.de/route"
 NVDB = "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/107"
 OVERPASS = "https://overpass-api.de/api/interpreter"
-MAKS_AVVIK = 0.15          # the two sources further apart than this: no number
+REGEL = 2                  # bump when the rule for the number changes: every driving time is computed again
 MAKS_SNAPP = 500.0         # metres from the parking to the nearest road the router knows: further is not the parking
 MIN_OVERLAPP = 150.0       # metres along a closed road before it counts as used (less is a junction)
 
@@ -64,6 +68,14 @@ def stengte_veier() -> list[tuple[str, object]]:
     assert veier, "Overpass gave no Aursjøvegen"
     ut += [("Aursjøvegen", _til_utm(LineString([(p["lon"], p["lat"]) for p in v["geometry"]]))) for v in veier]
     return ut
+
+
+def ubekreftede_veier() -> list[tuple[str, object]]:
+    """[(name, line in UTM33)] for roads whose winter status no source of ours confirms."""
+    q = '[out:json][timeout:60];way["highway"]["name"~"^(Norangdal|Nibbedalsvegen)$"](61.9,6.3,62.4,7.2);out geom qt;'
+    veier = hent(OVERPASS, data={"data": q}).json()["elements"]
+    assert veier, "Overpass gave no Norangsdalen road"
+    return [("Norangsdalen", _til_utm(LineString([(p["lon"], p["lat"]) for p in v["geometry"]]))) for v in veier]
 
 
 def brukte_stengte(koordinater: list, stengte: list) -> list[str]:
@@ -169,37 +181,60 @@ def vinterrute(lat: float, lon: float, a: dict, stengte: list) -> tuple[dict | N
     return min(apne, key=lambda f: f["timer"], default=None), utelat, unngatt
 
 
-def kjoretid(lat: float, lon: float, stengte: list) -> dict:
+def egen_rute(lat: float, lon: float, utelat: list, stengte: list) -> tuple[dict, list]:
+    """(Valhalla's own route, the closed roads it still runs on). Closed roads it takes are excluded and it is asked again."""
+    utelat = list(utelat)
+    r = valhalla(lat, lon, utelat=utelat)
+    for _ in range(3):
+        paa = brukte_stengte(r["linje"], stengte)
+        if not paa:
+            break
+        utelat += punkter_pa(r["linje"], stengte, paa)
+        r = valhalla(lat, lon, utelat=utelat)
+    return r, brukte_stengte(r["linje"], stengte)
+
+
+def velg_tid(a: float | None, b: float | None, lik_veg: bool, egen: float | None) -> tuple[float | None, str | None]:
+    """(hours, whose). a: OSRM. b: Valhalla along OSRM's road. egen: Valhalla's own road. None: not usable."""
+    par = [(t, hvem) for t, hvem in ((a, "osrm"), (b, "valhalla")) if t is not None]
+    valg = [(max if lik_veg else min)(par)] if par else []
+    if egen is not None:
+        valg.append((egen, "valhalla egen veg"))
+    return min(valg, key=lambda v: v[0]) if valg else (None, None)
+
+
+def timer_vist(t: float) -> float:
+    """One decimal, half up, from the two decimals that are stored: 6.55 is shown as 6.6, never rounded down."""
+    return float(Decimal(f"{t:.2f}").quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
+def kjoretid(lat: float, lon: float, stengte: list, ubekreftet: list) -> dict:
     """{"kjoretid": hours | None, "hvorfor_null": text | None, ...both sources...}
 
-    OSRM's fastest route is stored, unless it uses a winter-closed road: then its fastest way around (vinterrute).
-    No number if there is none, if the two disagree on the same road, or if Valhalla's OWN open route is more than
-    15 % faster: then OSRM has probably missed a way (a ferry), and a filter on driving time would drop the place."""
+    OSRM's fastest route, or its fastest way around winter-closed roads (vinterrute). Valhalla is asked along the same
+    road, and for its own road if that is another one. Its own road counts only if it uses no closed and no unconfirmed
+    road. No number if there is no open route, or if the parking is too far from any road the routers know."""
     a = osrm(lat, lon)
-    fri, unngatt, utelat = None, [], []
+    unngatt, utelat = [], []
     if brukte_stengte(a["linje"], stengte):
         rundt, utelat, unngatt = vinterrute(lat, lon, a, stengte)
         a = rundt or a
     treff = brukte_stengte(a["linje"], stengte)
     b = valhalla(lat, lon, utelat=utelat)
+    egen, egen_paa = None, []
     if abs(a["km"] - b["km"]) > 0.05 * a["km"]:
-        # Valhalla chose another way (typically ferries, whose waiting neither counts). Compare like with like.
-        fri, b = b, valhalla(lat, lon, langs(a["linje"]), utelat)
-    avvik = abs(a["timer"] - b["timer"]) / min(a["timer"], b["timer"])
-    lik_veg = abs(a["km"] - b["km"]) <= 0.05 * a["km"]
+        # Valhalla chose another way (typically ferries). Its own, and then along OSRM's road to compare like with like.
+        egen, egen_paa = egen_rute(lat, lon, utelat, stengte)
+        egen_paa += brukte_stengte(egen["linje"], ubekreftet)
+        b = valhalla(lat, lon, langs(a["linje"]), utelat)
+    t, fra = velg_tid(None if treff else a["timer"], None if brukte_stengte(b["linje"], stengte) else b["timer"],
+                      abs(a["km"] - b["km"]) <= 0.05 * a["km"], None if egen is None or egen_paa else egen["timer"])
     hvorfor = None
-    if treff:
+    if t is None:
         hvorfor = "fant ingen rute utenom vinterstengt veg: " + ", ".join(treff)
     elif a["snapp_m"] > MAKS_SNAPP:
         hvorfor = f"nærmeste veg i rutetjenesten er {a['snapp_m']:.0f} m fra parkeringen"
-    elif not lik_veg:
-        hvorfor = f"kildene fant ulike veger ({a['km']:.0f} og {b['km']:.0f} km)"
-    elif avvik > MAKS_AVVIK:
-        hvorfor = f"kildene spriker {avvik:.0%} på samme veg"
-    elif fri is not None and not brukte_stengte(fri["linje"], stengte) and a["timer"] > (1 + MAKS_AVVIK) * fri["timer"]:
-        hvorfor = (f"OSRM sin veg er {a['timer'] / fri['timer'] - 1:.0%} tregere enn Valhallas egen "
-                   f"({a['km']:.0f} mot {fri['km']:.0f} km): kildene er uenige om hvilken veg som går")
-    return {"kjoretid": None if hvorfor else round(a["timer"], 1), "hvorfor_null": hvorfor,
+    return {"regel": REGEL, "kjoretid": None if hvorfor else timer_vist(t), "fra": None if hvorfor else fra, "hvorfor_null": hvorfor,
             "osrm_t": round(a["timer"], 2), "osrm_km": round(a["km"]), "valhalla_t": round(b["timer"], 2), "valhalla_km": round(b["km"]),
             "snapp_m": round(a["snapp_m"]), "ferge": a["ferge"], "unngatt": unngatt,
-            "valhalla_egen_veg": None if fri is None else {"t": round(fri["timer"], 2), "km": round(fri["km"])}}
+            "valhalla_egen_veg": None if egen is None else {"t": round(egen["timer"], 2), "km": round(egen["km"]), "ikke_brukt_pga": egen_paa}}

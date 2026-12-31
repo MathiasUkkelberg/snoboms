@@ -17,7 +17,7 @@ const HOPP = ['node_modules', '.venv', '.git', '.check', '.cache', '.arkiv', 'te
 /** Hosts the published page may mention. Data files (dist/data/) hold source links and are not checked for this. */
 const DOMENER = [
   'www.varsom.no', 'varsom.no', 'www.regobs.no', 'regobs.no', 'cache.kartverket.no', 'gis3.nve.no', 'www.yr.no', 'www.norgeskart.no',
-  'lavinprognoser.se', 'www.lavinprognoser.se', 'github.com', 'mathiasukkelberg.github.io', 'www.w3.org',
+  'lavinprognoser.se', 'www.lavinprognoser.se', 'www.openstreetmap.org', 'github.com', 'mathiasukkelberg.github.io', 'www.w3.org',
 ];
 const EPOST = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EPOST_BINAER = /[A-Za-z0-9._%+-]{3,}@[A-Za-z0-9-]{3,}(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;

@@ -156,6 +156,39 @@ def test_closed_road_is_seen_and_a_crossing_is_not():
     assert vei.brukte_stengte([[7.68, 62.46], [7.72, 62.46]], veg) == []
 
 
+@pytest.mark.parametrize("a,b,egen,ventet", [
+    (7.83, 7.21, 6.55, 6.6),        # melshornet: the ferry road is another and faster
+    (2.8, 2.34, None, 2.8),         # areskutan: same road, the slower time
+    (0.22, 0.36, None, 0.4),        # grakallen
+    (2.99, 3.08, 3.07, 3.1),        # storviglen
+])
+def test_driving_time_rule(a, b, egen, ventet):
+    assert vei.timer_vist(vei.velg_tid(a, b, True, egen)[0]) == ventet
+
+
+@pytest.mark.parametrize("stengt,ubekreftet,ventet", [(False, False, 4.0), (True, False, 7.0), (False, True, 7.0)])
+def test_an_own_route_on_a_closed_or_unconfirmed_road_is_not_adopted(monkeypatch, stengt, ubekreftet, ventet):
+    lang, kort = [[7.0, 62.0], [7.0, 62.1]], [[7.5, 62.0], [7.5, 62.1]]
+    paa_kort = [("Veg", vei._til_utm(LineString(kort)))]
+    monkeypatch.setattr(vei, "osrm", lambda *a, **k: {"timer": 7.0, "km": 400, "snapp_m": 5, "ferge": False, "linje": lang})
+    monkeypatch.setattr(vei, "valhalla", lambda lat, lon, gjennom=(), utelat=(): (
+        {"timer": 6.0, "km": 400, "linje": lang} if gjennom else {"timer": 4.0, "km": 300, "linje": kort}))
+    v = vei.kjoretid(62.1, 7.0, paa_kort if stengt else [], paa_kort if ubekreftet else [])
+    assert v["kjoretid"] == ventet
+
+
+def test_stored_driving_times_follow_the_rule():
+    grunnlag = json.loads(steder.GRUNNLAG.read_text(encoding="utf-8"))
+    for sid, g in grunnlag.items():
+        v = g.get("vei")
+        if not v or v["kjoretid"] is None:
+            continue
+        e = v["valhalla_egen_veg"]
+        lik = abs(v["osrm_km"] - v["valhalla_km"]) <= 0.05 * v["osrm_km"]
+        t = vei.velg_tid(v["osrm_t"], v["valhalla_t"], lik, None if e is None or e["ikke_brukt_pga"] else e["t"])[0]
+        assert v["regel"] == vei.REGEL and v["kjoretid"] == vei.timer_vist(t), sid
+
+
 def test_committed_rows_match_the_place_file():
     fakta = json.loads((ROT / "data-static" / "steder.json").read_text(encoding="utf-8"))
     rader = json.loads((ROT / "data-static" / "steder-terreng.json").read_text(encoding="utf-8"))

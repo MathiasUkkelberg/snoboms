@@ -50,8 +50,8 @@ test('the words follow the chance', async ({ page, vakt }, info) => {
   kunMobil(info);
   const s = await vis(page, vakt, lag([{ id: 'a', navn: 'Ahaugen', sjanse: 95 }]), NA);
   for (const [sjanse, tekst] of [
-    [95, 'Best i dag: Ahaugen'], [75, 'Best i dag: Ahaugen'],
-    [74, 'Kanskje bra i dag: Ahaugen'], [60, 'Kanskje bra i dag: Ahaugen'],
+    [95, 'Best i dag: Ahaugen'], [77, 'Best i dag: Ahaugen'],
+    [76, 'Kanskje bra i dag: Ahaugen'], [60, 'Kanskje bra i dag: Ahaugen'],
     [59, 'Ingenting peker seg ut i dag. Høyest nå: Ahaugen'], [53, 'Ingenting peker seg ut i dag. Høyest nå: Ahaugen'],
     [52, 'Ingen av turene ser bra ut i dag. Minst dårlig: Ahaugen'], [0, 'Ingen av turene ser bra ut i dag. Minst dårlig: Ahaugen'],
   ] as const) {

@@ -198,7 +198,7 @@ def bygg(alle: bool = False) -> int:
     grunnlag = les(GRUNNLAG, {})
     rader = {r["id"]: r for r in les(UT, [])}
     kjente = les(MODUL / "kjente_hoyder.json", {})
-    lat_region = lat_stengte = None
+    lat_region = lat_stengte = lat_ubekreftet = None
     ut, nye_grunnlag, endret = [], {}, []
 
     for sted in steder:
@@ -230,9 +230,10 @@ def bygg(alle: bool = False) -> int:
 
         p = sted.get("parkering")
         if sted["status"] == "godkjent" and p:
-            if g.get("vei", {}).get("parkering") != [p["lat"], p["lon"]]:
+            if g.get("vei", {}).get("parkering") != [p["lat"], p["lon"]] or g["vei"].get("regel") != vei.REGEL:
                 lat_stengte = lat_stengte or vei.stengte_veier()
-                v = vei.kjoretid(p["lat"], p["lon"], lat_stengte)
+                lat_ubekreftet = lat_ubekreftet or vei.ubekreftede_veier()
+                v = vei.kjoretid(p["lat"], p["lon"], lat_stengte, lat_ubekreftet)
                 g["vei"] = {"parkering": [p["lat"], p["lon"]], "dato": i_dag(), **v}
                 endret.append(sid)
                 print(f"{sid}: vei {v['osrm_t']} t / {v['valhalla_t']} t, snapp {v['snapp_m']} m"

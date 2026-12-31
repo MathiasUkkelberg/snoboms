@@ -4,6 +4,7 @@ import { render, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Faregrad, GrunnKode, Grunn, Meta, Prognose, Sted, VarsomFil } from '../contracts.ts';
 import { rangverdi } from '../contracts.ts';
+import { t } from '../i18n/index.ts';
 import { fraPrognose } from '../snoprofil/fraPrognose.ts';
 import { Snoprofil } from '../snoprofil/Snoprofil.tsx';
 import { Tegnforklaring } from '../snoprofil/Tegnforklaring.tsx';
@@ -96,6 +97,7 @@ function Komponenter() {
         <Prove navn="mangler"><Farefelt fare={uten('mangler')} vent={null} regionType="A" dagerFrem={0} /></Prove>
         <Prove navn="Sverige"><Farefelt fare={SVERIGE} vent={null} regionType={null} dagerFrem={0} /></Prove>
         <Prove navn="gammelt varsel"><Farefelt fare={varslet(2)} vent={null} regionType="A" dagerFrem={0} gammeltFra="2026-12-30T05:00:00Z" /></Prove>
+        <Prove navn="gammelt varsel, ukjent tidspunkt"><Farefelt fare={varslet(2)} vent={null} regionType="A" dagerFrem={0} gammeltFra /></Prove>
       </Del>
 
       <Del id="vent" navn="Vent på skredvarselet">
@@ -123,11 +125,11 @@ function Komponenter() {
         <Prove navn="skjul (over 30 t)"><Melding slag="skjul" hentet="2026-12-29T02:00:00Z" /></Prove>
         <Prove navn="aldri hentet"><Melding slag="skjul" hentet={null} /></Prove>
         <Prove navn="lastefeil / blandet"><Melding slag="lasting" /><Melding slag="blandet" /></Prove>
-        <Prove navn="regel 10"><FastLinje /></Prove>
+        <Prove navn="regel 10"><FastLinje /><p class="nodnummer" data-tekst="sikkerhet.nodnummer">{t('sikkerhet.nodnummer')}</p></Prove>
       </Del>
 
       <Del id="svar" navn="Svaret på forsiden">
-        {[87, 68, 55, 31].map((sjanse) => (
+        {[87, 77, 76, 55, 31].map((sjanse) => (
           <Prove key={sjanse} navn={`sjanse ${sjanse}`}>
             <Svar dato={DAGER[2]!} iDag={I_DAG} topp={{ sted: snota, dag: dag(2, { sjanse }) as never, regionType: 'A' }} />
           </Prove>

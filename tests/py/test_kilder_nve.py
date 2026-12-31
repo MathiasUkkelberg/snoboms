@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pipeline.kilder import nve
+from pipeline import kjor
+from pipeline import modell as m
+from pipeline.kilder import ecmwf, nve
 from pipeline.kilder.nett import Nett
 from pipeline.kilder.opptak import Opptak
 
@@ -123,11 +125,64 @@ def test_the_minus_56_by_skarven_is_not_believed(tmp_path):
     assert gjenskapt[1165354] == -55.9
 
 
-@pytest.mark.xfail(strict=True, reason="KNOWN LIMIT: 8 of the 9 cells are wrong on 3-6 January, so their median is too, "
-                                       "and 1166550 (-41.1 C) is within 20 K of it. Needs a decision, not a tuned limit.")
+def skarven_inn(tmp_path):
+    """Skarven as the pipeline hands it to the model: the recorded NVE and ECMWF of 31 December."""
+    o = frosset()
+    sted = {}
+    for navn in ("steder", "steder-terreng"):
+        rader = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "pipeline" / f"{navn}.json").read_text(encoding="utf-8"))
+        sted |= next(r for r in rader if r["id"] == "skarven-nordmore")
+    i_dag = dt.date(2026, 12, 31)
+    data, _ = nve.hent(Nett(o), tmp_path, SKARVEN, i_dag, "2026-12-31T15:45:00Z")
+    vaer, _ = ecmwf.hent(Nett(o), tmp_path, dt.datetime.fromisoformat("2026-12-31T15:45:00+00:00"), i_dag)
+    dager = [str(i_dag + dt.timedelta(q)) for q in range(9)]
+    inn, byttet = kjor.lag_inn(sted, data, SKARVEN, vaer, dager)
+    return sted, inn, byttet, dager, nve.velg_celle(data, SKARVEN)[2]
+
+
 def test_no_implausible_temperature_is_left_at_skarven(tmp_path):
-    _, (_, _, serie) = skarven(tmp_path)
-    assert np.nanmin(serie["tm"]) > -30
+    """8 of the 9 cells are wrong on 3-6 January, so only ECMWF can tell."""
+    _, inn, byttet, _, raa = skarven_inn(tmp_path)
+    i = inn["datoer"].index("2026-12-31")
+    assert np.nanmin(raa["tm"]) < -30 and byttet > 0 and np.nanmin(inn["tm"]) > -30
+    np.testing.assert_array_equal(inn["tm"][:i + 1], raa["tm"][:i + 1])          # up to today: never touched
+
+
+def test_thaw_in_ecmwf_is_rain_on_snow_at_skarven_and_changes_no_chance(tmp_path):
+    sted, inn, _, dager, raa = skarven_inn(tmp_path)
+    i = inn["datoer"].index("2027-01-08")
+    assert inn["rr"][i] == pytest.approx(2.1) and raa["tm"][i] < -15 and inn["tm"][i] < 0         # still frozen after the replacement
+    assert raa["rrl"][i] < 1 and inn["rrl"][i] == pytest.approx(2.1)
+    fare = [{"status": "ikke-vurdert", "niva": None, "region": 3031, "publisert": None, "lenke": ""}] * len(dager)
+    modell = m.les_modell()
+    med = m.lag_sted(sted, inn, dager, fare, modell)[0]["dager"]
+    uten = m.lag_sted(sted, inn | {"rrl": raa["rrl"]}, dager, fare, modell)[0]["dager"]
+    q = dager.index("2027-01-08")
+    assert med[q]["vent"] == "regn-pa-sno" and uten[q]["vent"] != "regn-pa-sno"
+    assert [d["sjanse"] for d in med] == [d["sjanse"] for d in uten]
+
+
+def test_a_forecast_temperature_far_from_ecmwf_is_replaced_with_the_places_own_offset():
+    nan = np.nan
+    #              before  today  |  passes  passes  limit   off     no NVE  no ECMWF
+    tm = np.array([-30.0,  -30.0,    -4.0,   -6.0,  -10.0,  -18.5,  nan,    -40.0])
+    ec = np.array([  0.0,    0.0,    -2.0,   -2.0,    0.0,   -2.0,  0.0,    nan])
+    foer = tm.copy(), ec.copy()
+    ny, byttet = nve.rett_tm(tm, ec, 2)
+    assert byttet == 1 and ny[5] == -2.0 - 4.0                          # median of -2, -4, -10 (exactly 10 K is kept)
+    np.testing.assert_array_equal(np.delete(ny, 5), np.delete(tm, 5))
+    np.testing.assert_array_equal(tm, foer[0])
+    np.testing.assert_array_equal(ec, foer[1])
+    ny, byttet = nve.rett_tm(np.array([-4.0, -30.0, -30.0]), np.array([-2.0, 1.0, 0.0]), 0)
+    assert byttet == 2 and list(ny) == [-4.0, -2.0, -3.0]                # one label passes: -3 K
+
+
+def test_the_ecmwf_time_inside_label_d_is_12_utc_the_day_before():
+    class V:
+        plass = {dt.datetime(2027, 1, 7, 12, tzinfo=dt.timezone.utc): 0, dt.datetime(2027, 1, 8, 12, tzinfo=dt.timezone.utc): 1}
+
+    ut = kjor.kl12(V(), {"temp": np.array([0.4, -9.0])}, ["2027-01-07", "2027-01-08", "2027-01-09"])
+    assert np.isnan(ut[0]) and list(ut[1:]) == [0.4, -9.0]
 
 
 def test_a_cell_with_a_hole_gives_way_to_the_next_highest_and_a_national_hole_does_not():

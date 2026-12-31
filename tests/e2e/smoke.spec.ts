@@ -1,7 +1,7 @@
 // The front page at all sizes in both engines: it shows the answer, it keeps the permanent lines, it fits the screen,
 // axe finds nothing serious, and without data it says so.
 import AxeBuilder from '@axe-core/playwright';
-import { FAST } from '../../scripts/lib/forventet.ts';
+import { FAST, NODLINJE, NODNUMMER, OSM_LENKE } from '../../scripts/lib/forventet.ts';
 import { apneAlle, expect, les, ordtest, overflyt, server, test, velgDag, vis, visBratte } from './hjelp.ts';
 
 const NA = '2026-12-31T15:45:00Z';
@@ -16,6 +16,11 @@ test('front page shows the answer, its danger and the permanent lines', async ({
   const linje = page.locator('footer [data-tekst="sikkerhet.fast"]');
   await expect(linje).toHaveText(FAST);
   await expect(linje.getByRole('link', { name: 'varsom.no' })).toHaveAttribute('href', 'https://www.varsom.no/');
+  await expect(page.locator(NODLINJE)).toBeVisible();
+  await expect(page.locator(NODLINJE)).toHaveText(NODNUMMER);
+  const osm = page.locator('footer').getByRole('link', { name: 'openstreetmap.org/copyright' });
+  await expect(osm).toBeVisible();
+  await expect(osm).toHaveAttribute('href', OSM_LENKE);
   await expect(page.locator('footer')).toContainText(data.varsom.kreditering);
   await expect(page.locator('footer #kilder li')).toHaveCount(3);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
@@ -62,6 +67,8 @@ test('without data the page says so, keeps the permanent line and shows no numbe
   await page.goto('./');
   await expect(page.getByText('Fikk ikke hentet dataene.')).toBeVisible();
   await expect(page.locator('footer [data-tekst="sikkerhet.fast"]')).toHaveText(FAST);
+  await expect(page.locator(NODLINJE)).toBeVisible();
+  await expect(page.locator(NODLINJE)).toHaveText(NODNUMMER);
   expect(await page.locator('main').innerText()).not.toMatch(/\d|%/);
   await ordtest(page, null);
   s.svikt = null;
@@ -79,5 +86,7 @@ test('without JavaScript the page says what it needs and where the warning is', 
   await expect(melding).toContainText('varsom.no');
   await expect(side.locator('main > p')).toBeHidden();
   await expect(side.locator('[data-tekst="sikkerhet.fast"]')).toHaveText(FAST);
+  await expect(side.locator(NODLINJE)).toBeVisible();
+  await expect(side.locator(NODLINJE)).toHaveText(NODNUMMER);
   await kontekst.close();
 });

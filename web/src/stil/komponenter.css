@@ -117,6 +117,7 @@
 
 /* ── Legal line ── */
 .fast-linje { font-size: var(--tekst-liten); border-top: 1px solid var(--strek); padding-top: 0.6rem; }
+.nodnummer { font-size: var(--tekst-liten); margin-top: 0.25rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .bryter-spor span { transition: none; }
