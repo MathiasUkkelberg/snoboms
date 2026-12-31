@@ -160,6 +160,75 @@ def test_both_throttled_gives_up_quickly(tmp_path, opptak):
     assert not st["ok"] and st["hentet"] is None and len(bremset.kall) <= 40
 
 
+# ───────── A throttled S3 is not a 404 ─────────
+
+K27 = dt.datetime(2026, 12, 27, 12, tzinfo=UTC)    # the recorded case (review phase-1-iter-1, F5)
+
+
+class Kastet:
+    """The run of 27 December 12z is on S3, but data.ecmwf.int no longer has it. `s3` is what S3 answers for it
+    (None = the recording), for the first `ganger` requests."""
+
+    def __init__(self, transport, s3: int | None = 503, ganger: float = float("inf")):
+        self.transport, self.s3, self.ganger = transport, s3, ganger
+
+    def __call__(self, metode, url, **kw):
+        if "/20261227/12z/" in url:
+            if url.startswith(ecmwf.DATA):
+                return Svar(404)
+            if self.s3 and self.ganger > 0:
+                self.ganger -= 1
+                return Svar(self.s3)
+        return self.transport(metode, url, **kw)
+
+
+@pytest.mark.parametrize("vert", [0, 1])          # S3 asked first, data.ecmwf.int asked first
+def test_a_404_from_data_ecmwf_int_is_not_believed_for_an_old_run_when_s3_fails(opptak, vert):
+    kastet = Kastet(opptak)
+    klient = ecmwf.Klient(Nett(kastet), NA)
+    klient.vert = vert
+    for _ in range(4):                             # not stored, and never counted towards giving up
+        with pytest.raises(ecmwf.Feil, match="HTTP 503"):
+            klient.indeks(K27, "oper", "0")
+    assert klient.indekser == {} and klient.paa_rad == 0
+    kastet.s3 = None
+    assert klient.indeks(K27, "oper", "0")
+
+
+@pytest.mark.parametrize("vert", [0, 1])
+def test_a_404_from_s3_still_means_the_file_does_not_exist(opptak, vert):
+    klient = ecmwf.Klient(Nett(Kastet(opptak, s3=404)), NA)
+    klient.vert = vert
+    assert klient.indeks(K27, "oper", "0") is None and list(klient.indekser.values()) == [None]
+
+
+@pytest.mark.parametrize("vert", [0, 1])
+def test_up_to_48_hours_data_ecmwf_int_is_believed_when_s3_fails(opptak, vert):
+    grense = K27 + dt.timedelta(hours=48)
+    ung = ecmwf.Klient(Nett(Kastet(opptak)), grense)
+    ung.vert = vert
+    assert ung.indeks(K27, "oper", "0") is None and list(ung.indekser.values()) == [None]
+    gammel = ecmwf.Klient(Nett(Kastet(opptak)), grense + dt.timedelta(seconds=1))
+    gammel.vert = vert
+    with pytest.raises(ecmwf.Feil):
+        gammel.indeks(K27, "oper", "0")
+
+
+def test_the_fields_of_a_throttled_step_do_not_each_wait_for_s3(opptak):
+    ventet = []
+    klient = ecmwf.Klient(Nett(Kastet(opptak), sov=ventet.append), NA)
+    for navn in ecmwf.UVG:
+        with pytest.raises(ecmwf.Feil):
+            klient.felt(K27, "oper", "0", navn)
+    assert len(ventet) == 4                        # one back-off sequence, then one try per field
+
+
+def test_a_short_s3_throttle_does_not_cost_the_old_wind(tmp_path, opptak):
+    ecmwf.hent(Nett(Kastet(opptak, ganger=6)), tmp_path, NA, I_DAG)
+    felt = ecmwf.Lager(tmp_path / "ecmwf").les(K27)
+    assert sum(("oper", steg, navn) in felt for steg in ("0", "6") for navn in ecmwf.UVG) >= 16
+
+
 # ───────── Decoding ─────────
 
 GRIB = ROT / "kilder" / "ecmwf" / "grib"

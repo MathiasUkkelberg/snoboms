@@ -35,6 +35,7 @@ TT = (*(f"t{n}" for n in NIVAA), "tcc")
 SKITIMER = (9, 12)                       # UTC inside ski hours 10-15 Oslo time
 HISTORIE = 7                             # days of earlier wind, for the NVE/ECMWF ratio
 MAKS_STEG = 240
+DATA_HAR = dt.timedelta(hours=48)        # data.ecmwf.int keeps a few days; its 404 says nothing about an older run
 MANGLER = -32768
 # name: (offset, scale) for the int16 cache, and (accepted units, low, high)
 SKALA = {"u": (0, 100), "v": (0, 100), "gh": (0, 5), "t": (273.15, 100), "tcc": (0, 10000),
@@ -134,15 +135,17 @@ def dekod(melding: bytes, kjoring: dt.datetime, steg: str, navn: str) -> np.ndar
 # ───────────────────────── Requests ─────────────────────────
 
 class Klient:
-    def __init__(self, nett: Nett):
+    def __init__(self, nett: Nett, na: dt.datetime | None = None):
         self.nett = nett
+        self.na = na or dt.datetime.now(UTC)
         self.vert = 0              # the host that answered last
         self.paa_rad = 0           # requests both hosts failed, in a row
         self.indekser: dict = {}
         self.laaser: dict = {}     # one per index, so three threads don't all fetch the same one
 
-    def spor(self, sti: str, **kw):
-        """200, 206 or 404 from one of the hosts. Raises Feil when neither gives a usable answer."""
+    def spor(self, sti: str, kjoring: dt.datetime, **kw):
+        """200, 206 or 404 from one of the hosts. Raises Feil when neither gives a usable answer, and when S3 failed and
+        only data.ecmwf.int says 404 about a run more than 48 hours old."""
         if self.paa_rad >= 3:
             raise Feil("gave up: the source does not answer")
         grunn, ikke_funnet = "no answer", None
@@ -160,10 +163,13 @@ class Klient:
                 ikke_funnet = r
                 if VERTER[i] == S3:     # S3 keeps old runs; data.ecmwf.int only a few days
                     return r
+                self.vert = i           # it did answer: ask it first, so that S3 is not waited for again and again
                 continue
             grunn = f"HTTP {r.status}"
-        if ikke_funnet:
-            return ikke_funnet
+        if ikke_funnet:             # from data.ecmwf.int; S3 failed, or it would have returned above
+            if self.na - kjoring <= DATA_HAR:
+                return ikke_funnet
+            raise Feil(f"S3 failed for an old run: {grunn}")     # not a failure of both: paa_rad stays
         self.paa_rad += 1
         raise Feil(grunn)
 
@@ -172,7 +178,7 @@ class Klient:
         sti = stamme(kjoring, strom, steg)
         with self.laaser.setdefault(sti, threading.Lock()):
             if sti not in self.indekser:
-                r = self.spor(f"{sti}.index")
+                r = self.spor(f"{sti}.index", kjoring)
                 if r.status == 404:
                     self.indekser[sti] = None
                 else:
@@ -193,7 +199,7 @@ class Klient:
         a, n = j["_offset"], j["_length"]
         sti = f"{stamme(kjoring, strom, steg)}.grib2"
         for k in range(3):
-            r = self.spor(sti, headers={"Range": f"bytes={a}-{a + n - 1}"})
+            r = self.spor(sti, kjoring, headers={"Range": f"bytes={a}-{a + n - 1}"})
             if r.status == 404:
                 return None
             if r.status == 206 and len(r.content) == n:  # the bucket sometimes sends short answers
@@ -350,7 +356,7 @@ def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) 
 def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vaer", dict]:
     """Never raises for a failing source: returns what the cache holds, and says so in the status."""
     mappe = mappe / "ecmwf"
-    klient = Klient(nett)
+    klient = Klient(nett, na)
     lager = Lager(mappe)
     stempelfil = mappe / "stempel.json"
     try:
