@@ -15,8 +15,9 @@ import numpy as np
 
 STIGNING = 8.0
 GRENSER = {
-    "NYSNO": "≥ 5 cm soft snow left, and ≥ 10 cm new snow in 72 h. Less than that in 72 h: the latest snowfall that gives ≥ 10 cm up to now, "
-             "with `siden`. Days with ≥ 1 cm in a row are one snowfall. Only 7 days are counted: a snowfall that began earlier gets the first of them",
+    "NYSNO": "≥ 5 cm soft snow left, and ≥ 10 cm new snow in 72 h, with the sum as `tall` unless it is larger than the base in whole cm: "
+             "a sum of fresh snow ignores settling. Less than that in 72 h: the latest snowfall that gives ≥ 10 cm up to now, with `siden` and "
+             "no `tall`. Days with ≥ 1 cm in a row are one snowfall. Only 7 days are counted: a snowfall that began earlier gets the first of them",
     "KALDT_TORT": "≤ -5 °C each of the last three days, no rain in them, and ≥ 5 cm soft snow. For days after today the ski-hour "
                   "temperature on the card must be ≤ -5 °C too, and there is no `tall`: NVE's forecast is often colder than the card",
     "GOD_SALE": "≥ 100 cm base",
@@ -56,14 +57,19 @@ def _dagen_for(dato):
 
 
 def _snofall(nysno, k):
-    """(first label, cm up to and including k) of the latest snowfall that gives ≥ NYSNO_CM, or None."""
+    """The first label of the latest snowfall that gives ≥ NYSNO_CM up to and including k, or None."""
     eldste = max(0, k - SNOFALL_DAGER + 1)
     for j in range(k, eldste - 1, -1):
         if nysno[j:k + 1].sum() >= NYSNO_CM:
             while j > eldste and nysno[j - 1] >= SNODAG_CM:
                 j -= 1
-            return j, nysno[j:k + 1].sum()
+            return j
     return None
+
+
+def _mer_enn_salen(nysno, sale):
+    """In whole cm as on screen: the interface rounds `tall` half up from one decimal, and `sale` is rounded in sted.py."""
+    return np.floor(round(float(nysno), 1) + 0.5) > round(float(sale))
 
 
 def finn(k, i_dag, t, raa, settle, datoer, ec_vind, vind_fra, temp_ski, sprik):
@@ -105,9 +111,9 @@ def finn(k, i_dag, t, raa, settle, datoer, ec_vind, vind_fra, temp_ski, sprik):
 
     los, nysno72 = t["los"][k], t["nysno"][k - 2:k + 1].sum()
     if nysno72 >= NYSNO_CM and los >= LOS_CM:
-        legg("NYSNO", "for", STYRKE["NYSNO"], nysno72)
-    elif los >= LOS_CM and (fall := _snofall(t["nysno"], k)):
-        legg("NYSNO", "for", STYRKE["NYSNO"], fall[1], fall[0])
+        legg("NYSNO", "for", STYRKE["NYSNO"], None if _mer_enn_salen(nysno72, t["sale"][k]) else nysno72)
+    elif los >= LOS_CM and (start := _snofall(t["nysno"], k)) is not None:
+        legg("NYSNO", "for", STYRKE["NYSNO"], label=start)
     kortet_kaldt = all(temp_ski.get(_dagen_for(datoer[j]), np.inf) <= KALDT_C for j in range(k - 2, k + 1) if j > i_dag)
     if los >= LOS_CM and t["temp"][k - 2:k + 1].max() <= KALDT_C and t["regn"][k - 2:k + 1].max() == 0 and kortet_kaldt:
         legg("KALDT_TORT", "for", STYRKE["KALDT_TORT"], None if k > i_dag else t["temp"][k - 2:k + 1].mean())

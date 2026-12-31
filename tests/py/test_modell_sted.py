@@ -9,6 +9,7 @@ import pytest
 from jsonschema import Draft7Validator
 
 from pipeline.modell import lag_sted, les_modell, sjanse_raa
+from pipeline.modell.grunner import _mer_enn_salen
 from pipeline.modell.usikkerhet import dagklasse, sprik_serie, trekk
 
 SKJEMA = json.loads((Path(__file__).parents[2] / "schema/kontrakt.schema.json").read_text())
@@ -250,7 +251,7 @@ def test_nysno_siden_naar_snoefallet_er_ute_av_tre_doegn():
     p, _ = kjor(rr={T - 5: 12, T - 4: 12})
     d = p["dager"][0]
     assert d["nysno72"] == 0 and d["losSno"] >= 5
-    assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "tall": 26.7, "siden": str(I_DAG - dt.timedelta(6))}
+    assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "siden": str(I_DAG - dt.timedelta(6))}
     inne = kjor(rr=SNO)[0]["dager"][0]
     assert "siden" not in grunn(inne, "NYSNO") and grunn(inne, "NYSNO")["tall"] == inne["nysno72"]          # in 72 h: as before
 
@@ -263,9 +264,9 @@ def test_nysno_siden_ser_hoeyst_sju_dager_tilbake():
 
 
 def test_nysno_siden_teller_bare_de_sju_dagene():
-    """It snowed from label T-9 to T-4. Sum and date both start at the window, so "x cm since" stays true."""
+    """It snowed from label T-9 to T-4. The date starts at the window, and there is no sum."""
     g = grunn(kjor(rr={i: 6 for i in range(T - 9, T - 3)})[0]["dager"][0], "NYSNO")
-    assert g["siden"] == str(I_DAG - dt.timedelta(7)) and g["tall"] == pytest.approx(20.0, abs=0.05)      # 3 of the 6 days
+    assert g["siden"] == str(I_DAG - dt.timedelta(7)) and "tall" not in g
 
 
 def test_nysno_siden_trenger_10_cm_og_5_cm_loest():
@@ -275,9 +276,27 @@ def test_nysno_siden_trenger_10_cm_og_5_cm_loest():
 
 
 def test_nysno_siden_dagen_snoefallet_begynte():
-    """A stray centimetre days earlier is not the start. A smaller fall after the big one is counted in the sum."""
+    """A stray centimetre days earlier is not the start. A smaller fall after the big one doesn't move the date."""
     g = grunn(kjor(rr={T - 6: 1.0, T - 4: 12, T - 1: 3})[0]["dager"][0], "NYSNO")
-    assert g["siden"] == str(I_DAG - dt.timedelta(5)) and g["tall"] == pytest.approx(16.7, abs=0.05)
+    assert g["siden"] == str(I_DAG - dt.timedelta(5)) and "tall" not in g
+
+
+def test_nysno_paa_nesten_bar_mark_gir_ikke_tall(monkeypatch):
+    """A sum of fresh snow ignores settling, so it can be larger than all the snow on the ground. Then the number isn't given."""
+    fall, tynn, dyp = {T - 2: 12, T - 1: 12, T: 12}, [5.0] * (T - 2) + [12.0, 22.0] + [31.0] * 10, [150.0] * 55
+    dager = kjor(rr=fall, sd=tynn)[0]["dager"]
+    assert dager[0]["nysno72"] > dager[0]["sale"] and grunn(dager[0], "NYSNO") == {"kode": "NYSNO", "retning": "for"}
+    senere = next(d for d in dager if "siden" in (grunn(d, "NYSNO") or {}))                                # the fall has left the 72 h
+    assert grunn(senere, "NYSNO") == {"kode": "NYSNO", "retning": "for", "siden": str(I_DAG - dt.timedelta(3))}
+    d = kjor(rr=fall, sd=dyp)[0]["dager"][0]
+    assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "tall": d["nysno72"]}                  # deep base: as before
+    monkeypatch.setattr("pipeline.modell.grunner.finn", lambda *a: [])
+    assert [d["sjanse"] for d in kjor(rr=fall, sd=tynn)[0]["dager"]] == [d["sjanse"] for d in dager]       # the reasons never move a chance
+
+
+@pytest.mark.parametrize("nysno,sale,storre", [(30.4, 30.0, False), (30.44, 30.0, False), (30.5, 30.0, True), (30.5, 31.0, False), (31.0, 30.5, True), (31.0, 30.6, False)])
+def test_nysno_mot_salen_i_hele_cm(nysno, sale, storre):
+    assert _mer_enn_salen(nysno, sale) == storre
 
 
 def test_sterkeste_foerst_og_aldri_nan():
