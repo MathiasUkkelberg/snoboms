@@ -1,0 +1,92 @@
+[
+ {
+  "RegId": 402336,
+  "RegionId": 3018,
+  "RegionName": "Helgeland",
+  "RegionTypeId": 10,
+  "RegionTypeName": "A",
+  "DangerLevel": "2",
+  "DangerLevelName": "2 Moderat",
+  "IsTendency": false,
+  "ValidFrom": "2024-12-13T00:00:00",
+  "ValidTo": "2024-12-13T23:59:59",
+  "PublishTime": "2024-12-12T15:34:17.833",
+  "NextWarningTime": "2024-12-14T16:00:00",
+  "MainText": "Vær forsiktig i terrengfeller og i bratte heng til nysnøen har stabilisert seg. ",
+  "AvalancheDanger": "Det kommer en del nysnø tidlig på dagen før det kan gå over til mildvær og regn. \nI bratt terreng med løs snø vil du kunne løse ut små løssnøskred. Utover dagen vil det kunne løsne våte løssnøskred av seg selv avhengig av hvor mye regn som kommer.\n\nDet vil også være mulig å løse ut skred der nysnøen har lagt seg som flak i heng som er i le for vinden, hvis det blåser nok. \n\nPå grunn av lite snø i terrenget fra før og begrenset med vind er det lite trolig at skred som løsner kan bli større enn str 1 - små. Men husk at selv små skred kan være farlige nær terrengfeller, feks. oppstikkende stein.\n\nSkal du ut på skitur, husk at oppstikkende stein kan gjemme seg i nysnøen.",
+  "EmergencyWarning": "Ikke gitt",
+  "AvalancheAdvices": [
+   {
+    "AdviceID": 0,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/3.jpg",
+    "Text": "Unngå terreng brattere enn 30 grader med mye nysnø under og etter snøfallet til nysnøen har stabilisert seg. "
+   },
+   {
+    "AdviceID": 1,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Unngå terrengfeller."
+   }
+  ],
+  "AvalancheProblems": [
+   {
+    "AvalancheProblemId": 1,
+    "AvalancheExtId": 10,
+    "AvalancheExtName": "Tørre løssnøskred",
+    "AvalCauseId": 24,
+    "AvalCauseName": "Ubunden snø",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Mulig",
+    "AvalTriggerSimpleId": 22,
+    "AvalTriggerSimpleName": "Naturlig utløst",
+    "AvalTriggerSensitivityId": 45,
+    "AvalTriggerSensitivityName": "Naturlig",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Små",
+    "AvalPropagationId": 2,
+    "AvalPropagationName": "Noen bratte heng",
+    "AvalancheTypeId": 20,
+    "AvalancheTypeName": "Løssnøskred",
+    "AvalancheProblemTypeId": 3,
+    "AvalancheProblemTypeName": "Nysnø (løssnøskred)",
+    "ValidExpositions": "11111111",
+    "ExposedHeight1": 200,
+    "ExposedHeight2": 200,
+    "ExposedHeightFill": 2,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Skred kan løsne av seg selv i noen bratte heng. Skredene blir stort sett små, men kan rive deg med (str 1). Kan være farlig nær terrengfeller.",
+    "DangerLevel": 2,
+    "DangerLevelName": "2 Moderat"
+   },
+   {
+    "AvalancheProblemId": 2,
+    "AvalancheExtId": 20,
+    "AvalancheExtName": "Tørre flakskred",
+    "AvalCauseId": 10,
+    "AvalCauseName": "Nedføyket svakt lag med nysnø",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Mulig",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Lett å løse ut",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Lett å løse ut\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Små",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Få bratte heng",
+    "AvalancheTypeId": 10,
+    "AvalancheTypeName": "Flakskred",
+    "AvalancheProblemTypeId": 7,
+    "AvalancheProblemTypeName": "Nysnø (flakskred)",
+    "ValidExpositions": "11110001",
+    "ExposedHeight1": 400,
+    "ExposedHeight2": 400,
+    "ExposedHeightFill": 1,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Du kan lett løse ut skred i noen få bratte heng. Skredene blir stort sett små, men kan rive deg med (str 1). Kan være farlig nær terrengfeller.",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Liten"
+   }
+  ],
+  "ExposedHeight1": 0,
+  "ExposedHeightFill": 1,
+  "LangKey": 1
+ }
+]

@@ -1,0 +1,17 @@
+[project]
+name = "snoboms"
+version = "0.0.0"
+requires-python = ">=3.13"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 150
+extend-exclude = ["node_modules", "dist", "dist-test", ".check"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/py", "pipeline"]  # tests/py, and unit tests that live beside their module
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"

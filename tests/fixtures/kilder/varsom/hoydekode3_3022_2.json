@@ -1,0 +1,92 @@
+[
+ {
+  "RegId": 462905,
+  "RegionId": 3022,
+  "RegionName": "Trollheimen",
+  "RegionTypeId": 10,
+  "RegionTypeName": "A",
+  "DangerLevel": "1",
+  "DangerLevelName": "1 Low",
+  "IsTendency": false,
+  "ValidFrom": "2026-05-03T00:00:00",
+  "ValidTo": "2026-05-03T23:59:59",
+  "PublishTime": "2026-05-02T15:03:13.177",
+  "NextWarningTime": "2026-05-04T16:00:00",
+  "MainText": "Genrally stable conditions. The avalanche danger mainly consists of wet snow in sun-exposed terrain, dry new snow above around 1100 m a.s.l. In addition, there are some local challenges related to cornice failures and glide avalanches.",
+  "AvalancheDanger": "Under ca. 1100 moh finst smelteomdanna snø. Denne er venta å bli stabilisert av nattefrost. Dette gir mest stabile forhold på føremiddagen. Utover dagen blir snøen våtare og mjukare, og ein kan i enkelte bratte heng lett løyse ut små, våte laussnøskred. \n\nLokalt kan skavlbrot vere ein aktuell fare der store, våte snøskavlar blir svekka av varmen. Mildvêret har i tillegg ført til at snø som ligg på glatte sva, kan sprekke opp og gli på underlaget. Hald avstand til slike glidesprekkar. \n  \nOver ca. 1100 moh, kan det ha lagt seg om lag 10 cm vindpåverka nysnø. I nokre få heng kan skiløparar lett løyse ut små skred er ein finn samanhengande, mjuke flak.  \n",
+  "EmergencyWarning": "Not given",
+  "AvalancheAdvices": [
+   {
+    "AdviceID": 0,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Wet surface: Avoid terrain traps in areas with wet loose snow. "
+   },
+   {
+    "AdviceID": 1,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Dry surface: Avoid steep slopes with new snow in combination with terrain traps. "
+   }
+  ],
+  "AvalancheProblems": [
+   {
+    "AvalancheProblemId": 1,
+    "AvalancheExtId": 15,
+    "AvalancheExtName": "Loose wet avalanche",
+    "AvalCauseId": 24,
+    "AvalCauseName": "Loose snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Easy to trigger",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Easy to trigger\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Small",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Few steep slopes",
+    "AvalancheTypeId": 20,
+    "AvalancheTypeName": "Loose snow avalanche",
+    "AvalancheProblemTypeId": 5,
+    "AvalancheProblemTypeName": "Wet snow (loose snow avalanches)",
+    "ValidExpositions": "00011100",
+    "ExposedHeight1": 1100,
+    "ExposedHeight2": 700,
+    "ExposedHeightFill": 3,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "You can easily trigger avalanches on a few steep slopes.  Avalanches are relatively harmless to people, but can knock you off balance. Can be dangerous close to terrain traps. (size 1)",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Low"
+   },
+   {
+    "AvalancheProblemId": 2,
+    "AvalancheExtId": 20,
+    "AvalancheExtName": "Dry slab avalanche",
+    "AvalCauseId": 10,
+    "AvalCauseName": "Buried weak layer of new snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Easy to trigger",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Easy to trigger\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Small",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Few steep slopes",
+    "AvalancheTypeId": 10,
+    "AvalancheTypeName": "Slab avalanche",
+    "AvalancheProblemTypeId": 7,
+    "AvalancheProblemTypeName": "New snow (slab avalanches)",
+    "ValidExpositions": "11110000",
+    "ExposedHeight1": 1100,
+    "ExposedHeight2": 1100,
+    "ExposedHeightFill": 1,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "You can easily trigger avalanches on a few steep slopes.  Avalanches are relatively harmless to people, but can knock you off balance. Can be dangerous close to terrain traps. (size 1)",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Low"
+   }
+  ],
+  "ExposedHeight1": 0,
+  "ExposedHeightFill": 1,
+  "LangKey": 2
+ }
+]

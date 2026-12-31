@@ -1,0 +1,14 @@
+{
+ "lapse": -0.006,
+ "t_snow": 0.1,
+ "t_rain": 1.8,
+ "settle": 0.85,
+ "melt_t": 0.0,
+ "warm_kill": 0.4,
+ "rain_kill": 0.3,
+ "wind_thr": 2.6,
+ "wind_k": 0.13,
+ "h_half": 20.0,
+ "base_half": 65.0,
+ "crust_decay": 0.92
+}

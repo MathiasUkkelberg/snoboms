@@ -1,0 +1,27 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 5189;
+const url = `http://localhost:${PORT}/snoboms/`;
+const storrelser = [
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+const nettlesere = [
+  { navn: 'chromium', enhet: devices['Desktop Chrome'] },
+  { navn: 'webkit', enhet: devices['Desktop Safari'] },
+];
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: true,
+  retries: 0,
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 3,
+  use: { baseURL: url, locale: 'nb-NO', timezoneId: 'Europe/Oslo' },
+  projects: nettlesere.flatMap((n) =>
+    storrelser.map((v) => ({ name: `${n.navn}-${v.width}x${v.height}`, use: { ...n.enhet, viewport: v } })),
+  ),
+  // Serves what would be published (dist/). Never reuses a server somebody else started.
+  webServer: { command: `npx vite preview --port ${PORT} --strictPort`, url, reuseExistingServer: false, timeout: 60_000 },
+});

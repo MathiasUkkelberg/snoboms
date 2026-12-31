@@ -1,0 +1,2277 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "definitions": {
+  "Sjanse": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 95
+  },
+  "Dato": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "Tid": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?Z$"
+  },
+  "Tall": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "Tekst": {
+   "type": "object",
+   "properties": {
+    "nb": {
+     "type": "string"
+    },
+    "en": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "nb",
+    "en"
+   ],
+   "additionalProperties": false,
+   "description": "en = null: show the Norwegian text and say that it is Norwegian. Official warnings are never translated by us."
+  },
+  "Modus": {
+   "type": "string",
+   "enum": [
+    "pudder",
+    "blatur",
+    "stormdag",
+    "varfore"
+   ]
+  },
+  "StedType": {
+   "type": "string",
+   "enum": [
+    "tur",
+    "heis",
+    "bratt"
+   ]
+  },
+  "Himmelretning": {
+   "type": "string",
+   "enum": [
+    "N",
+    "NØ",
+    "Ø",
+    "SØ",
+    "S",
+    "SV",
+    "V",
+    "NV"
+   ]
+  },
+  "Kilde": {
+   "type": "object",
+   "properties": {
+    "hva": {
+     "type": "string",
+     "enum": [
+      "navn",
+      "vinterski",
+      "type",
+      "parkering",
+      "restriksjon",
+      "hoyde",
+      "kjoretid"
+     ]
+    },
+    "url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "hva",
+    "url"
+   ],
+   "additionalProperties": false
+  },
+  "Stengt": {
+   "type": "object",
+   "properties": {
+    "fra": {
+     "type": "string"
+    },
+    "til": {
+     "type": "string"
+    },
+    "grunn": {
+     "$ref": "#/definitions/Tekst"
+    },
+    "url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "fra",
+    "til",
+    "grunn",
+    "url"
+   ],
+   "additionalProperties": false,
+   "description": "Yearly closed period as \"MM-DD\" (calving, winter-closed area). Inside it the place is not ranked."
+  },
+  "StedFakta": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "navn": {
+     "type": "string"
+    },
+    "type": {
+     "$ref": "#/definitions/StedType"
+    },
+    "omrade": {
+     "type": "string"
+    },
+    "land": {
+     "type": "string",
+     "enum": [
+      "NO",
+      "SE"
+     ]
+    },
+    "lat": {
+     "type": "number"
+    },
+    "lon": {
+     "type": "number"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "godkjent",
+      "sjekkes",
+      "avvist"
+     ]
+    },
+    "merknad": {
+     "type": "string"
+    },
+    "parkering": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lat": {
+         "type": "number"
+        },
+        "lon": {
+         "type": "number"
+        },
+        "tekst": {
+         "$ref": "#/definitions/Tekst"
+        }
+       },
+       "required": [
+        "lat",
+        "lon",
+        "tekst"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "omtale": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "anlegg": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "vinterstengt": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hensyn": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "tekst": {
+        "$ref": "#/definitions/Tekst"
+       },
+       "url": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "tekst",
+       "url"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "stengt": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Stengt"
+     }
+    },
+    "kilder": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Kilde"
+     }
+    },
+    "kontrollert": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Dato"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "navn",
+    "type",
+    "omrade",
+    "land",
+    "lat",
+    "lon",
+    "status",
+    "parkering",
+    "omtale",
+    "anlegg",
+    "vinterstengt",
+    "hensyn",
+    "stengt",
+    "kilder",
+    "kontrollert"
+   ],
+   "additionalProperties": false,
+   "description": "data-static/steder.json. Owner: topper."
+  },
+  "StedTerreng": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "topp": {
+     "type": "number"
+    },
+    "skiHoyde": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "heng": {
+     "type": "object",
+     "properties": {
+      "N": {
+       "type": "number"
+      },
+      "NØ": {
+       "type": "number"
+      },
+      "Ø": {
+       "type": "number"
+      },
+      "SØ": {
+       "type": "number"
+      },
+      "S": {
+       "type": "number"
+      },
+      "SV": {
+       "type": "number"
+      },
+      "V": {
+       "type": "number"
+      },
+      "NV": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "kjoretid": {
+     "$ref": "#/definitions/Tall"
+    },
+    "varsomRegion": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "topp",
+    "skiHoyde",
+    "heng",
+    "kjoretid",
+    "varsomRegion"
+   ],
+   "additionalProperties": false,
+   "description": "data-static/steder-terreng.json. Owner: terreng."
+  },
+  "Sted": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "topp": {
+     "type": "number"
+    },
+    "skiHoyde": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "heng": {
+     "type": "object",
+     "properties": {
+      "N": {
+       "type": "number"
+      },
+      "NØ": {
+       "type": "number"
+      },
+      "Ø": {
+       "type": "number"
+      },
+      "SØ": {
+       "type": "number"
+      },
+      "S": {
+       "type": "number"
+      },
+      "SV": {
+       "type": "number"
+      },
+      "V": {
+       "type": "number"
+      },
+      "NV": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "kjoretid": {
+     "$ref": "#/definitions/Tall"
+    },
+    "varsomRegion": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "navn": {
+     "type": "string"
+    },
+    "type": {
+     "$ref": "#/definitions/StedType"
+    },
+    "omrade": {
+     "type": "string"
+    },
+    "land": {
+     "type": "string",
+     "enum": [
+      "NO",
+      "SE"
+     ]
+    },
+    "lat": {
+     "type": "number"
+    },
+    "lon": {
+     "type": "number"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "godkjent",
+      "sjekkes",
+      "avvist"
+     ]
+    },
+    "merknad": {
+     "type": "string"
+    },
+    "parkering": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lat": {
+         "type": "number"
+        },
+        "lon": {
+         "type": "number"
+        },
+        "tekst": {
+         "$ref": "#/definitions/Tekst"
+        }
+       },
+       "required": [
+        "lat",
+        "lon",
+        "tekst"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "omtale": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "anlegg": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "vinterstengt": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hensyn": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "tekst": {
+        "$ref": "#/definitions/Tekst"
+       },
+       "url": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "tekst",
+       "url"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "stengt": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Stengt"
+     }
+    },
+    "kilder": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Kilde"
+     }
+    },
+    "kontrollert": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Dato"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "anlegg",
+    "heng",
+    "hensyn",
+    "id",
+    "kilder",
+    "kjoretid",
+    "kontrollert",
+    "land",
+    "lat",
+    "lon",
+    "navn",
+    "omrade",
+    "omtale",
+    "parkering",
+    "skiHoyde",
+    "status",
+    "stengt",
+    "topp",
+    "type",
+    "varsomRegion",
+    "vinterstengt"
+   ]
+  },
+  "Faregrad": {
+   "type": "number",
+   "enum": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "Fare": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "varslet",
+        "tendens"
+       ]
+      },
+      "niva": {
+       "$ref": "#/definitions/Faregrad"
+      },
+      "region": {
+       "type": "number"
+      },
+      "publisert": {
+       "$ref": "#/definitions/Tid"
+      },
+      "lenke": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "status",
+      "niva",
+      "region",
+      "publisert",
+      "lenke"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "ikke-vurdert",
+        "mangler"
+       ]
+      },
+      "niva": {
+       "type": "null"
+      },
+      "region": {
+       "type": "number"
+      },
+      "publisert": {
+       "type": "null"
+      },
+      "lenke": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "status",
+      "niva",
+      "region",
+      "publisert",
+      "lenke"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "const": "utenfor-norge"
+      },
+      "niva": {
+       "type": "null"
+      },
+      "region": {
+       "type": "null"
+      },
+      "publisert": {
+       "type": "null"
+      },
+      "lenke": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "status",
+      "niva",
+      "region",
+      "publisert",
+      "lenke"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "varslet        issued warning with a level tendens        Varsom's shortened preview (IsTendency). Shown as \"Tendens\". NOT a published level for ranking ikke-vurdert   DangerLevel 0, B-region without a warning, or a day beyond the published warnings utenfor-norge  Sweden: \"sjekk lavinprognoser.se\" mangler        we could not fetch or read the warning for today or tomorrow. Never the same as ikke-vurdert,                and never ranked. Later days are ikke-vurdert as usual"
+  },
+  "Hoydeband": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "const": "over"
+      },
+      "fra": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "fra"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "const": "under"
+      },
+      "til": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "til"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "const": "mellom"
+      },
+      "fra": {
+       "type": "number"
+      },
+      "til": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "fra",
+      "til"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "const": "over-og-under"
+      },
+      "over": {
+       "type": "number"
+      },
+      "under": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "over",
+      "under"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "VarsomProblem": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "arsak": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sannsynlighet": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "utloser": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "storrelse": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "utbredelse": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "himmelretninger": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/Himmelretning"
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hoyde": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Hoydeband"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "arsak",
+    "sannsynlighet",
+    "utloser",
+    "storrelse",
+    "utbredelse",
+    "himmelretninger",
+    "hoyde"
+   ],
+   "additionalProperties": false,
+   "description": "Texts exactly as published (AvalancheProblems[]). null = not given."
+  },
+  "VarsomTekst": {
+   "type": "object",
+   "properties": {
+    "nivaNavn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hovedbudskap": {
+     "type": "string"
+    },
+    "nodvarsel": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "rad": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "problemer": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/VarsomProblem"
+     }
+    }
+   },
+   "required": [
+    "nivaNavn",
+    "hovedbudskap",
+    "nodvarsel",
+    "rad",
+    "problemer"
+   ],
+   "additionalProperties": false
+  },
+  "VarsomDag": {
+   "type": "object",
+   "properties": {
+    "dato": {
+     "$ref": "#/definitions/Dato"
+    },
+    "fare": {
+     "$ref": "#/definitions/Fare"
+    },
+    "varselId": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "nesteVarsel": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "nb": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/VarsomTekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "en": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/VarsomTekst"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "dato",
+    "fare",
+    "varselId",
+    "nesteVarsel",
+    "nb",
+    "en"
+   ],
+   "additionalProperties": false
+  },
+  "VarsomFil": {
+   "type": "object",
+   "properties": {
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "kreditering": {
+     "type": "string"
+    },
+    "regioner": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "number"
+       },
+       "navn": {
+        "type": "string"
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "A",
+         "B"
+        ]
+       },
+       "hentet": {
+        "anyOf": [
+         {
+          "$ref": "#/definitions/Tid"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "dager": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/VarsomDag"
+        }
+       }
+      },
+      "required": [
+       "id",
+       "navn",
+       "type",
+       "hentet",
+       "dager"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "kjort",
+    "kreditering",
+    "regioner"
+   ],
+   "additionalProperties": false,
+   "description": "varsom.json: every region that has a place or a cell, every day in Prognose.dager."
+  },
+  "Sprik": {
+   "type": "string",
+   "enum": [
+    "enig",
+    "litt",
+    "mye"
+   ],
+   "description": "How much the weather forecasts disagree. Shown as \"Værprognosene: enige / spriker litt / spriker mye\"."
+  },
+  "GrunnKode": {
+   "type": "string",
+   "enum": [
+    "NYSNO",
+    "KALDT_TORT",
+    "GOD_SALE",
+    "SOL",
+    "LITE_VIND",
+    "I_SKOGEN",
+    "TINE_FRYSE",
+    "VINDSKADE",
+    "SKARE",
+    "REGN",
+    "MILDVAER",
+    "TYNT_DEKKE",
+    "LITE_LOSSNO",
+    "DARLIG_SIKT",
+    "STERK_KULDE",
+    "SPRIK"
+   ]
+  },
+  "Grunn": {
+   "type": "object",
+   "properties": {
+    "kode": {
+     "$ref": "#/definitions/GrunnKode"
+    },
+    "retning": {
+     "type": "string",
+     "enum": [
+      "for",
+      "mot"
+     ]
+    },
+    "tall": {
+     "type": "number"
+    },
+    "siden": {
+     "$ref": "#/definitions/Dato"
+    },
+    "vindFra": {
+     "$ref": "#/definitions/Himmelretning"
+    }
+   },
+   "required": [
+    "kode",
+    "retning"
+   ],
+   "additionalProperties": false,
+   "description": "tall: cm, m/s, °C or mm depending on kode. siden: \"siden onsdag\". vindFra: wind direction, as information, never a tip."
+  },
+  "Vent": {
+   "type": "string",
+   "enum": [
+    "mye-nysno",
+    "nysno-og-vind",
+    "regn-pa-sno"
+   ],
+   "description": "SAFETY rule 5, a sentence and not a level. Looks at NVE labels D and D+1. Unknown wind counts as strong wind."
+  },
+  "HvorforIkke": {
+   "type": "string",
+   "enum": [
+    "faregrad",
+    "mangler-varsel",
+    "bratt-uten-varsel",
+    "stengt",
+    "mangler-data"
+   ],
+   "description": "Use the first that applies, in this order. 4–5 (and 3 for steep) · warning not fetched · steep without a published 1–2 · …"
+  },
+  "Rangert": {
+   "type": "object",
+   "properties": {
+    "rangert": {
+     "type": "boolean",
+     "const": true
+    },
+    "faktor": {
+     "type": "number",
+     "enum": [
+      1,
+      0.9,
+      0.7
+     ]
+    }
+   },
+   "required": [
+    "rangert",
+    "faktor"
+   ],
+   "additionalProperties": false
+  },
+  "IkkeRangert": {
+   "type": "object",
+   "properties": {
+    "rangert": {
+     "type": "boolean",
+     "const": false
+    },
+    "hvorforIkke": {
+     "$ref": "#/definitions/HvorforIkke"
+    }
+   },
+   "required": [
+    "rangert",
+    "hvorforIkke"
+   ],
+   "additionalProperties": false
+  },
+  "StedDagFelles": {
+   "type": "object",
+   "properties": {
+    "dato": {
+     "$ref": "#/definitions/Dato"
+    },
+    "fare": {
+     "$ref": "#/definitions/Fare"
+    },
+    "vent": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Vent"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "losSno": {
+     "$ref": "#/definitions/Tall"
+    },
+    "sale": {
+     "$ref": "#/definitions/Tall"
+    },
+    "nysno24": {
+     "$ref": "#/definitions/Tall"
+    },
+    "nysno72": {
+     "$ref": "#/definitions/Tall"
+    },
+    "nysnoDag": {
+     "$ref": "#/definitions/Tall"
+    },
+    "temp": {
+     "$ref": "#/definitions/Tall"
+    },
+    "vind": {
+     "$ref": "#/definitions/Tall"
+    },
+    "vindFra": {
+     "$ref": "#/definitions/Tall"
+    },
+    "sky": {
+     "$ref": "#/definitions/Tall"
+    },
+    "sprik": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Sprik"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "grunner": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Grunn"
+     }
+    }
+   },
+   "required": [
+    "dato",
+    "fare",
+    "vent",
+    "losSno",
+    "sale",
+    "nysno24",
+    "nysno72",
+    "nysnoDag",
+    "temp",
+    "vind",
+    "vindFra",
+    "sky",
+    "sprik",
+    "grunner"
+   ],
+   "additionalProperties": false
+  },
+  "StedDag": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "sjanse": {
+       "$ref": "#/definitions/Sjanse"
+      },
+      "modus": {
+       "type": "object",
+       "properties": {
+        "pudder": {
+         "$ref": "#/definitions/Tall"
+        },
+        "blatur": {
+         "$ref": "#/definitions/Tall"
+        },
+        "stormdag": {
+         "$ref": "#/definitions/Tall"
+        },
+        "varfore": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "required": [
+        "pudder",
+        "blatur",
+        "stormdag",
+        "varfore"
+       ],
+       "additionalProperties": false
+      },
+      "rangering": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Rangert"
+        },
+        {
+         "$ref": "#/definitions/IkkeRangert"
+        }
+       ]
+      },
+      "dato": {
+       "$ref": "#/definitions/Dato"
+      },
+      "fare": {
+       "$ref": "#/definitions/Fare"
+      },
+      "vent": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Vent"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "losSno": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sale": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysno24": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysno72": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysnoDag": {
+       "$ref": "#/definitions/Tall"
+      },
+      "temp": {
+       "$ref": "#/definitions/Tall"
+      },
+      "vind": {
+       "$ref": "#/definitions/Tall"
+      },
+      "vindFra": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sky": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sprik": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Sprik"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "grunner": {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/Grunn"
+       }
+      }
+     },
+     "required": [
+      "dato",
+      "fare",
+      "grunner",
+      "losSno",
+      "modus",
+      "nysno24",
+      "nysno72",
+      "nysnoDag",
+      "rangering",
+      "sale",
+      "sjanse",
+      "sky",
+      "sprik",
+      "temp",
+      "vent",
+      "vind",
+      "vindFra"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "sjanse": {
+       "type": "null"
+      },
+      "modus": {
+       "type": "object",
+       "properties": {
+        "pudder": {
+         "type": "null"
+        },
+        "blatur": {
+         "type": "null"
+        },
+        "stormdag": {
+         "type": "null"
+        },
+        "varfore": {
+         "type": "null"
+        }
+       },
+       "required": [
+        "pudder",
+        "blatur",
+        "stormdag",
+        "varfore"
+       ],
+       "additionalProperties": false
+      },
+      "rangering": {
+       "$ref": "#/definitions/IkkeRangert"
+      },
+      "dato": {
+       "$ref": "#/definitions/Dato"
+      },
+      "fare": {
+       "$ref": "#/definitions/Fare"
+      },
+      "vent": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Vent"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "losSno": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sale": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysno24": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysno72": {
+       "$ref": "#/definitions/Tall"
+      },
+      "nysnoDag": {
+       "$ref": "#/definitions/Tall"
+      },
+      "temp": {
+       "$ref": "#/definitions/Tall"
+      },
+      "vind": {
+       "$ref": "#/definitions/Tall"
+      },
+      "vindFra": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sky": {
+       "$ref": "#/definitions/Tall"
+      },
+      "sprik": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Sprik"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "grunner": {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/Grunn"
+       }
+      }
+     },
+     "required": [
+      "dato",
+      "fare",
+      "grunner",
+      "losSno",
+      "modus",
+      "nysno24",
+      "nysno72",
+      "nysnoDag",
+      "rangering",
+      "sale",
+      "sjanse",
+      "sky",
+      "sprik",
+      "temp",
+      "vent",
+      "vind",
+      "vindFra"
+     ]
+    }
+   ],
+   "description": "sjanse is the one number we show, the same everywhere: calibrated, then pulled towards normal as lead time and spread grow. Danger never changes it; danger changes `faktor`. The web reads `rangering` only through rangeringNa() and rangverdi(). modus holds sort values 0–100. Only pudder is a chance (= sjanse). The others are never shown as a percentage. modus null = not relevant this season, or missing data."
+  },
+  "StedPrognose": {
+   "type": "object",
+   "properties": {
+    "hoyde": {
+     "type": "number"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/StedDag"
+     }
+    }
+   },
+   "required": [
+    "hoyde",
+    "dager"
+   ],
+   "additionalProperties": false
+  },
+  "Prognose": {
+   "type": "object",
+   "properties": {
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "modell": {
+     "type": "string"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Dato"
+     }
+    },
+    "steder": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/definitions/StedPrognose"
+     }
+    }
+   },
+   "required": [
+    "kjort",
+    "modell",
+    "dager",
+    "steder"
+   ],
+   "additionalProperties": false
+  },
+  "Lag": {
+   "type": "string",
+   "enum": [
+    "nysno",
+    "los",
+    "vindpakket",
+    "skare",
+    "gammel"
+   ]
+  },
+  "ProfilDag": {
+   "type": "object",
+   "properties": {
+    "dato": {
+     "$ref": "#/definitions/Dato"
+    },
+    "prognose": {
+     "type": "boolean"
+    },
+    "lag": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "$ref": "#/definitions/Lag"
+         },
+         "cm": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "type",
+         "cm"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "spenn": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "dato",
+    "prognose",
+    "lag",
+    "spenn"
+   ],
+   "additionalProperties": false,
+   "description": "6 days back, today, 8 ahead. lag from the ground up; null = missing data. spenn: likely total height, low and high."
+  },
+  "Profil": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/ProfilDag"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "kjort",
+    "dager"
+   ],
+   "additionalProperties": false
+  },
+  "Observasjon": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "number"
+    },
+    "tid": {
+     "$ref": "#/definitions/Tid"
+    },
+    "lat": {
+     "type": "number"
+    },
+    "lon": {
+     "type": "number"
+    },
+    "hoyde": {
+     "$ref": "#/definitions/Tall"
+    },
+    "region": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "fore": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "enum": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      null
+     ]
+    },
+    "overflate": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nysno24": {
+     "$ref": "#/definitions/Tall"
+    },
+    "snodybde": {
+     "$ref": "#/definitions/Tall"
+    },
+    "lenke": {
+     "type": "string"
+    },
+    "naer": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "sted": {
+        "type": "string"
+       },
+       "km": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "sted",
+       "km"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "id",
+    "tid",
+    "lat",
+    "lon",
+    "hoyde",
+    "region",
+    "fore",
+    "overflate",
+    "nysno24",
+    "snodybde",
+    "lenke",
+    "naer"
+   ],
+   "additionalProperties": false,
+   "description": "Regobs, last 5 days. No names, no free text, no photos. fore: 1 Dårlig … 5 Perfekt (SkiConditionsTID / 10)."
+  },
+  "ObsFil": {
+   "type": "object",
+   "properties": {
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "observasjoner": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Observasjon"
+     }
+    }
+   },
+   "required": [
+    "kjort",
+    "observasjoner"
+   ],
+   "additionalProperties": false
+  },
+  "CellerMeta": {
+   "type": "object",
+   "properties": {
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "versjon": {
+     "type": "string"
+    },
+    "antall": {
+     "type": "number"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Dato"
+     }
+    }
+   },
+   "required": [
+    "kjort",
+    "versjon",
+    "antall",
+    "dager"
+   ],
+   "additionalProperties": false,
+   "description": "celler.bin: Uint8, day by day (dager), inside a day in index order. Length = antall × dager.length. celler-index: little-endian, arrays one after another, N = antall:   gts Uint32[N] ascending · hoyde Uint16[N] (m) · region Uint16[N] (Varsom id, 9001 = Sweden) · heng Uint8[8·N] (% per RETNINGER) Cell centre in EPSG:25833: x = (gts % 1195)·1000 − 74500, y = 7999500 − floor(gts / 1195)·1000. The web refuses to draw if versjon or a length doesn't match."
+  },
+  "Kalibrering": {
+   "type": "object",
+   "properties": {
+    "fra": {
+     "type": "number"
+    },
+    "til": {
+     "type": "number"
+    },
+    "n": {
+     "type": "number"
+    },
+    "sagt": {
+     "type": "number"
+    },
+    "faktisk": {
+     "$ref": "#/definitions/Tall"
+    }
+   },
+   "required": [
+    "fra",
+    "til",
+    "n",
+    "sagt",
+    "faktisk"
+   ],
+   "additionalProperties": false,
+   "description": "null = \"for lite data\". Never a number from a small group."
+  },
+  "Bakprove": {
+   "type": "object",
+   "properties": {
+    "tilpasset": {
+     "type": "string"
+    },
+    "testet": {
+     "type": "string"
+    },
+    "n": {
+     "type": "number"
+    },
+    "rangkorrelasjon": {
+     "type": "number"
+    },
+    "rangkorrelasjonNysno72": {
+     "type": "number"
+    },
+    "brier": {
+     "type": "number"
+    },
+    "brierKlima": {
+     "type": "number"
+    },
+    "kalibrering": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Kalibrering"
+     }
+    }
+   },
+   "required": [
+    "tilpasset",
+    "testet",
+    "n",
+    "rangkorrelasjon",
+    "rangkorrelasjonNysno72",
+    "brier",
+    "brierKlima",
+    "kalibrering"
+   ],
+   "additionalProperties": false
+  },
+  "Treff": {
+   "type": "object",
+   "properties": {
+    "oppdatert": {
+     "$ref": "#/definitions/Tid"
+    },
+    "modell": {
+     "type": "string"
+    },
+    "bakprove": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Bakprove"
+     }
+    },
+    "regioner": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "navn": {
+        "type": "string"
+       },
+       "n": {
+        "type": "number"
+       },
+       "rangkorrelasjon": {
+        "$ref": "#/definitions/Tall"
+       }
+      },
+      "required": [
+       "navn",
+       "n",
+       "rangkorrelasjon"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "varsler": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "dagerFrem": {
+        "type": "number"
+       },
+       "n": {
+        "type": "number"
+       },
+       "andelRett": {
+        "$ref": "#/definitions/Tall"
+       },
+       "losSnoAvvikCm": {
+        "$ref": "#/definitions/Tall"
+       }
+      },
+      "required": [
+       "dagerFrem",
+       "n",
+       "andelRett",
+       "losSnoAvvikCm"
+      ],
+      "additionalProperties": false
+     },
+     "description": "Archived forecasts per lead time. andelRett: share where (sjanse ≥ 50) equals (rated Bra or better)."
+    },
+    "bom": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "dato": {
+        "$ref": "#/definitions/Dato"
+       },
+       "varsletDato": {
+        "$ref": "#/definitions/Dato"
+       },
+       "sted": {
+        "type": "string"
+       },
+       "sagt": {
+        "$ref": "#/definitions/Sjanse"
+       },
+       "fore": {
+        "type": "number",
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "forklaring": {
+        "anyOf": [
+         {
+          "$ref": "#/definitions/Tekst"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "lenke": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "dato",
+       "varsletDato",
+       "sted",
+       "sagt",
+       "fore",
+       "forklaring",
+       "lenke"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "pastander": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "dom": {
+        "type": "string",
+        "enum": [
+         "bevist",
+         "lovende",
+         "ikke-stottet"
+        ]
+       },
+       "tekst": {
+        "$ref": "#/definitions/Tekst"
+       }
+      },
+      "required": [
+       "id",
+       "dom",
+       "tekst"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "oppdatert",
+    "modell",
+    "bakprove",
+    "regioner",
+    "varsler",
+    "bom",
+    "pastander"
+   ],
+   "additionalProperties": false
+  },
+  "ArkivDag": {
+   "type": "object",
+   "properties": {
+    "kontrakt": {
+     "type": "number"
+    },
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "modell": {
+     "type": "string"
+    },
+    "dager": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Dato"
+     }
+    },
+    "steder": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "hoyde": {
+        "type": "number"
+       },
+       "score": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "sjanse": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "losSno": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "nysno24": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "sale": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "temp": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "vind": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
+       },
+       "sprik": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/definitions/Sprik"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "niva": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/definitions/Faregrad"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "rangert": {
+        "type": "array",
+        "items": {
+         "type": "boolean"
+        }
+       }
+      },
+      "required": [
+       "hoyde",
+       "score",
+       "sjanse",
+       "losSno",
+       "nysno24",
+       "sale",
+       "temp",
+       "vind",
+       "sprik",
+       "niva",
+       "rangert"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "kontrakt",
+    "kjort",
+    "modell",
+    "dager",
+    "steder"
+   ],
+   "additionalProperties": false,
+   "description": "arkiv/<YYYY>/<dato>.json on branch `arkiv`, once a day from Phase 1. Arrays follow `dager`. Not read by the web."
+  },
+  "KildeId": {
+   "type": "string",
+   "enum": [
+    "nve-gts",
+    "ecmwf",
+    "met",
+    "varsom",
+    "regobs"
+   ]
+  },
+  "KildeStatus": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "$ref": "#/definitions/KildeId"
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "hentet": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "utgitt": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Tid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "feil": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "ok",
+    "hentet",
+    "utgitt",
+    "feil"
+   ],
+   "additionalProperties": false,
+   "description": "hentet: last LIVE fetch that returned valid, up-to-date content for the data now in use. Cached data keeps its old stamp,         however new the run is. varsom: the oldest region that is not 'mangler'. null = never. utgitt: the source's own issue time (ECMWF run, newest warning). null if the source doesn't say (NVE's grid). For display. There is no age field: the browser computes age, because a stored age freezes."
+  },
+  "Meta": {
+   "type": "object",
+   "properties": {
+    "kontrakt": {
+     "type": "number"
+    },
+    "kjort": {
+     "$ref": "#/definitions/Tid"
+    },
+    "modell": {
+     "type": "string"
+    },
+    "kilder": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/KildeStatus"
+     }
+    },
+    "fixture": {
+     "type": "boolean",
+     "const": true
+    }
+   },
+   "required": [
+    "kontrakt",
+    "kjort",
+    "modell",
+    "kilder"
+   ],
+   "additionalProperties": false,
+   "description": "kjort is the same in every file of one run. Different kjort = mixed runs: load again before showing anything."
+  },
+  "Ferskhet": {
+   "type": "string",
+   "enum": [
+    "fersk",
+    "gammel",
+    "skjul"
+   ]
+  },
+  "alder": {
+   "$comment": "(meta: Meta, id: KildeId, na: Date) => number | null",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "meta": {
+       "$ref": "#/definitions/Meta"
+      },
+      "id": {
+       "$ref": "#/definitions/KildeId"
+      },
+      "na": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     "required": [
+      "meta",
+      "id",
+      "na"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "trinn": {
+   "$comment": "(timer: number | null) => Ferskhet",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "timer": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "timer"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "ferskhet": {
+   "$comment": "(meta: Meta, na: Date) => Ferskhet",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "meta": {
+       "$ref": "#/definitions/Meta"
+      },
+      "na": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     "required": [
+      "meta",
+      "na"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "rangeringNa": {
+   "$comment": "(type: StedType, dag: StedDag, varsom: Ferskhet) => Rangert | IkkeRangert",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "$ref": "#/definitions/StedType"
+      },
+      "dag": {
+       "$ref": "#/definitions/StedDag"
+      },
+      "varsom": {
+       "$ref": "#/definitions/Ferskhet"
+      }
+     },
+     "required": [
+      "type",
+      "dag",
+      "varsom"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "rangverdi": {
+   "$comment": "(type: StedType, dag: StedDag, modus: Modus, varsom: Ferskhet) => number | null",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "$ref": "#/definitions/StedType"
+      },
+      "dag": {
+       "$ref": "#/definitions/StedDag"
+      },
+      "modus": {
+       "$ref": "#/definitions/Modus"
+      },
+      "varsom": {
+       "$ref": "#/definitions/Ferskhet"
+      }
+     },
+     "required": [
+      "type",
+      "dag",
+      "modus",
+      "varsom"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,8 @@
+<catalog>
+    <dataset name="meps_det_2_5km_20261230T21Z.ncml" ID="mepslatest/meps_det_2_5km_20261230T21Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261230T21Z.ncml"/>
+    <dataset name="meps_det_2_5km_20261231T00Z.ncml" ID="mepslatest/meps_det_2_5km_20261231T00Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261231T00Z.ncml"/>
+    <dataset name="meps_det_2_5km_20261231T03Z.ncml" ID="mepslatest/meps_det_2_5km_20261231T03Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261231T03Z.ncml"/>
+    <dataset name="meps_det_2_5km_20261231T06Z.ncml" ID="mepslatest/meps_det_2_5km_20261231T06Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261231T06Z.ncml"/>
+    <dataset name="meps_det_2_5km_20261231T09Z.ncml" ID="mepslatest/meps_det_2_5km_20261231T09Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261231T09Z.ncml"/>
+    <dataset name="meps_det_2_5km_20261231T12Z.ncml" ID="mepslatest/meps_det_2_5km_20261231T12Z.ncml" urlPath="mepslatest/meps_det_2_5km_20261231T12Z.ncml"/>
+</catalog>

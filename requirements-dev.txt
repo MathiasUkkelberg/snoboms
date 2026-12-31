@@ -1,0 +1,8 @@
+# Development and checks.
+-r requirements.txt
+scipy==1.18.1
+scikit-learn==1.10.0
+rasterio==1.5.2
+shapely==2.2.0
+pytest==9.2.0
+ruff==0.17.8

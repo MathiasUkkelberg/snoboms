@@ -1,0 +1,97 @@
+[
+ {
+  "RegId": 401487,
+  "RegionId": 3018,
+  "RegionName": "Helgeland",
+  "RegionTypeId": 10,
+  "RegionTypeName": "A",
+  "DangerLevel": "2",
+  "DangerLevelName": "2 Moderate",
+  "IsTendency": false,
+  "ValidFrom": "2024-12-09T00:00:00",
+  "ValidTo": "2024-12-09T23:59:59",
+  "PublishTime": "2024-12-08T15:24:27.407",
+  "NextWarningTime": "2024-12-10T16:00:00",
+  "MainText": "There is generally little snow in the region, but the weather system that will arrive in the evening will lead to an increase in the avalanche danger.",
+  "AvalancheDanger": "Skredfaren øker når regnet kommer. Stigende temperaturer og nedbør som regn vil føre til at det kan løsne våte skred av seg selv. Omfanget er begrenset av hvor mye snø det ligger i fjellet før mildværet kommer. \n\nUtover kvelden vil det, svært høyt til fjells, legge seg opp ny fokksnø i leområder. De kan være lette å løse ut for skiløpere som trosser været. ",
+  "EmergencyWarning": "Not given",
+  "AvalancheAdvices": [
+   {
+    "AdviceID": 0,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/11.jpg",
+    "Text": "Wet surface: Move gradually away from the fall line when skiing on large slopes to avoid to be caught by small sluffs you or someone else in your group release while skiing. "
+   },
+   {
+    "AdviceID": 1,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/3.jpg",
+    "Text": "Dry surface: Aviod terrain steeper than 30 degrees with fresh wind slabs. "
+   },
+   {
+    "AdviceID": 2,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Avoid terrain traps. "
+   }
+  ],
+  "AvalancheProblems": [
+   {
+    "AvalancheProblemId": 2,
+    "AvalancheExtId": 20,
+    "AvalancheExtName": "Dry slab avalanche",
+    "AvalCauseId": 10,
+    "AvalCauseName": "Buried weak layer of new snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Easy to trigger",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Easy to trigger\r\n",
+    "DestructiveSizeExtId": 2,
+    "DestructiveSizeExtName": "2 - Medium",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Few steep slopes",
+    "AvalancheTypeId": 10,
+    "AvalancheTypeName": "Slab avalanche",
+    "AvalancheProblemTypeId": 10,
+    "AvalancheProblemTypeName": "Wind drifted snow (slab avalanches)",
+    "ValidExpositions": "11110001",
+    "ExposedHeight1": 1000,
+    "ExposedHeight2": 1000,
+    "ExposedHeightFill": 1,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "You can easily trigger avalanches on a few steep slopes.  Avalanches can get large enough to bury or even kill you (size 2).",
+    "DangerLevel": 2,
+    "DangerLevelName": "2 Moderate"
+   },
+   {
+    "AvalancheProblemId": 1,
+    "AvalancheExtId": 15,
+    "AvalancheExtName": "Loose wet avalanche",
+    "AvalCauseId": 24,
+    "AvalCauseName": "Loose snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 22,
+    "AvalTriggerSimpleName": "Spontaneous release",
+    "AvalTriggerSensitivityId": 45,
+    "AvalTriggerSensitivityName": "Spontaneous",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Small",
+    "AvalPropagationId": 2,
+    "AvalPropagationName": "Some steep slopes",
+    "AvalancheTypeId": 20,
+    "AvalancheTypeName": "Loose snow avalanche",
+    "AvalancheProblemTypeId": 5,
+    "AvalancheProblemTypeName": "Wet snow (loose snow avalanches)",
+    "ValidExpositions": "11111111",
+    "ExposedHeight1": 1000,
+    "ExposedHeight2": 500,
+    "ExposedHeightFill": 4,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Avalanches may release spontaneously on some steep slopes.  Avalanches are relatively harmless to people, but can knock you off balance. Can be dangerous close to terrain traps. (size 1)",
+    "DangerLevel": 2,
+    "DangerLevelName": "2 Moderate"
+   }
+  ],
+  "ExposedHeight1": 0,
+  "ExposedHeightFill": 1,
+  "LangKey": 2
+ }
+]

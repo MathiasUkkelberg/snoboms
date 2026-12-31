@@ -1,0 +1,92 @@
+[
+ {
+  "RegId": 402336,
+  "RegionId": 3018,
+  "RegionName": "Helgeland",
+  "RegionTypeId": 10,
+  "RegionTypeName": "A",
+  "DangerLevel": "2",
+  "DangerLevelName": "2 Moderate",
+  "IsTendency": false,
+  "ValidFrom": "2024-12-13T00:00:00",
+  "ValidTo": "2024-12-13T23:59:59",
+  "PublishTime": "2024-12-12T15:34:17.833",
+  "NextWarningTime": "2024-12-14T16:00:00",
+  "MainText": "Be careful in and close to terrain traps and on steep slopes until the new snow has stabilized. ",
+  "AvalancheDanger": "Det kommer en del nysnø tidlig på dagen før det kan gå over til mildvær og regn. \nI bratt terreng med løs snø vil du kunne løse ut små løssnøskred. Utover dagen vil det kunne løsne våte løssnøskred av seg selv avhengig av hvor mye regn som kommer.\n\nDet vil også være mulig å løse ut skred der nysnøen har lagt seg som flak i heng som er i le for vinden, hvis det blåser nok. \n\nPå grunn av lite snø i terrenget fra før og begrenset med vind er det lite trolig at skred som løsner kan bli større enn str 1 - små. Men husk at selv små skred kan være farlige nær terrengfeller, feks. oppstikkende stein.\n\nSkal du ut på skitur, husk at oppstikkende stein kan gjemme seg i nysnøen.",
+  "EmergencyWarning": "Not given",
+  "AvalancheAdvices": [
+   {
+    "AdviceID": 0,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/3.jpg",
+    "Text": "Avoid terrain steeper than 30 degrees with new snow during and after the snowfall until the new snow has stabilized."
+   },
+   {
+    "AdviceID": 1,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Avoid terrain traps. "
+   }
+  ],
+  "AvalancheProblems": [
+   {
+    "AvalancheProblemId": 1,
+    "AvalancheExtId": 10,
+    "AvalancheExtName": "Loose dry avalanche",
+    "AvalCauseId": 24,
+    "AvalCauseName": "Loose snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 22,
+    "AvalTriggerSimpleName": "Spontaneous release",
+    "AvalTriggerSensitivityId": 45,
+    "AvalTriggerSensitivityName": "Spontaneous",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Small",
+    "AvalPropagationId": 2,
+    "AvalPropagationName": "Some steep slopes",
+    "AvalancheTypeId": 20,
+    "AvalancheTypeName": "Loose snow avalanche",
+    "AvalancheProblemTypeId": 3,
+    "AvalancheProblemTypeName": "New snow (loose snow avalanches)",
+    "ValidExpositions": "11111111",
+    "ExposedHeight1": 200,
+    "ExposedHeight2": 200,
+    "ExposedHeightFill": 2,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Avalanches may release spontaneously on some steep slopes.  Avalanches are relatively harmless to people, but can knock you off balance. Can be dangerous close to terrain traps. (size 1)",
+    "DangerLevel": 2,
+    "DangerLevelName": "2 Moderate"
+   },
+   {
+    "AvalancheProblemId": 2,
+    "AvalancheExtId": 20,
+    "AvalancheExtName": "Dry slab avalanche",
+    "AvalCauseId": 10,
+    "AvalCauseName": "Buried weak layer of new snow",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Possible",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Easy to trigger",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Easy to trigger\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Small",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Few steep slopes",
+    "AvalancheTypeId": 10,
+    "AvalancheTypeName": "Slab avalanche",
+    "AvalancheProblemTypeId": 7,
+    "AvalancheProblemTypeName": "New snow (slab avalanches)",
+    "ValidExpositions": "11110001",
+    "ExposedHeight1": 400,
+    "ExposedHeight2": 400,
+    "ExposedHeightFill": 1,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "You can easily trigger avalanches on a few steep slopes.  Avalanches are relatively harmless to people, but can knock you off balance. Can be dangerous close to terrain traps. (size 1)",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Low"
+   }
+  ],
+  "ExposedHeight1": 0,
+  "ExposedHeightFill": 1,
+  "LangKey": 2
+ }
+]

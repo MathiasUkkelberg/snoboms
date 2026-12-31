@@ -1,0 +1,92 @@
+[
+ {
+  "RegId": 462905,
+  "RegionId": 3022,
+  "RegionName": "Trollheimen",
+  "RegionTypeId": 10,
+  "RegionTypeName": "A",
+  "DangerLevel": "1",
+  "DangerLevelName": "1 Liten",
+  "IsTendency": false,
+  "ValidFrom": "2026-05-03T00:00:00",
+  "ValidTo": "2026-05-03T23:59:59",
+  "PublishTime": "2026-05-02T15:03:13.177",
+  "NextWarningTime": "2026-05-04T16:00:00",
+  "MainText": "For det meste stabile forhold. Skredfaren består i hovudsak av våt snø i solvendt terreng og tørr nysnø over ca. 1100 moh. I tillegg finst nokre lokale utfordringar med skavlbrot og glideskred. ",
+  "AvalancheDanger": "Under ca. 1100 moh finst smelteomdanna snø. Denne er venta å bli stabilisert av nattefrost. Dette gir mest stabile forhold på føremiddagen. Utover dagen blir snøen våtare og mjukare, og ein kan i enkelte bratte heng lett løyse ut små, våte laussnøskred. \n\nLokalt kan skavlbrot vere ein aktuell fare der store, våte snøskavlar blir svekka av varmen. Mildvêret har i tillegg ført til at snø som ligg på glatte sva, kan sprekke opp og gli på underlaget. Hald avstand til slike glidesprekkar. \n  \nOver ca. 1100 moh, kan det ha lagt seg om lag 10 cm vindpåverka nysnø. I nokre få heng kan skiløparar lett løyse ut små skred er ein finn samanhengande, mjuke flak.  \n",
+  "EmergencyWarning": "Ikke gitt",
+  "AvalancheAdvices": [
+   {
+    "AdviceID": 0,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Våt overflate: Unngå terrengfeller i områder med løs våt snø."
+   },
+   {
+    "AdviceID": 1,
+    "ImageUrl": "https://api01.nve.no/hydrology/forecast/avalanche/v6.3.2/Images/AvalancheAdvice/10.jpg",
+    "Text": "Tørr overflate: Unngå bratte heng med nysnø der det også finnes terrengfeller."
+   }
+  ],
+  "AvalancheProblems": [
+   {
+    "AvalancheProblemId": 1,
+    "AvalancheExtId": 15,
+    "AvalancheExtName": "Våte løssnøskred",
+    "AvalCauseId": 24,
+    "AvalCauseName": "Ubunden snø",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Mulig",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Lett å løse ut",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Lett å løse ut\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Små",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Få bratte heng",
+    "AvalancheTypeId": 20,
+    "AvalancheTypeName": "Løssnøskred",
+    "AvalancheProblemTypeId": 5,
+    "AvalancheProblemTypeName": "Våt snø (løssnøskred)",
+    "ValidExpositions": "00011100",
+    "ExposedHeight1": 1100,
+    "ExposedHeight2": 700,
+    "ExposedHeightFill": 3,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Du kan lett løse ut skred i noen få bratte heng. Skredene blir stort sett små, men kan rive deg med (str 1). Kan være farlig nær terrengfeller.",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Liten"
+   },
+   {
+    "AvalancheProblemId": 2,
+    "AvalancheExtId": 20,
+    "AvalancheExtName": "Tørre flakskred",
+    "AvalCauseId": 10,
+    "AvalCauseName": "Nedføyket svakt lag med nysnø",
+    "AvalProbabilityId": 3,
+    "AvalProbabilityName": "Mulig",
+    "AvalTriggerSimpleId": 21,
+    "AvalTriggerSimpleName": "Lett å løse ut",
+    "AvalTriggerSensitivityId": 30,
+    "AvalTriggerSensitivityName": "Lett å løse ut\r\n",
+    "DestructiveSizeExtId": 1,
+    "DestructiveSizeExtName": "1 - Små",
+    "AvalPropagationId": 1,
+    "AvalPropagationName": "Få bratte heng",
+    "AvalancheTypeId": 10,
+    "AvalancheTypeName": "Flakskred",
+    "AvalancheProblemTypeId": 7,
+    "AvalancheProblemTypeName": "Nysnø (flakskred)",
+    "ValidExpositions": "11110000",
+    "ExposedHeight1": 1100,
+    "ExposedHeight2": 1100,
+    "ExposedHeightFill": 1,
+    "TriggerSenitivityPropagationDestuctiveSizeText": "Du kan lett løse ut skred i noen få bratte heng. Skredene blir stort sett små, men kan rive deg med (str 1). Kan være farlig nær terrengfeller.",
+    "DangerLevel": 1,
+    "DangerLevelName": "1 Liten"
+   }
+  ],
+  "ExposedHeight1": 0,
+  "ExposedHeightFill": 1,
+  "LangKey": 1
+ }
+]

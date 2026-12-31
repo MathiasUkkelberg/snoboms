@@ -1,0 +1,7 @@
+# Needed by every pipeline run.
+numpy==2.6.0
+requests==2.34.2
+pyproj==3.8.0
+eccodes==2.51.0
+netCDF4==1.7.6
+jsonschema==4.26.0

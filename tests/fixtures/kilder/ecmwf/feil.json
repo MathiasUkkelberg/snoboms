@@ -1,0 +1,45 @@
+{
+ "500": {
+  "status": 500,
+  "body": "<html><body>Internal Server Error</body></html>",
+  "opptak": false
+ },
+ "429": {
+  "status": 429,
+  "headers": {
+   "Retry-After": "30"
+  },
+  "body": "{\"message\":\"Too Many Requests\"}",
+  "opptak": false
+ },
+ "tidsavbrudd": {
+  "exception": "ConnectTimeout",
+  "opptak": false
+ },
+ "soppel": {
+  "status": 200,
+  "body": "<!doctype html><title>Vedlikehold</title>\u0000{\"a\":",
+  "opptak": false
+ },
+ "tom": {
+  "status": 200,
+  "body": "",
+  "opptak": false
+ },
+ "404": {
+  "status": 404,
+  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>20261231/06z/ifs/0p25/scda/20261231060000-6h-scda-fc.index</Key><RequestId>BB2N8VEA6K5VXYWG</RequestId><HostId>ZUjsyo1d1Qto7C2OK/KtjjPpq7uAJoutSoPUKoCvrvoZxd4gFo5aPsdv4TjAF/sFLXQJNsv0I816YHvvFAcCHHbIF4aDQr6v</HostId></Error>",
+  "opptak": true
+ },
+ "503_bremset": {
+  "status": 503,
+  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>SlowDown</Code><Message>Please reduce your request rate.</Message></Error>",
+  "opptak": true
+ },
+ "avkortet": {
+  "status": 206,
+  "fil": "grib/u850.grib2",
+  "byte": 100,
+  "opptak": false
+ }
+}

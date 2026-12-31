@@ -1,0 +1,37 @@
+{
+  "fase": 0,
+  "porter": [
+    { "id": "build", "fra": 0, "kommando": ["{bin}/vite", "build"] },
+    { "id": "tsc", "fra": 0, "teller": "tsc", "kommando": ["{bin}/tsc", "--noEmit", "-p", ".", "--listFiles"] },
+    { "id": "eslint", "fra": 0, "teller": "eslint", "kommando": ["{bin}/eslint", ".", "--format", "json", "--output-file", "{rapport}"] },
+    { "id": "vitest", "fra": 0, "teller": "vitest", "krever": ["tests/web/ferskhet.test.ts"], "kommando": ["{bin}/vitest", "run", "--reporter=default", "--reporter=json", "--outputFile.json={rapport}"] },
+    { "id": "ruff", "fra": 0, "teller": "ruff", "kommando": ["{py}", "-m", "ruff", "check", "."] },
+    { "id": "pytest", "fra": 0, "teller": "pytest", "krever": ["tests/py/test_sonde.py"], "kommando": ["{py}", "-m", "pytest", "-q", "--junitxml={rapport}"] },
+    { "id": "check:kontrakt", "fra": 0, "teller": "antall", "kommando": ["node", "scripts/check-kontrakt.mjs"] },
+    { "id": "check:privat", "fra": 0, "teller": "antall", "trenger": "build", "kommando": ["node", "scripts/check-privat.mjs"] },
+    { "id": "check:publisering", "fra": 0, "teller": "antall", "kommando": ["node", "scripts/check-publisering.mjs"] },
+    { "id": "check:ord", "fra": 0, "teller": "antall", "trenger": "build", "kommando": ["node", "scripts/check-ord.mjs"] },
+    { "id": "playwright", "fra": 0, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/smoke.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/smoke.spec.ts", "--reporter=line,json"] },
+
+    { "id": "check:modell", "fra": 1, "teller": "antall", "krever": ["pipeline/fasit/check_modell.py"], "kommando": ["{py}", "-m", "pipeline.fasit.check_modell"] },
+    { "id": "check:sikkerhet", "fra": 1, "teller": "antall", "trenger": "build", "krever": ["scripts/check-sikkerhet.mjs"], "kommando": ["node", "scripts/check-sikkerhet.mjs"] },
+    { "id": "check:steder", "fra": 1, "teller": "antall", "krever": ["scripts/check-steder.mjs"], "kommando": ["node", "scripts/check-steder.mjs"] },
+    { "id": "check:kildebrudd", "fra": 1, "teller": "antall", "krever": ["scripts/check-kildebrudd.mjs"], "kommando": ["node", "scripts/check-kildebrudd.mjs"] },
+    { "id": "check:kontrakt:utdata", "fra": 1, "teller": "antall", "kommando": ["node", "scripts/check-kontrakt.mjs", "--data", "data"] },
+    { "id": "budsjett:liste", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/budsjett.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/budsjett.spec.ts", "--grep", "@liste", "--reporter=line,json"] },
+    { "id": "e2e:rangering", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/rangering.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/rangering.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:dagbytte", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/dagbytte.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/dagbytte.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:gamle-data", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/gamle-data.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/gamle-data.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:morkt-tema", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/morkt-tema.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/morkt-tema.spec.ts", "--reporter=line,json"] },
+    { "id": "i18n:nokler", "fra": 1, "teller": "antall", "krever": ["scripts/check-i18n.mjs"], "kommando": ["node", "scripts/check-i18n.mjs"] },
+    { "id": "i18n:fullstendig", "fra": 2, "teller": "antall", "krever": ["scripts/check-i18n.mjs"], "kommando": ["node", "scripts/check-i18n.mjs", "--alle-sprak"] },
+    { "id": "budsjett:kart", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/budsjett.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/budsjett.spec.ts", "--grep", "@kart", "--reporter=line,json"] },
+    { "id": "e2e:kart", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/kart.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/kart.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:modus", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/modus.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/modus.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:filter", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/filter.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/filter.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:stedsside", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/stedsside.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/stedsside.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:delt-lenke", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/delt-lenke.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/delt-lenke.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:frakoblet", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/frakoblet.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/frakoblet.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:engelsk", "fra": 2, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/engelsk.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/engelsk.spec.ts", "--reporter=line,json"] }
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="%t:app.beskrivelse%" />
+    <link rel="icon" href="data:," />
+    <title>%t:app.navn%</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; line-height: 1.5; color: #14181f; background: #f6f7f9; }
+      @media (prefers-color-scheme: dark) { :root { color: #e8ebf0; background: #12151a; } a { color: #9cc4ff; } }
+      body { margin: 0 auto; max-width: 34rem; padding: 2rem 1.25rem; }
+      h1 { font-size: 2.5rem; line-height: 1.1; margin: 0 0 0.5rem; }
+      .status { font-weight: 700; }
+      footer { border-top: 1px solid currentColor; margin-top: 3rem; font-size: 0.95rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>%t:app.navn%</h1>
+      <p class="status">%t:side.underBygging%</p>
+      <p>%t:side.ingress%</p>
+    </main>
+    <footer>
+      <p data-tekst="sikkerhet.fast">%t:sikkerhet.fast%</p>
+    </footer>
+  </body>
+</html>

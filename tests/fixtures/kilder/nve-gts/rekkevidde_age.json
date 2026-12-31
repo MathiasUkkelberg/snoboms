@@ -1,0 +1,1 @@
+{"CellTimeSeries":[{"Altitude":1405,"CellIndex":1213199,"Data":[1,0,1,2,3,4,5,6,0,1,2,0,0,255,255,255,255,255]},{"Altitude":990,"CellIndex":1283573,"Data":[0,0,0,1,2,3,4,0,1,2,0,0,0,255,255,255,255,255]}],"Theme":"age","FullName":null,"NoDataValue":255,"StartDate":"28.12.2026 00:00","EndDate":"14.01.2027 00:00","PrognoseStartDate":null,"Unit":"Dager","TimeResolution":1440}

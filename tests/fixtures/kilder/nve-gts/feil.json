@@ -1,0 +1,34 @@
+{
+ "500": {
+  "status": 500,
+  "body": "<html><body>Internal Server Error</body></html>",
+  "opptak": false
+ },
+ "429": {
+  "status": 429,
+  "headers": {
+   "Retry-After": "30"
+  },
+  "body": "{\"message\":\"Too Many Requests\"}",
+  "opptak": false
+ },
+ "tidsavbrudd": {
+  "exception": "ConnectTimeout",
+  "opptak": false
+ },
+ "soppel": {
+  "status": 200,
+  "body": "<!doctype html><title>Vedlikehold</title>\u0000{\"a\":",
+  "opptak": false
+ },
+ "tom": {
+  "status": 200,
+  "body": "{\"CellTimeSeries\":[],\"Theme\":\"sd\",\"NoDataValue\":65535,\"Unit\":\"cm\"}",
+  "opptak": false
+ },
+ "500_sjocelle": {
+  "status": 500,
+  "body": "{\"Error\":\"The given key was not present in the dictionary.\"}",
+  "opptak": true
+ }
+}

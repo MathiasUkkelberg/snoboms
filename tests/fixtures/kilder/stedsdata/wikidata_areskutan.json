@@ -1,0 +1,20 @@
+{
+  "head" : {
+    "vars" : [ "c" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "c" : {
+        "datatype" : "http://www.opengis.net/ont/geosparql#wktLiteral",
+        "type" : "literal",
+        "value" : "Point(13.093055555 63.430833333)"
+      }
+    }, {
+      "c" : {
+        "datatype" : "http://www.opengis.net/ont/geosparql#wktLiteral",
+        "type" : "literal",
+        "value" : "Point(13.093333333 63.431388888)"
+      }
+    } ]
+  }
+}
