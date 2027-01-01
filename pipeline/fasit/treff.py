@@ -151,18 +151,20 @@ def pastander(b: dict, d: dict, rader=(), nye=()) -> list[dict]:
         k, pst, n = fram["dagerFrem"], f"{fram['andelRett']:.0f}", fram["n"]
         fram_tekst = (f"Tallene vi viste {k} {'dag' if k == 1 else 'dager'} før, traff {pst} av 100 ganger ({n} vurderinger). Vi har ikke konkludert ennå.",
                       f"The numbers we showed {k} {'day' if k == 1 else 'days'} before were right {pst} times out of 100 ({n} ratings). We have not drawn a conclusion yet.")
-    gammel = (f"I desember 2026 ville den gitt {snitt['sagt']:.0f} % sjanse for bra føre i snitt, men bare {snitt['faktisk']:.0f} % av {des['n']} "
-              "vurderinger var «Bra» eller bedre. Årstiden ble lagt inn etter at vi hadde sett dem, så det er ingen ren test.",
-              f"In December 2026 it would have given a {snitt['sagt']:.0f}% chance of good conditions on average, but only {snitt['faktisk']:.0f}% of "
-              f"{des['n']} ratings were “Good” or better. The season was added after we had seen them, so that is not a clean test.")
+    # The label beside this text turns to "Ikke avgjort" when any day 0 hit rate shows, also one from an older model. So neither text says "not tested".
     if len(nye) < MIN_VURDERINGER:
-        ny = ("Modellen er ny og ikke testet på nok nye vurderinger ennå. ", "The model is new and has not been tested on enough new ratings yet. ")
+        ny = ("Ny modell, kan være for optimistisk. ", "New model, may be too optimistic. ")
+        slutt = ("Vi har for få nye til å konkludere.", "We have too few new ones to draw a conclusion.")
     else:
         sagt, fikk = sum(p["sagt"] for p in nye) / len(nye), 100 * sum(p["fore"] >= BRA for p in nye) / len(nye)
-        ny = (f"Siden den nye modellen kom, har den sagt {sagt:.0f} % i snitt, og {fikk:.0f} % av {len(nye)} vurderinger var «Bra» eller bedre. "
-              "Vi har ikke konkludert ennå. ",
-              f"Since the new model arrived it has said {sagt:.0f}% on average, and {fikk:.0f}% of {len(nye)} ratings were “Good” or better. "
-              "We have not drawn a conclusion yet. ")
+        ny = (f"Siden den nye modellen kom, har den sagt {sagt:.0f} % i snitt, og {fikk:.0f} % av {len(nye)} vurderinger var «Bra» eller bedre. ",
+              f"Since the new model arrived it has said {sagt:.0f}% on average, and {fikk:.0f}% of {len(nye)} ratings were “Good” or better. ")
+        slutt = ("Vi har ikke konkludert ennå.", "We have not drawn a conclusion yet.")
+    # The December ratings were seen before the form of the season term was chosen: not a clean test, and the text has to say so.
+    desember = (f"I desember 2026 ville den gitt {snitt['sagt']:.0f} % sjanse i snitt, men bare {snitt['faktisk']:.0f} % av {des['n']} vurderinger var "
+                "«Bra» eller bedre, enda vi kjente dem da vi lagde den. ",
+                f"In December 2026 it would have given a {snitt['sagt']:.0f}% chance on average, but only {snitt['faktisk']:.0f}% of {des['n']} ratings were "
+                "“Good” or better, even though we knew them when we built it. ")
     ja = to("varfore", "ja")
     tekster = {
         ("forer-tall", "bevist"): (
@@ -171,7 +173,7 @@ def pastander(b: dict, d: dict, rader=(), nye=()) -> list[dict]:
             "When the number is higher, skiers have more often called the conditions good. That held in two winters, each tested with a model that "
             "had not seen it. The test uses the weather as it turned out, not forecasts."),
         ("varsler-fram", "ikke-testet"): fram_tekst,
-        ("denne-vinteren", "ikke-testet"): tuple(x + y for x, y in zip(ny, gammel)),
+        ("denne-vinteren", "ikke-testet"): tuple(map("".join, zip(ny, desember, slutt))),
         ("le-side", "ikke-stottet"): (
             f"Vi fant ikke tegn til at føret blir kalt bedre i lesider. Vi sjekket {sum(to('le-side'))} vurderinger i tydelige heng etter vind, i to "
             "vintre. Det kan finnes en forskjell likevel. Lesider gir ikke høyere tall hos oss.",

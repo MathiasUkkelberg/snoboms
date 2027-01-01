@@ -102,7 +102,10 @@ def test_tekstene_faar_tall_forst_ved_50_og_teller_bare_den_nye_modellen():
         return {p["id"]: p for p in fil["pastander"]}
     lite, gammel, ny = tekst(MODELL, 98), tekst("1-gammel", 100), tekst(MODELL, 100)
     assert "ikke testet ennå" in lite["varsler-fram"]["tekst"]["nb"] and "1 dag før, traff 0 av 100 ganger (50 " in ny["varsler-fram"]["tekst"]["nb"]
-    assert "ikke testet på nok" in gammel["denne-vinteren"]["tekst"]["nb"] and "sagt 80 % i snitt, og 0 % av 50 " in ny["denne-vinteren"]["tekst"]["nb"]
+    for fil in (gammel, ny):       # both show a day 0 hit rate, so the label says "Ikke avgjort"
+        assert "ikke testet" not in fil["denne-vinteren"]["tekst"]["nb"] and "not been tested" not in fil["denne-vinteren"]["tekst"]["en"]
+    assert "for få nye" in gammel["denne-vinteren"]["tekst"]["nb"] and "ikke konkludert" in ny["denne-vinteren"]["tekst"]["nb"]
+    assert "ikke testet" not in ny["varsler-fram"]["tekst"]["nb"] and "sagt 80 % i snitt, og 0 % av 50 " in ny["denne-vinteren"]["tekst"]["nb"]
     for p in ny.values():
         nb, en = p["tekst"]["nb"], p["tekst"]["en"]
         assert re.findall(r"\d+", nb) == re.findall(r"\d+", en) and p["dom"] in ("bevist", "ikke-stottet", "ikke-testet"), p["id"]
