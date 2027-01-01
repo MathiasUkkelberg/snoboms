@@ -69,7 +69,7 @@
 .verdier dt, .problem dt { font-size: 0.75rem; color: var(--blekk-svak); }
 .verdier dd { margin: 0; font-weight: 800; font-size: 1.125rem; }
 .verdier dd.mangler { font-weight: 400; font-size: var(--tekst); color: var(--blekk-svak); }
-.er-gammel .verdier dd, .er-gammel .grunner { color: var(--blekk-svak); }
+.er-gammel .verdier dd, .er-gammel .grunner, .er-gammel .sjanse-inne { color: var(--blekk-svak); }
 
 /* ── Official warning ── */
 .varsel { display: grid; gap: 0.5rem; border-left: 4px solid var(--blekk); padding-left: 0.75rem; }

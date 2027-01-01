@@ -55,6 +55,8 @@
 .sjakt-sum { font-weight: 800; margin-top: 0.5rem; }
 
 .er-gammel .sjakt-vegg { filter: grayscale(1); opacity: 0.55; }
+.er-gammel .sjakt-tall b, .er-gammel .sjakt-sum { color: var(--blekk-svak); }
+.er-gammel .sp text.sp-verdi { fill: var(--blekk-svak); }
 
 .sp-flate { stroke: var(--blekk); stroke-width: 1; fill: none; }
 .sp-bakke { stroke: var(--blekk); stroke-width: 1.6; fill: none; stroke-linejoin: round; }
@@ -81,7 +83,9 @@
 .sp-forklaring > svg.sp { position: absolute; width: 0; height: 0; }
 
 /* The sticker on the summit: greyed data when it is too old to rank. */
-.er-gammel .sp-lag { filter: grayscale(1); opacity: 0.55; }
+/* The filter sits on the whole svg: WebKit ignores a CSS filter on shapes inside one. */
+.er-gammel svg.sp { filter: grayscale(1); }
+.er-gammel .sp-lag, .er-gammel .sp-dis { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .sp-valgt, .sjakt-lag { transition: none; }
