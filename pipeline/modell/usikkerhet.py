@@ -48,14 +48,16 @@ def sprik_serie(klasser):
     return np.where(ukjent & (verst < MYE), UKJENT, verst)
 
 
-def trekk(raa, dag, sprik, modell):
-    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. NaN gives -1 = missing.
-
-    Unknown spread counts as 'mye'. Today is not pulled.
-    """
-    antatt, normal = modell["antatt"], modell["normal"]
-    raa, dag, sprik = np.broadcast_arrays(np.asarray(raa, dtype=float), dag, sprik)
+def vekt(dag, sprik, modell):
+    """How much a chance on lead day `dag` counts, 0–1. Unknown spread counts as 'mye'. Today counts in full."""
+    antatt = modell["antatt"]
+    dag, sprik = np.broadcast_arrays(dag, sprik)
     w_sprik = np.array([antatt["w_sprik"][k] for k in KLASSER])[np.where(sprik == UKJENT, MYE, sprik)]
-    w = np.where(dag == 0, 1.0, np.asarray(antatt["w_dag"], dtype=float)[dag] * w_sprik)
-    vist = np.clip(np.round(100 * (normal + w * (raa - normal))), 0, 95)
+    return np.where(dag == 0, 1.0, np.asarray(antatt["w_dag"], dtype=float)[dag] * w_sprik)
+
+
+def trekk(raa, dag, sprik, modell):
+    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. NaN gives -1 = missing. Today is not pulled."""
+    raa, normal = np.asarray(raa, dtype=float), modell["normal"]
+    vist = np.clip(np.round(100 * (normal + vekt(dag, sprik, modell) * (raa - normal))), 0, 95)
     return np.where(np.isfinite(raa), np.nan_to_num(vist), -1).astype(np.int16)

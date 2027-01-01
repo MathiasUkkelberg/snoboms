@@ -44,14 +44,15 @@ def _ved(x, i):
     return np.where(i <= siste, x[:, np.minimum(i, siste)], np.nan)
 
 
-def regn_ut(inn, dager, modell):
+def regn_ut(inn, dager, modell, uten_alltid=()):
     """n rows × K ski days.
 
     inn: datoer (consecutive, today-45 … today+9), SERIER (n, dates), z_celle and z = the height to compute for (n,),
          temp_ski (n, K), spredning {t850 ws850: (n, K); tpg5 tpg10: (n, K, windows)}. NaN or absent = missing.
+    uten_alltid: effects (kjerne.EFFEKTER) that don't exist in any of the runs. Only for the modes: Pudder is the model with all of them.
     State for ski day D is label D. Label D+1 is needed too (snow during the day, rule 5): without it D has no chance.
-    → k (K,) labels · score (n, K) · sjanse (n, K) whole %, -1 = missing · vent (n, K) index in fare.VENT · sprik (n, K) class ·
-      styrker (n, K, codes) · t {state: (n, dates)} · nysno (n, dates) cm per day, also where the history has a hole
+    → k (K,) labels · score (n, K) · raa (n, K) chance 0–0.95 before the pull, NaN = missing · sjanse (n, K) whole %, -1 = missing · vent (n, K) index in fare.VENT · sprik (n, K) class ·
+      styrker (n, K, codes) · t {state: (n, dates)} · nysno, regn (n, dates) cm and mm per day, also where the history has a hole
     """
     k = merkelapper(inn["datoer"], dager)
     i_dag, n, d, antall = int(k[0]), len(inn["z"]), len(inn["datoer"]), len(k)
@@ -61,7 +62,7 @@ def regn_ut(inn, dager, modell):
 
     # Per row, one run of the model and one without each effect, for the reasons. Rows of the same place lie together.
     kj = len(grunner.KJORINGER)
-    uten = {e: np.tile(v, n) for e, v in grunner.uten_matrise().items()}
+    uten = {e: np.tile(v | (e in uten_alltid), n) for e, v in grunner.uten_matrise().items()}
     serier = [np.repeat(x, kj, axis=0) for x in start_etter_hull([rr, tm, sd, vindserie(nve_vind, ec_vind)], i_dag)]
     alle = kjor(*serier, np.repeat(z_celle, kj), np.repeat(z, kj), p, uten)
     alle_score = _ved(poeng(alle, p, uten), k).reshape(n, kj, antall)
@@ -80,11 +81,13 @@ def regn_ut(inn, dager, modell):
                                   *(naermest_50(felt(spredning, navn, (n, antall, None))) for navn in ("tpg5", "tpg10")),
                                   modell["antatt"]["sprik"]))
     hel_neste = np.logical_and.reduce([np.isfinite(_ved(x, k + 1)) for x in (rr, tm, sd)])
-    sjanse = trekk(np.where(hel_neste, raa[:, 0], np.nan), np.arange(antall), sprik, modell)
+    egen = np.where(hel_neste, raa[:, 0], np.nan)
+    sjanse = trekk(egen, np.arange(antall), sprik, modell)
 
     # The card's ski-hour temperature, moved to the label most of that day belongs to.
     temp_kort, inne = np.full((n, d), np.nan), k + 1 < d
     temp_kort[:, k[inne] + 1] = felt(inn, "temp_ski", (n, antall))[:, inne]
     styrker = grunner.styrker(k, i_dag, t, raa, temp_kort, sprik)
     styrker[sjanse < 0] = 0                                # no chance: nothing to explain
-    return {"k": k, "score": alle_score[:, 0], "sjanse": sjanse, "vent": vent, "sprik": sprik, "styrker": styrker, "t": t, "nysno": nysno}
+    return {"k": k, "score": alle_score[:, 0], "raa": egen, "sjanse": sjanse, "vent": vent, "sprik": sprik, "styrker": styrker, "t": t,
+            "nysno": nysno, "regn": regn}

@@ -35,6 +35,12 @@ def rangering(type, fare, stengt, sjanse):
     return {"rangert": True, "faktor": 1 if status == "varslet" else 0.9}
 
 
+def kan_vaere_best(fare):
+    """Whether a day may be anyone's best day: not level 4–5, a warning we have, a status we know. Level 3 is the web's to judge, because
+    it shows a best day only if rangeringNa() ranks it."""
+    return fare.get("status") in ("varslet", "tendens", "ikke-vurdert", "utenfor-norge") and fare.get("niva") in (None, 1, 2, 3)
+
+
 def er_stengt(perioder, dato):
     """perioder: the contract's Stengt[], yearly "MM-DD" to "MM-DD", both included. May run over New Year. dato: "YYYY-MM-DD"."""
     md = str(dato)[5:10]

@@ -46,7 +46,7 @@ def kjor(sted=STED, fare=None, **endret):
     assert not feil, feil[0]
     assert len(p["dager"]) == len(score) == 9
     for d, s in zip(p["dager"], score):
-        assert d["modus"] == {"pudder": d["sjanse"], "blatur": None, "stormdag": None, "varfore": None}
+        assert d["modus"] == {"pudder": d["sjanse"], "blatur": None, "stormdag": None, "varfore": None}      # no vindTopp here: test_modell_2b.py
         assert s is None or 0 <= s <= 100
         assert not (d["rangering"]["rangert"] and d["sjanse"] is None)
     return p, score

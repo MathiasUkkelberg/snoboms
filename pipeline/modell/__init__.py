@@ -2,7 +2,9 @@
 from .celler import lag_celler
 from .fare import rangering
 from .kjerne import hoyde, poeng, tilstand, vindserie
+from .omrader import lag_omrader
+from .profil import lag_profil
 from .sted import lag_sted
 from .tilpasning import les_modell, sjanse_raa, tilpass
 
-__all__ = ["hoyde", "lag_celler", "lag_sted", "les_modell", "poeng", "rangering", "sjanse_raa", "tilpass", "tilstand", "vindserie"]
+__all__ = ["hoyde", "lag_celler", "lag_omrader", "lag_profil", "lag_sted", "les_modell", "poeng", "rangering", "sjanse_raa", "tilpass", "tilstand", "vindserie"]

@@ -44,7 +44,7 @@ def fra_sted(steder, dager):
         ut["sjanse"].append([-1 if d["sjanse"] is None else d["sjanse"] for d in rad])
         ut["vent"].append([d["vent"] is not None for d in rad])
         for felt, retning, liste in (("for_", "for", grunner.CELLE_FOR), ("mot", "mot", grunner.CELLE_MOT)):
-            ut[felt].append([liste.index(next((g["kode"] for g in d["grunner"] if g["retning"] == retning), None)) for d in rad])
+            ut[felt].append([liste.index(next((g["kode"] for g in d["grunner"] if g["retning"] == retning and "modus" not in g), None)) for d in rad])
     return {k: np.array(v) for k, v in ut.items()}
 
 
