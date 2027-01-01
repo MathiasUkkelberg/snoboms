@@ -382,6 +382,7 @@ export default function Kart(p: KartProps) {
       const sett = naermest(ferske, rute.lon, rute.lat, 10);
       panel = (
         <Rutepanel
+          key={`${p.dato}-${i}`}
           sjanseByte={dagSvar.bytes[i]!} grunnByte={dagSvar.bytes[klar.indeks.antall + i]!} dato={p.dato} iDag={p.iDag}
           fare={fareFor(p.data.varsom, region, p.dato)} regionType={r?.type ?? null} alt={alt!}
           gammeltFra={varsomFersk === 'fersk' ? null : (r?.hentet ?? true)}

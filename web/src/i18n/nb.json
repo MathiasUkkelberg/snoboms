@@ -301,6 +301,7 @@
   "kart.merke.ikke": "Ikke {dag}",
   "kart.merke.gammelt": "Gammelt varsel",
   "kart.merke.stripe": "Skredfare i områdene på kartet",
+  "kart.mer": "Mer lenger ned",
   "kart.sted.rangert": "{navn}, {type}, {sjanse} % sjanse for bra føre",
   "kart.sted.urangert": "{navn}, {type}, ikke rangert",
   "kart.lag": "Kartlag",

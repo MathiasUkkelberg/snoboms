@@ -100,7 +100,7 @@ const panel = (over: Partial<RutepanelProps> = {}) => tegn(h(Rutepanel, {
 
 test('tap panel: the fixed order', () => {
   const e = panel({ sjanseByte: 128 | 72, villrein: true, sted: { navn: 'Eksempel', km: 2.34, velg: () => {} } });
-  const deler = ['.farefelt', '.rp-vent', '.rp-sno .sjanse', '.grunner', '.rp-villrein', '.rp-sted', '.fast-linje'].map((s) => e.querySelector(s)!);
+  const deler = ['.farefelt', '.rp-vent', '.rp-villrein', '.rp-sno .sjanse', '.grunner', '.rp-sted', '.fast-linje'].map((s) => e.querySelector(s)!);
   deler.slice(1).forEach((d, i) => expect(deler[i]!.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
   expect(e.textContent).toContain('Ett tall for hele kilometerruta.');
   expect(e.textContent).toContain('De vender blant annet mot nord og øst.');

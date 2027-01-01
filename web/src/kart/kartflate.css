@@ -8,5 +8,4 @@
 .kart-by { display: block; font-size: 0.75rem; font-weight: 700; color: var(--blekk); text-shadow: 0 0 3px var(--bunn), 0 0 3px var(--bunn), 0 0 3px var(--bunn); pointer-events: none; }
 .kart-navn { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0 0.3rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap; background: var(--bunn); color: var(--blekk); border: 1px solid var(--blekk); pointer-events: none; }
 .kart-panel:empty { display: none; }
-.kart-panel { max-height: 38vh; max-height: 38svh; overflow: auto; overscroll-behavior: contain; }
 .kart-tegn summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
