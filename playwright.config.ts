@@ -18,6 +18,9 @@ export default defineConfig({
   retries: 0,
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
+  // A shared runner is slow at times: wait longer there. No retries, so what never shows still fails. Load time has its
+  // own budget gates.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   // With the service worker on, WebKit answers from it and page.route never sees the request, so the fixtures would be
   // passed by. frakoblet.spec.ts is the one that switches it on, against a server of its own.
   use: { baseURL: url, locale: 'nb-NO', timezoneId: 'Europe/Oslo', serviceWorkers: 'block' },
