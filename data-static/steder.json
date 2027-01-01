@@ -8967,13 +8967,13 @@
  {
   "id": "skorsnose",
   "navn": "Skørsnøse",
-  "type": "tur",
+  "type": "bratt",
   "omrade": "Jotunheimen",
   "land": "NO",
   "lat": 61.19356,
   "lon": 8.20047,
   "status": "godkjent",
-  "merknad": "Type tur: Fri Flyt oppgir KAST-klasse 1. Filefjellstuene beskriver en rute fra Grihamarstølen gjennom utløpssone, der man må gå nøyaktig for å holde seg under 30 grader. Det nevnes, men avgjør ikke typen (som synshorn). toppturnorge.no oppgir ingen terrengklasse og ingen tekniske utfordringer. Parkeringsbevis: C (skisidene navngir Tyinkrysset; nærmeste veg med vinterdriftsklasse, FV53 DkD, ligger 72 m unna).",
+  "merknad": "Type bratt: Fri Flyt oppgir KAST-klasse 1, men Filefjellstuene beskriver en rute fra Grihamarstølen gjennom utløpssone, der man må gå nøyaktig for å holde seg under 30 grader. Kildene er uenige, og da er typen bratt. toppturnorge.no oppgir ingen terrengklasse og ingen tekniske utfordringer. Parkeringsbevis: C (skisidene navngir Tyinkrysset; nærmeste veg med vinterdriftsklasse, FV53 DkD, ligger 72 m unna).",
   "parkering": {
    "lat": 61.20274,
    "lon": 8.23549,
@@ -8983,8 +8983,8 @@
    }
   },
   "omtale": {
-   "nb": "Skørsnøse (1453 moh.) ved Tyin er en kort skitur fra Tyinkrysset, med rundt 500 høydemeter. Fri Flyt nevner terrengfeller og utløpssoner. Ifølge Filefjellstuene går ruten de beskriver gjennom et utløpsområde for skred.",
-   "en": "Skørsnøse (1453 m) by Tyin is a short ski tour from Tyinkrysset, with about 500 m of climbing. Fri Flyt mentions terrain traps and runout zones. According to Filefjellstuene, the route they describe crosses an avalanche runout zone."
+   "nb": "Skørsnøse (1453 moh.) ved Tyin er en kort skitur fra Tyinkrysset, med rundt 500 høydemeter. Fri Flyt nevner terrengfeller og utløpssoner. Ifølge Filefjellstuene går ruten de beskriver gjennom et utløpsområde for skred, og man må gå nøyaktig for å holde seg under 30 grader.",
+   "en": "Skørsnøse (1453 m) by Tyin is a short ski tour from Tyinkrysset, with about 500 m of climbing. Fri Flyt mentions terrain traps and runout zones. According to Filefjellstuene, the route they describe crosses an avalanche runout zone, and it takes care to stay below 30 degrees."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -10336,8 +10336,8 @@
    }
   },
   "omtale": {
-   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter. Det er bratte heng tett på, og deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing. There are steep slopes close by, and parts of the tour cross avalanche runout zones, according to Topptursentralen. The road to Bygdin is closed for a period in midwinter."
+   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter. Det er bratte heng tett på, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg under 30 grader. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing. There are steep slopes close by, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay below 30 degrees. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -11400,8 +11400,8 @@
    }
   },
   "omtale": {
-   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter. Østsiden er bratt, og deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing. The east side is steep, and parts of the tour cross avalanche runout zones, according to Topptursentralen. The road to Bygdin is closed for a period in midwinter."
+   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter. Østsiden er bratt, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg utenfor skredterreng. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing. The east side is steep, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay out of avalanche terrain. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
