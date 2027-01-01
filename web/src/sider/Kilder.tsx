@@ -1,6 +1,7 @@
-// Footer, under the SAFETY rule 10 line: credit for the warnings, and where the numbers come from with their age.
+// Footer, under the SAFETY rule 10 line: the way to "Treffer vi?", credit for the warnings, and where the numbers come from with their age.
 import type { Meta } from '../contracts.ts';
 import { finnes, t, tidspunkt } from '../i18n/index.ts';
+import { TREFFER_VI } from '../app/url.ts';
 
 // The address in the credit text that OpenStreetMap wants as a link.
 const OSM = 'openstreetmap.org/copyright';
@@ -9,6 +10,7 @@ export function Kilder({ meta, kreditering }: { meta: Meta; kreditering: string 
   const [foran, ...etter] = t('kilder.kreditering').split(OSM);
   return (
     <>
+      <p class="treff-lenke"><a href={`#${TREFFER_VI}`}>{t('treff.tittel')}</a></p>
       <p lang="nb">{kreditering}</p>
       <h2>{t('kilder.overskrift')}</h2>
       <ul>

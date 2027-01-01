@@ -1,5 +1,5 @@
 // The front page, top to bottom: the answer and its danger, old data, day, mode and filters, the list and the map, the days
-// ahead, what we don't know. On a phone the list or the map; from 1000 px side by side.
+// ahead, what we don't know, the way to "Treffer vi?". On a phone the list or the map; from 1000 px side by side.
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { alder, ferskhet, trinn, type Dato, type Modus, type Sjanse, type Sted } from '../contracts.ts';
@@ -14,6 +14,7 @@ import { Filtre, Modusvelger, StormdagLinje, TomtFilter, type Filter } from '../
 import type { Data } from '../app/data.ts';
 import { hentOmrader, useEkstra } from '../app/ekstra.ts';
 import { Kartdel } from '../app/Kartdel.tsx';
+import { TREFFER_VI } from '../app/url.ts';
 import { dagValg, filtrer, helgeDager, hentetTid, kartRader, svarValg, utvalg, type Rad, type Svarvalg } from '../app/utvalg.ts';
 
 export interface ForsideProps {
@@ -31,9 +32,15 @@ export interface ForsideProps {
   velgModus: (modus: Modus) => void;
   filter: Filter;
   velgFilter: (filter: Filter) => void;
-  /** A place page is open over the front page. It stays as it was, out of sight. */
+  /** A page is open over the front page. It stays as it was, out of sight. */
   skjules: boolean;
 }
+
+/**
+ * The claims the front page may repeat below the list while they aren't proven. Picked by id: the other claims stand on
+ * "Treffer vi?", and this page gets no more caveats when they arrive. The winter's claim has its own place, at the list.
+ */
+const FORBEHOLD = ['forer-tall', 'varsler-fram'];
 
 /** The same width as the side-by-side layout in side.css. */
 const BRED = '(min-width: 1000px)';
@@ -91,7 +98,7 @@ export function Forside({ data, lagret, na, onske, velg, vis, velgVis, modus, ve
   const { pastander } = treff;
   const vinter = pastander.find((p) => p.id === 'denne-vinteren');
   const fram = pastander.find((p) => p.id === 'varsler-fram');
-  const uprovd = pastander.filter((p) => p.dom !== 'bevist' && p !== vinter);
+  const uprovd = pastander.filter((p) => p.dom !== 'bevist' && FORBEHOLD.includes(p.id));
 
   const kort = (r: Rad) => (
     <Fragment key={r.sted.id}>
@@ -296,6 +303,7 @@ export function Forside({ data, lagret, na, onske, velg, vis, velgVis, modus, ve
           {uprovd.map((p) => <p key={p.id}><Fritekst tekst={p.tekst} /></p>)}
         </section>
       )}
+      <p class="treff-lenke"><a href={`#${TREFFER_VI}`}>{t('treff.lenke')}</a></p>
     </div>
   );
 }

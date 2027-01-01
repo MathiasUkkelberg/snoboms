@@ -1,17 +1,19 @@
 // State of the whole page: the data, the clock, what the address says, and which page is shown. Loading and load errors live
-// here, and so does the focus when a place page opens and closes.
+// here, and so does the focus when a page over the front page opens and closes.
 import { Component, render, type ComponentChildren } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { alder, ferskhet, trinn } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
 import { Melding } from '../stil/komponenter/Smatt.tsx';
+import { TrefferVi } from '../stil/komponenter/Treff.tsx';
 import { moduserFor } from '../stil/komponenter/Valg.tsx';
 import { Forside } from '../sider/Forside.tsx';
 import { Kilder } from '../sider/Kilder.tsx';
 import { Stedet } from '../sider/Stedet.tsx';
+import { Tekstside } from '../sider/Tekstside.tsx';
 import { BlandetFeil, hentData, nettForst, type Data } from './data.ts';
-import { useSide, useUrl, type Apner } from './url.ts';
-import { dagValg, helgeDager, sideValg } from './utvalg.ts';
+import { TREFFER_VI, useSide, useUrl, type Apner } from './url.ts';
+import { dagValg, helgeDager, hentetTid, sideValg } from './utvalg.ts';
 
 type Tilstand = { slag: 'laster' } | { slag: 'feil'; feil: 'lasting' | 'blandet' } | { slag: 'klar'; data: Data; lagret: boolean };
 
@@ -64,8 +66,8 @@ function useData(): [Tilstand, () => void] {
 }
 
 /**
- * A place page starts at the top with the focus on its name. Closing it puts the reader back where they were, on what they
- * used to get there; a page opened from a link of its own ends on that place's card.
+ * A page starts at the top with the focus on its heading. Closing it puts the reader back where they were, on what they
+ * used to get there; a place page opened from a link of its own ends on that place's card.
  */
 function useSideFokus(id: string | null, navn: string | null, apner: { current: Apner | null }): void {
   const forrige = useRef<string | null>(null);
@@ -85,8 +87,14 @@ function useSideFokus(id: string | null, navn: string | null, apner: { current: 
     const lenke = vei?.lenke.isConnected && vei.lenke.getAttribute('href') === `#${fra}` ? vei.lenke : null;
     const mal = lenke ?? document.getElementById(fra)?.querySelector<HTMLElement>('.kort-mer');
     if (vei) window.scrollTo(0, vei.y);
-    // No card: a steep line with the switch off, or the map is what is shown.
-    if (!mal) return (document.getElementById('lista') ?? document.querySelector<HTMLElement>('.visvelger [aria-pressed="true"]'))?.focus();
+    if (!mal) {
+      // With no day left there is neither: the front page's own link to "Treffer vi?" is always there.
+      const reserve = document.getElementById('lista') ?? document.querySelector<HTMLElement>('.visvelger [aria-pressed="true"]')
+        ?? document.querySelector<HTMLElement>('.forside .treff-lenke a');
+      // "Treffer vi?" has no card: the front page stays where it is, at the answer when the page had a link of its own.
+      // No card for a place: a steep line with the switch off, or the map is what is shown.
+      return reserve?.focus({ preventScroll: fra === TREFFER_VI });
+    }
     mal.focus({ preventScroll: true });
     const { top, bottom } = mal.getBoundingClientRect();
     if (top < 0 || bottom > window.innerHeight) mal.scrollIntoView({ block: 'center' });
@@ -104,13 +112,13 @@ function Feil({ feil, igjen }: { feil: 'lasting' | 'blandet'; igjen: () => void 
 }
 
 /** Files that fetch fine but can't be drawn must not leave a blank page, or half of one. */
-class Vern extends Component<{ children: ComponentChildren }, { krasj: boolean }> {
+class Vern extends Component<{ children: ComponentChildren; reserve?: ComponentChildren }, { krasj: boolean }> {
   state = { krasj: false };
   static getDerivedStateFromError() {
     return { krasj: true };
   }
   render() {
-    return this.state.krasj ? <Feil feil="blandet" igjen={() => location.reload()} /> : this.props.children;
+    return this.state.krasj ? (this.props.reserve ?? <Feil feil="blandet" igjen={() => location.reload()} />) : this.props.children;
   }
 }
 
@@ -120,7 +128,7 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   const url = useUrl();
   const data = tilstand.slag === 'klar' ? tilstand.data : null;
   const lagret = tilstand.slag === 'klar' && tilstand.lagret;
-  const side = useSide((id) => data?.steder.some((s) => s.id === id) ?? false);
+  const side = useSide((id) => id === TREFFER_VI || (data?.steder.some((s) => s.id === id) ?? false));
 
   // Only once something is on the screen, so it never competes with the first load.
   const harData = data !== null;
@@ -149,7 +157,11 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
       );
     }
   }
-  useSideFokus(stedet?.sted.id ?? null, stedet?.sted.navn ?? null, side.apner);
+  // Nothing on it depends on the days or the age of the data: it is there also when nothing is ranked.
+  const treffApen = data !== null && side.id === TREFFER_VI;
+  useSideFokus(
+    treffApen ? TREFFER_VI : (stedet?.sted.id ?? null), treffApen ? t('treff.tittel') : (stedet?.sted.navn ?? null), side.apner,
+  );
 
   if (tilstand.slag === 'feil') {
     // A new page load also picks up a newer version of the site, which mixed files can call for.
@@ -165,10 +177,19 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   }
   return (
     <Vern>
+      {treffApen && (
+        <Tekstside tittel={t('treff.tittel')} tilbake={side.lukk}>
+          {(lagret || ferskhet(data.meta, na) !== 'fersk') && <Melding slag="gammel" hentet={hentetTid(data.meta, na)} />}
+          {/* Its own: a broken treff.json must not take the front page, or the way back, with it. */}
+          <Vern reserve={<Melding slag="blandet" />}>
+            <TrefferVi treff={data.treff} />
+          </Vern>
+        </Tekstside>
+      )}
       {stedet && <Stedet data={data} lagret={lagret} na={na} valg={stedet} modus={modus} velg={url.velgDag} tilbake={side.lukk} />}
       <Forside
         data={data} lagret={lagret} na={na} onske={url.dag} velg={url.velgDag} vis={url.vis} velgVis={url.velgVis} modus={modus}
-        velgModus={url.velgModus} filter={url.filter} velgFilter={url.velgFilter} skjules={stedet !== null}
+        velgModus={url.velgModus} filter={url.filter} velgFilter={url.velgFilter} skjules={stedet !== null || treffApen}
       />
     </Vern>
   );

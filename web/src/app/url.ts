@@ -1,9 +1,12 @@
-// The view in the address: day, list or map, mode and filters in the query, the place page in the hash. A link opens the same
+// The view in the address: day, list or map, mode and filters in the query, a place page or "Treffer vi?" in the hash. A link opens the same
 // view. The last mode and filters are remembered on the device for a visit without any of this. Nothing else is stored.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Modus } from '../contracts.ts';
 import type { Vis } from '../stil/komponenter/Smatt.tsx';
 import { KJORETIDER, type Filter } from '../stil/komponenter/Valg.tsx';
+
+/** The hash of "Treffer vi?". No place may have this id. */
+export const TREFFER_VI = 'treffer-vi';
 
 export interface Valg {
   /** As written: a date or "helg", checked against the data where it is used. */
@@ -108,7 +111,7 @@ export function useUrl(): UrlValg {
 export interface Apner { lenke: HTMLElement; y: number }
 
 export interface Side {
-  /** The hash as written: it is a place page only when a place has this id. */
+  /** The hash as written: it is a page only when it names one. */
   id: string | null;
   apner: { current: Apner | null };
   lukk: () => void;
@@ -116,24 +119,33 @@ export interface Side {
 
 const lesHash = (): string | null => location.hash.slice(1) || null;
 
-export function useSide(erSted: (id: string) => boolean): Side {
+export function useSide(erSide: (id: string) => boolean): Side {
   const [id, sett] = useState(lesHash);
   const apner = useRef<Apner | null>(null);
-  const sted = useRef(erSted);
-  sted.current = erSted;
+  const finnes = useRef(erSide);
+  finnes.current = erSide;
   useEffect(() => {
     // The page puts the reader back itself: the browser would do it before the list is shown again.
     history.scrollRestoration = 'manual';
     const les = () => sett(lesHash());
-    // A link to a place opens its page. Followed by the browser, it would scroll to the card first.
+    // A link to a page opens it. Followed by the browser, a link to a place would scroll to the card first.
     const trykk = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const lenke = (e.target as Element).closest?.<HTMLElement>('a[href^="#"]');
       const mal = lenke?.getAttribute('href')?.slice(1);
-      if (!lenke || !mal || !sted.current(mal)) return;
+      if (!lenke || !mal || !finnes.current(mal)) return;
       e.preventDefault();
-      apner.current = { lenke, y: window.scrollY };
-      history.pushState({ side: true }, '', adresse(location.search, `#${mal}`));
+      const apen = lesHash();
+      // The footer's link on the page it leads to: back to its top, nothing new in history.
+      if (apen === mal) {
+        window.scrollTo(0, 0);
+        document.getElementById('side-navn')?.focus({ preventScroll: true });
+        return;
+      }
+      // Opened over another page, "back to the list" still goes to the list (lukk), and the browser's back to that page.
+      const overSide = apen !== null && finnes.current(apen);
+      if (!overSide) apner.current = { lenke, y: window.scrollY };
+      history.pushState({ side: !overSide }, '', adresse(location.search, `#${mal}`));
       sett(mal);
     };
     window.addEventListener('popstate', les);

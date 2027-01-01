@@ -79,3 +79,13 @@ test('only web addresses become links', () => {
   }).steder[0]!;
   expect([ut.anlegg, ut.kilder, ut.hensyn[0]!.url]).toEqual([null, [], '#']);
 });
+
+test('a miss keeps its row when its address is not one to follow', () => {
+  const bom = { dato: '2026-12-31', varsletDato: '2026-12-31', sted: 's', sagt: 80, fore: 1 as const, forklaring: null };
+  const inn: Data = {
+    meta: { kontrakt: 1, kjort: KJORT, modell: 'x', kilder: [] }, steder: [],
+    prognose: { kjort: KJORT, modell: 'x', dager: [], steder: {} }, varsom: { kjort: KJORT, kreditering: 'k', regioner: [] },
+    treff: { ...TREFF, bom: [{ ...bom, lenke: 'javascript:alert(1)' }, { ...bom, lenke: 'https://www.regobs.no/Registration/1' }] },
+  };
+  expect(rens(inn).treff.bom.map((b) => b.lenke)).toEqual(['https://www.regobs.no/', 'https://www.regobs.no/Registration/1']);
+});

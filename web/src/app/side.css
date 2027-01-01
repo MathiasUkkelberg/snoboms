@@ -19,9 +19,12 @@
 .helgedag::first-letter { text-transform: uppercase; }
 .helgedag + article { border-top: 0; padding-top: 0; }
 /* The place page and the days ahead are text: a column that can be read, also on a wide screen. */
-.stedet, .neste, .valg { max-width: 40rem; }
+.stedet, .neste, .valg, .tekstside { max-width: 40rem; }
 .stedet { padding-top: var(--mellom); }
 .stedet > .side { margin-top: var(--mellom); }
+.tekstside { padding-top: var(--mellom); overflow-wrap: anywhere; min-width: 0; }
+.tekstside h1 { font-size: var(--tittel); margin: var(--mellom) 0; }
+.treff-lenke a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 .neste { margin-top: 1.75rem; }
 .forbehold { font-size: var(--tekst-liten); border-left: 4px solid var(--strek); padding-left: 0.6rem; margin: 0.6rem 0; }
 .seksjon { font-size: var(--tekst-stor); margin: 1.75rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }

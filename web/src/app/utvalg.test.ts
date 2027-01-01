@@ -152,10 +152,18 @@ test('the danger factor chooses the weekend day, but does not call its snow bett
   expect([rad!.dag.dato, rad!.helg]).toEqual([LØRDAG[1], false]);
 });
 
-/** As pipeline/modell/usikkerhet.py trekk() with params.json (ANTATT): the shown number of a raw chance on lead day `lead`. */
-function vist(raa: number, lead: number, sprik: Sprik): number {
+/** As pipeline/modell/tilpasning.py normal_for() with params.json: the season term on `normal`, for a winter's date. */
+function normal(dato: string): number {
+  const vinter = Number(dato.slice(0, 4)) - (Number(dato.slice(5, 7)) < 9 ? 1 : 0);
+  const dag = Math.min(212, Math.max(30, (Date.parse(dato) - Date.parse(`${vinter}-11-01`)) / 86_400_000));
+  const logit = -0.1388 + 1.1442 * Math.log(0.5382 / (1 - 0.5382)) + (0.5475 * (dag - 100)) / 50;
+  return Math.min(0.95, 1 / (1 + Math.exp(-logit)));
+}
+
+/** As usikkerhet.py trekk() with params.json (ANTATT): the shown number of a raw chance for `dato`, on lead day `lead`. */
+function vist(raa: number, lead: number, sprik: Sprik, dato: string): number {
   const vekt = lead === 0 ? 1 : [1, 0.95, 0.9, 0.85][lead]! * { enig: 1, litt: 0.85, mye: 0.65 }[sprik];
-  return Math.min(95, Math.max(0, Math.round(100 * (0.5382 + vekt * (raa - 0.5382)))));
+  return Math.min(95, Math.max(0, Math.round(100 * (normal(dato) + vekt * (raa - normal(dato))))));
 }
 
 /** One place in Helga when the run's first day is `lead` days before Saturday. */
@@ -173,7 +181,7 @@ test('equal snow on both weekend days is never called better, however the foreca
     for (let raa = 0; raa <= 95; raa++) {
       for (const a of alle) {
         for (const b of alle) {
-          const rad = lordagOm(lead, vist(raa / 100, lead, a), vist(raa / 100, lead + 1, b), [a, b]);
+          const rad = lordagOm(lead, vist(raa / 100, lead, a, LØRDAG[0]!), vist(raa / 100, lead + 1, b, LØRDAG[1]!), [a, b]);
           if (rad.helg) sagt.push(`lead ${lead}, ${raa} %, ${a}/${b}`);
         }
       }
@@ -181,10 +189,10 @@ test('equal snow on both weekend days is never called better, however the foreca
   }
   expect(sagt).toEqual([]);
   // The review's case, and today against tomorrow with the same spread: both beat the margin on the shown numbers.
-  expect([vist(0.82, 1, 'enig'), vist(0.82, 2, 'mye')]).toEqual([81, 70]);
-  expect([vist(0.82, 0, 'mye'), vist(0.82, 1, 'mye')]).toEqual([82, 71]);
+  expect([vist(0.82, 1, 'enig', LØRDAG[0]!), vist(0.82, 2, 'mye', LØRDAG[1]!)]).toEqual([80, 65]);
+  expect([vist(0.82, 0, 'mye', LØRDAG[0]!), vist(0.82, 1, 'mye', LØRDAG[1]!)]).toEqual([82, 66]);
   // The day shown is still the one with the higher number.
-  const rad = lordagOm(1, 81, 70, ['enig', 'mye']);
+  const rad = lordagOm(1, 80, 65, ['enig', 'mye']);
   expect([rad.dag.dato, rad.helg]).toEqual([LØRDAG[0], false]);
 });
 

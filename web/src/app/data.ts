@@ -95,6 +95,7 @@ export function webLenke(adresse: string | null): string | null {
 }
 
 const VARSOM = 'https://www.varsom.no/';
+const REGOBS = 'https://www.regobs.no/';
 const UTEN_NIVA = ['ikke-vurdert', 'utenfor-norge', 'mangler'];
 
 /** A status or level we don't know is "mangler": not fetched, never read as low. */
@@ -119,6 +120,9 @@ export function rens(data: Data): Data {
   if (!Array.isArray(meta.kilder)) throw new Error('meta.kilder is not a list');
   return {
     ...data,
+    // A miss with an address we can't use still stands in the list: we show our misses.
+    treff: Array.isArray(treff.bom)
+      ? { ...treff, bom: treff.bom.map((b) => ({ ...b, lenke: webLenke(b.lenke) ?? REGOBS })) } : treff,
     steder: steder.map((s) => ({
       ...s,
       anlegg: webLenke(s.anlegg),
