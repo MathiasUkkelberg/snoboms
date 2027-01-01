@@ -24,7 +24,7 @@ import requests
 
 UA = "snoboms (+https://github.com/MathiasUkkelberg/snoboms)"
 PARALLELT = {"nve-gts": 6, "ecmwf": 3, "varsom": 4, "regobs": 1, "nve-celler": 6}
-FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60, "regobs": 60, "nve-celler": 330}  # seconds per source and run, from its first request
+FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60, "regobs": 120, "nve-celler": 330}  # seconds per source and run, from its first request
 # The terrain cells ask the same host as nve-gts: one shared queue, so never more than 6 at NVE. Own budget and counters.
 SAMME_KO = {"nve-celler": "nve-gts"}
 KOBLE = 10                                               # seconds to connect

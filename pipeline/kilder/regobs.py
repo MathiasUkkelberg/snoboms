@@ -6,6 +6,9 @@ photos are dropped as each answer is read, so they never reach the cache.
 "The last 5 days" are today and the four days before it, Oslo dates, judged on each observation's own time, for live and
 cached data alike. A record that can't be trusted is skipped on its own. An empty answer counts as a failure: the last
 good answer is kept, and it empties itself as its observations age.
+
+The ratings for "Treffer vi?" (hent_vurderinger) are a query of their own: everything rated since the first archive file,
+asked at most once a day and kept in its own cache file. They are history and never age out.
 """
 from __future__ import annotations
 
@@ -24,6 +27,9 @@ LENKE = "https://www.regobs.no/Registration/{}"
 DAGER = 5
 SIDE, SIDER = 500, 5            # records per request (the API's largest), requests at most
 NAER_KM = 10
+FRA_VURDERT = dt.date(2026, 12, 31)    # the first day with an archive file to compare with
+SESONG_SIDER = 20                      # requests at most: a winter has a few thousand records
+VURDERT = "regobs_vurderinger.json"
 FELT = ("id", "tid", "lat", "lon", "hoyde", "region", "fore", "overflate", "nysno24", "snodybde", "lenke")
 
 
@@ -49,9 +55,9 @@ def les_post(o) -> dict | None:
     return ut
 
 
-def i_vinduet(obs: list[dict], na: dt.datetime, i_dag: dt.date) -> list[dict]:
-    """The last DAGER days, nothing from the future, newest first, one per id."""
-    fra, ut = i_dag - dt.timedelta(DAGER - 1), {}
+def i_vinduet(obs: list[dict], na: dt.datetime, i_dag: dt.date, fra: dt.date | None = None) -> list[dict]:
+    """From `fra` (the last DAGER days) on, nothing from the future, newest first, one per id."""
+    fra, ut = fra or i_dag - dt.timedelta(DAGER - 1), {}
     for o in obs:
         t = dt.datetime.fromisoformat(o["tid"])
         if t.astimezone(OSLO).date() >= fra and t <= na + dt.timedelta(hours=1):
@@ -59,11 +65,11 @@ def i_vinduet(obs: list[dict], na: dt.datetime, i_dag: dt.date) -> list[dict]:
     return sorted(ut.values(), key=lambda o: (o["tid"], o["id"]), reverse=True)
 
 
-def _hent_live(nett: Nett, i_dag: dt.date) -> tuple[list[dict], int, bool]:
+def _hent_live(nett: Nett, i_dag: dt.date, fra: dt.date | None = None, sider: int = SIDER) -> tuple[list[dict], int, bool]:
     """(observations, records skipped as untrustworthy, more than we fetch)."""
-    sporring = sonde.regobs_soek(i_dag - dt.timedelta(DAGER - 1), i_dag)
+    sporring = sonde.regobs_soek(fra or i_dag - dt.timedelta(DAGER - 1), i_dag)
     obs, svikt, lest = [], 0, 0
-    for side in range(SIDER):
+    for side in range(sider):
         r = nett.hent("regobs", "POST", URL, timeout=30, data=sporring | {"NumberOfRecords": SIDE, "Offset": side * SIDE})
         if r.status != 200:
             raise Feil(f"HTTP {r.status}")
@@ -90,9 +96,9 @@ def _hent_live(nett: Nett, i_dag: dt.date) -> tuple[list[dict], int, bool]:
     return obs, svikt, False
 
 
-def les_cache(mappe: Path) -> tuple[list[dict], str | None]:
+def les_cache(mappe: Path, navn: str = "regobs.json") -> tuple[list[dict], str | None]:
     try:
-        lager = json.loads((mappe / "regobs.json").read_text(encoding="utf-8"))
+        lager = json.loads((mappe / navn).read_text(encoding="utf-8"))
         obs = [{k: o[k] for k in FELT} for o in lager["observasjoner"]]
         for o in obs:
             dt.datetime.fromisoformat(o["tid"])
@@ -115,11 +121,42 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple[list
     merknader = [f"{svikt} records skipped as unreadable" if svikt else None,
                  f"only the first {SIDE * SIDER} records read" if avkortet else None]
     status.update(ok=True, hentet=na.strftime("%Y-%m-%dT%H:%M:%SZ"), feil="; ".join(x for x in merknader if x) or None)
-    mappe.mkdir(parents=True, exist_ok=True)
-    ny = mappe / "regobs.ny.json"
-    ny.write_text(json.dumps({"hentet": status["hentet"], "observasjoner": obs}, ensure_ascii=False), encoding="utf-8")
-    ny.replace(mappe / "regobs.json")
+    _skriv_cache(mappe / "regobs.json", status["hentet"], obs)
     return obs, status
+
+
+def _skriv_cache(fil: Path, hentet: str, obs: list[dict]) -> None:
+    fil.parent.mkdir(parents=True, exist_ok=True)
+    ny = fil.with_suffix(".ny")
+    ny.write_text(json.dumps({"hentet": hentet, "observasjoner": obs}, ensure_ascii=False), encoding="utf-8")
+    ny.replace(fil)
+
+
+def hent_vurderinger(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date, hent_ny: bool = True) -> tuple[list[dict] | None, str]:
+    """(every rated observation since FRA_VURDERT, one line for the log). Records as in FELT with `fore` set, so never a name.
+    Fetched once per Oslo day. `hent_ny=False` (Regobs just failed) or a failed fetch gives the last good answer; None =
+    there is none. Never raises for a failing source."""
+    gamle, hentet = les_cache(mappe, VURDERT)
+    try:
+        ferske = hentet is not None and dt.datetime.fromisoformat(hentet).astimezone(OSLO).date() == i_dag
+        gamle = [o for o in i_vinduet(gamle, na, i_dag, FRA_VURDERT) if o["fore"] in (1, 2, 3, 4, 5)]
+    except (ValueError, TypeError):
+        gamle, hentet, ferske = [], None, False
+    if ferske:
+        return gamle, f"{len(gamle)} ratings, fetched earlier today"
+    grunn = "Regobs is down"
+    if hent_ny:
+        try:
+            obs, _, avkortet = _hent_live(nett, i_dag, FRA_VURDERT, SESONG_SIDER)
+        except Feil as e:
+            grunn = str(e)
+        else:
+            ny = [o for o in i_vinduet(obs, na, i_dag, FRA_VURDERT) if o["fore"] is not None]
+            _skriv_cache(mappe / VURDERT, na.strftime("%Y-%m-%dT%H:%M:%SZ"), ny)
+            return ny, f"{len(ny)} ratings since {FRA_VURDERT}" + (f", only the first {SIDE * SESONG_SIDER} records read" if avkortet else "")
+    if hentet is None:
+        return None, f"no ratings ({grunn}), the real hits are left out"
+    return gamle, f"{len(gamle)} ratings, kept from {hentet} ({grunn})"
 
 
 def km(a: float, b: float, c: float, d: float) -> float:

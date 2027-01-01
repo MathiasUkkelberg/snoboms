@@ -125,3 +125,41 @@ def test_nearest_published_places_within_10_km_and_the_contract(tmp_path):
     ut = regobs.fil(obs, steder, "2026-12-31T15:45:00Z")
     assert ut["observasjoner"][0]["naer"] == [{"sted": "b", "km": 1.1}, {"sted": "a", "km": 5.6}]
     jsonschema.Draft7Validator({"definitions": SKJEMA["definitions"], "$ref": "#/definitions/ObsFil"}).validate(ut)
+
+
+# ───────── The season's ratings, for "Treffer vi?" ─────────
+
+NA_VINTER = dt.datetime(2027, 1, 25, 6, 0, tzinfo=UTC)
+DAG_VINTER = dt.date(2027, 1, 25)
+
+
+def vurderinger(liste, mappe, na=NA_VINTER, i_dag=DAG_VINTER, **kw):
+    s = Svarer(liste)
+    ut, melding = regobs.hent_vurderinger(Nett(s), mappe, na, i_dag, **kw)
+    return ut, melding, s.sporringer
+
+
+def test_ratings_are_everything_rated_since_the_first_archive_day_without_names(tmp_path):
+    uvurdert = post(3, "2027-01-10T10:00:00+01:00", SkiConditionsTID=None)
+    med_navn = post(4, "2027-01-02T10:00:00+01:00") | {"Observer": {"NickName": "HEMMELIG-1"}}
+    liste = [post(1, "2026-12-30T23:50:00+01:00"), post(2, "2026-12-31T00:10:00+01:00"), uvurdert, med_navn]
+    ut, _, spurt = vurderinger(liste, tmp_path)
+    assert [o["id"] for o in ut] == [4, 2] and all(tuple(o) == regobs.FELT and o["fore"] == 4 for o in ut)
+    assert (spurt[0]["FromDtObsTime"][:10], spurt[0]["ToDtObsTime"][:10]) == ("2026-12-31", "2027-01-25")
+    assert "HEMMELIG" not in (tmp_path / regobs.VURDERT).read_text(encoding="utf-8")
+    assert not (tmp_path / "regobs.json").exists()                       # obs.json's own cache is another file
+
+
+def test_ratings_are_asked_once_a_day_and_kept_when_regobs_is_down(tmp_path):
+    liste = [post(1, "2027-01-02T10:00:00+01:00")]
+    assert len(vurderinger(liste, tmp_path)[2]) == 1
+    ut, _, spurt = vurderinger(liste, tmp_path, na=NA_VINTER + dt.timedelta(hours=9))
+    assert spurt == [] and [o["id"] for o in ut] == [1]
+    assert len(vurderinger(liste, tmp_path, na=NA_VINTER + dt.timedelta(1), i_dag=DAG_VINTER + dt.timedelta(1))[2]) == 1
+    senere = {"na": NA_VINTER + dt.timedelta(3), "i_dag": DAG_VINTER + dt.timedelta(3)}
+    ut, melding = regobs.hent_vurderinger(Nett(brudd={"regobs": "500"}), tmp_path, **senere)
+    assert [o["id"] for o in ut] == [1] and "kept from 2027-01-26" in melding
+    ut, _, spurt = vurderinger(liste, tmp_path, hent_ny=False, **senere)
+    assert spurt == [] and [o["id"] for o in ut] == [1]
+    for kw in ({}, {"hent_ny": False}):
+        assert regobs.hent_vurderinger(Nett(brudd={"regobs": "tom"}), tmp_path / "ny", NA_VINTER, DAG_VINTER, **kw)[0] is None

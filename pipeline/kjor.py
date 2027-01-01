@@ -13,6 +13,10 @@ leaves out the file(s).
 The terrain cells (data-static/celler.npz) come after the places and can't stop anything: whatever goes wrong with them
 prints a line and leaves out celler.json and celler/. --cellefrist <seconds> is their NVE budget (default 330).
 
+"Treffer vi?" (treff.json) also reads earlier archive files, from the folder in the environment variable SNOBOMS_LES_ARKIV
+(a read-only copy of branch arkiv, never the folder this run writes to; an offline run defaults to <opptak>/arkiv). Without
+it, or if anything about the real hits fails, the file holds the back-test alone.
+
 A day's archive file is never rewritten. It needs up-to-date NVE data, and before 15:00 Oslo time also complete ECMWF data;
 from 15:00 it is written with what there is, so that an ECMWF outage can't lose the day.
 
@@ -25,6 +29,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import importlib
+import inspect
 import json
 import os
 import shutil
@@ -304,9 +309,22 @@ def hent_skann(nve_svar, nett: Nett, cache: Path, na: dt.datetime, i_dag: dt.dat
         return None
 
 
+def hent_vurderinger(regobs_svar, nett: Nett, cache: Path, na: dt.datetime, i_dag: dt.date) -> list[dict] | None:
+    """The season's ratings, or None. Asked right after the 5-day query, in the same time budget, and never raises."""
+    try:
+        frisk = regobs_svar.result()[1]["ok"]
+        vurderinger, melding = regobs.hent_vurderinger(nett, cache, na, i_dag, hent_ny=frisk)
+        print(f"regobs ratings: {melding}", flush=True)
+        return vurderinger
+    except Exception as e:  # noqa: BLE001
+        si_feil("treff.json without the real hits, the ratings fetch crashed", e)
+        return None
+
+
 def hent_alle(nett: Nett, cache: Path, na: dt.datetime, i_dag: dt.date, celler: list[int], regioner: list[int],
-              skann: dict | None = None) -> tuple[list, nve_celler.Sett | None]:
-    """([NVE, ECMWF, Varsom, Regobs], each as (data, status), fetched at the same time, and the cells' NVE series)."""
+              skann: dict | None = None, vurdert: bool = False) -> tuple[list, nve_celler.Sett | None, list[dict] | None]:
+    """([NVE, ECMWF, Varsom, Regobs], each as (data, status), fetched at the same time, the cells' NVE series, and with
+    `vurdert` the season's ratings)."""
     kjort = na.strftime("%Y-%m-%dT%H:%M:%SZ")
     jobber = {
         "nve-gts": (lambda n: nve.hent(n, cache, celler, i_dag, kjort), lambda: nve.NveData(i_dag - dt.timedelta(nve.TILBAKE))),
@@ -315,28 +333,79 @@ def hent_alle(nett: Nett, cache: Path, na: dt.datetime, i_dag: dt.date, celler: 
                    lambda: {r: {"hentet": None, "nb": {}, "en": {}} for r in sorted(set(regioner))}),
         "regobs": (lambda n: regobs.hent(n, cache, na, i_dag), lambda: []),
     }
-    with ThreadPoolExecutor(len(jobber) + 1) as ex:
+    with ThreadPoolExecutor(len(jobber) + 2) as ex:       # the two follow-ups wait inside a thread: one each
         framtid = {k: ex.submit(hent_kilde, k, hent, nett, tom) for k, (hent, tom) in jobber.items()}
         sett = None if skann is None else ex.submit(hent_skann, framtid["nve-gts"], nett, cache, na, i_dag, skann)
+        vurd = ex.submit(hent_vurderinger, framtid["regobs"], nett, cache, na, i_dag) if vurdert else None
         svar = {k: f.result() for k, f in framtid.items()}
+        vurderinger = None if vurd is None else vurd.result()
     for k, (_, _, sek) in svar.items():
         print(f"{k}: {sek:.1f} s, {nett.kall[k]} calls, {nett.byte[k] / 1e6:.1f} MB", flush=True)
-    return [(data, status) for data, status, _ in svar.values()], None if sett is None else sett.result()
+    return [(data, status) for data, status, _ in svar.values()], None if sett is None else sett.result(), vurderinger
 
 
 # ───────────────────────── The run ─────────────────────────
 
-def lag_treff(kjort: str, modell: dict) -> dict | None:
-    """treff.json comes from pipeline/fasit/treff.py: treff(kjort, modell) -> Treff. Not delivered yet: no file."""
+def les_arkiv(mappe: Path | None) -> dict | None:
+    """treff()'s `arkiv` from <mappe>/<YYYY>/: {date: {"dag": ArkivDag, "celler": (versjon, bytes) | None}}. None = nothing to
+    read. A day that can't be read is left out and named: its file is never rewritten, so giving up on all days because of
+    one would end the real hits for good."""
+    if mappe is None or not mappe.is_dir():
+        print("treff.json: back-test only, no archive to read (SNOBOMS_LES_ARKIV)", flush=True)
+        return None
+    ut = {}
+    for fil in sorted(mappe.glob("[0-9][0-9][0-9][0-9]/*.json")):
+        dato = fil.stem
+        try:
+            dag = json.loads(fil.read_text(encoding="utf-8"))
+            if dag["dager"][0] != dato or not isinstance(dag["steder"], dict) or not isinstance(dag["modell"], str):
+                raise ValueError
+            celler = None
+            for cellefil in sorted(fil.parent.glob(f"{dato}.celler.*.bin"))[:1]:
+                try:
+                    byte = cellefil.read_bytes()
+                except OSError:
+                    byte = b""
+                if byte and len(byte) % len(dag["dager"]) == 0:
+                    celler = (cellefil.name.split(".")[-2], byte)
+                else:
+                    print(f"treff.json: {cellefil.name} is unreadable or has the wrong length and is left out", flush=True)
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            print(f"treff.json: {fil.name} in the archive is unreadable and left out", flush=True)
+            continue
+        ut[dato] = {"dag": dag, "celler": celler}
+    if not ut:
+        print("treff.json: back-test only, the archive folder has no readable day", flush=True)
+    return ut or None
+
+
+def lag_treff(kjort: str, modell: dict, arkivet: dict | None = None, vurderinger: list[dict] | None = None) -> dict | None:
+    """treff.json comes from pipeline/fasit/treff.py: treff(kjort, modell, arkiv, vurderinger) -> Treff. With the real hits
+    if both are there and it works, else with the back-test alone, else no file."""
     try:
         funksjon = importlib.import_module("pipeline.fasit.treff").treff
     except (ImportError, AttributeError):
         return None
-    return funksjon(kjort, modell)
+    forsok = [("treff.json left out", (kjort, modell))]
+    if arkivet is not None and vurderinger is not None:
+        forsok.insert(0, ("treff.json without the real hits", (kjort, modell, arkivet, vurderinger)))
+    for hva, argumenter in forsok:
+        try:
+            inspect.signature(funksjon).bind(*argumenter)
+        except TypeError:                            # a treff() from before the real hits
+            print("treff.json: back-test only, treff() takes no archive", flush=True)
+            continue
+        try:
+            ut = funksjon(*argumenter)
+            json.dumps(ut, allow_nan=False)          # a NaN found only by skriv_ut would stop the whole run
+            return ut
+        except Exception as e:  # noqa: BLE001
+            si_feil(hva, e)
+    return None
 
 
 def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: bool,
-         skann: dict | None = None) -> tuple[dict, dict, dict, tuple[str, bytes] | None]:
+         skann: dict | None = None, les_fra: Path | None = None) -> tuple[dict, dict, dict, tuple[str, bytes] | None]:
     """(files for --ut, ArkivDag, {source: status}, (versjon, cell chances) for the archive).
     Raises Stopp. A value of the files is JSON, or bytes."""
     kjort = na.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -347,7 +416,13 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
     # Every region with cells gets its warning, also when the cells themselves can't be fetched.
     celle_regioner = set() if skann is None else {int(r) for r in np.unique(skann["region"])} - {SVERIGE}
 
-    kilder, sett = hent_alle(nett, cache, na, i_dag, [c for b in blokker.values() for c in b], regioner + sorted(celle_regioner), skann)
+    try:
+        arkivet = les_arkiv(les_fra)               # first: without it, Regobs isn't asked for the season's ratings
+    except Exception as e:  # noqa: BLE001
+        si_feil("treff.json without the real hits, the archive can't be read", e)
+        arkivet = None
+    kilder, sett, vurderinger = hent_alle(nett, cache, na, i_dag, [c for b in blokker.values() for c in b],
+                                          regioner + sorted(celle_regioner), skann, vurdert=arkivet is not None)
     (data, st_nve), (vaer, st_ec), (varsler, st_varsom), (obs, st_regobs) = kilder
 
     modell = m.les_modell()
@@ -392,7 +467,7 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
     filer |= lag_profiler(sider, dager, modell, kjort)
     if omrader is not None:
         filer["omrader.json"] = {"kjort": kjort, "omrader": omrader}
-    treff = lag_treff(kjort, modell)
+    treff = lag_treff(kjort, modell, arkivet, vurderinger)
     if treff is not None:
         filer["treff.json"] = treff
     celle_arkiv = None
@@ -471,6 +546,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         na = dt.datetime.now(UTC).replace(microsecond=0)
         cache, steder_mappe, arkiv_mappe = a.cache or CACHE, a.steder or ROT / "data-static", a.arkiv or ARKIV
+    les = os.environ.get("SNOBOMS_LES_ARKIV")         # not a flag: older code must survive a newer workflow
+    les_fra = Path(les) if les else a.opptak / "arkiv" if a.opptak else None
     try:
         nett = Nett(transport, dict(x.split("=", 1) for x in brudd), frist={} if a.cellefrist is None else {"nve-celler": a.cellefrist})
         steder, utelatt = les_steder(steder_mappe)
@@ -481,7 +558,8 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as e:  # noqa: BLE001
             si_feil("terrain scan left out, celler.npz is unreadable", e)
             skann = None
-        filer, dag, status, celle_arkiv = kjor(nett, na, cache, steder, fixture=a.opptak is not None, skann=skann)
+        filer, dag, status, celle_arkiv = kjor(nett, na, cache, steder, fixture=a.opptak is not None, skann=skann,
+                                              les_fra=les_fra)
         # The index is a static file of the web (terreng). A fixture set carries its own, small one.
         if a.opptak and "celler.json" in filer and (indeks := steder_mappe / f"celler-index.{skann['versjon']}.bin").exists():
             filer[indeks.name] = indeks.read_bytes()

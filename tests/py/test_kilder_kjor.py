@@ -22,6 +22,14 @@ SKJEMA = json.loads((ROT / "schema" / "kontrakt.schema.json").read_text(encoding
 TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "obs": "ObsFil", "treff": "Treff", "omrader": "OmraderFil"}
 
 
+@pytest.fixture(autouse=True, scope="module")
+def uten_arkivmappe():
+    """An offline run reads <opptak>/arkiv unless the environment says otherwise."""
+    with pytest.MonkeyPatch.context() as m:
+        m.delenv("SNOBOMS_LES_ARKIV", raising=False)
+        yield
+
+
 def valider(obj, type_):
     skjema = {"definitions": SKJEMA["definitions"]}
     skjema |= {"type": "array", "items": {"$ref": "#/definitions/Sted"}} if type_ == "Sted" else {"$ref": f"#/definitions/{type_}"}
@@ -265,6 +273,112 @@ def test_brudd_can_come_from_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("SNOBOMS_BRUDD", "ecmwf=500,varsom=tom")
     assert kjoer(tmp_path / "data") == 0
     assert [k["ok"] for k in les(tmp_path / "data", "meta")["kilder"]] == [True, False, False, True]
+
+
+# ───────── "Treffer vi?": the archive and the ratings ─────────
+
+def spion(monkeypatch, svar=None):
+    """Replaces treff() by one that records what it was given."""
+    sett = []
+
+    def treff(*a):
+        sett.append(a)
+        return svar(*a) if svar else {"oppdatert": a[0], "antall": len(a)}
+
+    monkeypatch.setattr("pipeline.fasit.treff.treff", treff)
+    return sett
+
+
+def sesongsporringer(monkeypatch, sett=lambda: None):
+    ekte, ut = Opptak.__call__, []
+
+    def kall(self, metode, url, **kw):
+        if url == kjor.regobs.URL and kw["data"]["FromDtObsTime"].startswith("2026-12-31"):
+            ut.append(kw["data"])
+            sett()
+        return ekte(self, metode, url, **kw)
+
+    monkeypatch.setattr(Opptak, "__call__", kall)
+    return ut
+
+
+def test_treff_gets_the_archive_and_the_rated_observations(tmp_path, monkeypatch):
+    sett, spurt = spion(monkeypatch), sesongsporringer(monkeypatch)
+    assert kjoer(tmp_path / "data") == 0
+    (kjort, _, arkivet, vurderinger), = sett
+    dag, (versjon, byte) = arkivet["2026-12-31"]["dag"], arkivet["2026-12-31"]["celler"]
+    valider(dag, "ArkivDag")
+    assert kjort == NA and list(arkivet) == ["2026-12-31"] and versjon == "7cc58438" and len(byte) == 9 * 400
+    assert vurderinger and len(spurt) == 1
+    assert all(tuple(o) == kjor.regobs.FELT and o["fore"] in (1, 2, 3, 4, 5) and o["tid"] >= "2026-12-30T23" for o in vurderinger)
+
+
+def test_the_ratings_are_not_left_waiting_for_the_slow_sources(tmp_path, monkeypatch):
+    """The season query shares Regobs' time budget, which starts with the 5-day query: asked after ECMWF, it would be spent."""
+    spurt = threading.Event()
+    sesongsporringer(monkeypatch, spurt.set)
+    ekte, i_tide = kjor.ecmwf.hent, []
+
+    def treg(*a):
+        i_tide.append(spurt.wait(20))
+        return ekte(*a)
+
+    monkeypatch.setattr(kjor.ecmwf, "hent", treg)
+    assert kjoer(tmp_path / "data") == 0
+    assert i_tide == [True]
+
+
+@pytest.mark.parametrize("ekstra,mappe", [((), "finnes-ikke"), ((), "tom"), (("--brudd", "regobs=500"), None)])
+def test_without_an_archive_or_ratings_it_is_the_back_test_alone(tmp_path, monkeypatch, capsys, ekstra, mappe):
+    if mappe:
+        (tmp_path / "tom").mkdir()
+        monkeypatch.setenv("SNOBOMS_LES_ARKIV", str(tmp_path / mappe))
+    sett, spurt = spion(monkeypatch), sesongsporringer(monkeypatch)
+    assert kjoer(tmp_path / "data", *ekstra) == 0
+    assert [len(a) for a in sett] == [2] and spurt == []
+    assert ("no archive to read" if mappe == "finnes-ikke" else "no readable day" if mappe else "no ratings") in capsys.readouterr().out
+
+
+def test_a_bad_archive_day_is_left_out_and_the_others_are_read(tmp_path, capsys):
+    ekte = (OPPTAK / "arkiv" / "2026" / "2026-12-31.json").read_text(encoding="utf-8")
+    mappe = tmp_path / "2027"
+    mappe.mkdir()
+    for dato, tekst in (("2027-01-01", ekte.replace('"dager":["2026-12-31"', '"dager":["2027-01-01"')), ("2027-01-02", "{"),
+                        ("2027-01-03", ekte), ("2027-01-04", '{"dager":[]}')):       # 01-03: another day's content
+        (mappe / f"{dato}.json").write_text(tekst, encoding="utf-8")
+    (mappe / "2027-01-01.celler.7cc58438.bin").write_bytes(b"x" * 10)
+    ut = kjor.les_arkiv(tmp_path)
+    assert list(ut) == ["2027-01-01"] and ut["2027-01-01"]["celler"] is None
+    assert capsys.readouterr().out.count("in the archive is unreadable") == 3
+    (mappe / "2027-01-01.json").unlink()
+    assert kjor.les_arkiv(tmp_path) is None and kjor.les_arkiv(None) is None
+
+
+def test_the_real_treff_and_the_run_fit_together(tmp_path, capsys):
+    """No spy: the treff() that is there, the recorded archive and the rated observations."""
+    assert kjoer(tmp_path / "data") == 0
+    assert "without the real hits" not in capsys.readouterr().err
+    valider(les(tmp_path / "data", "treff"), "Treff")
+
+
+def test_a_treff_without_room_for_the_archive_is_no_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("pipeline.fasit.treff.treff", lambda kjort, modell: {"oppdatert": kjort})
+    assert kjoer(tmp_path / "data") == 0
+    ut = capsys.readouterr()
+    assert les(tmp_path / "data", "treff") == {"oppdatert": NA}
+    assert "takes no archive" in ut.out and "TypeError" not in ut.err
+
+
+def krasj(*a):
+    raise KeyError("x")
+
+
+@pytest.mark.parametrize("svikt", [krasj, lambda *a: {"n": float("nan")}], ids=["raises", "nan"])
+def test_if_the_real_hits_fail_the_run_publishes_the_back_test(tmp_path, monkeypatch, capsys, svikt):
+    sett = spion(monkeypatch, lambda *a: svikt(*a) if len(a) == 4 else {"oppdatert": a[0]})
+    assert kjoer(tmp_path / "data") == 0
+    assert [len(a) for a in sett] == [4, 2] and les(tmp_path / "data", "treff") == {"oppdatert": NA}
+    assert "without the real hits" in capsys.readouterr().err
 
 
 # ───────── Side by side ─────────

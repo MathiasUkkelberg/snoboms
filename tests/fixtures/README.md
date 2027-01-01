@@ -42,6 +42,11 @@ Terrain cells: `celler.npz` and `celler-index.<versjon>.bin` are the 400 real ce
 dates (the day before the freeze's first is null). `lag.py --celler` rebuilds all three. 09 UTC is not recorded, so offline ski hours are 12 UTC only. `nve.json.gz` keeps NVE's bad temperatures. `regobs.json.gz` is
 `kilder/regobs/sok_14_dogn.json` packed (`lag.lag_regobs()` rebuilds it alone).
 
+`arkiv/2026/` is the earlier forecast archive that an offline run reads for "Treffer vi?" (`SNOBOMS_LES_ARKIV` overrides it). It
+is not a copy of branch `arkiv`: the offline pipeline wrote it on 1 January 2027 (`--arkiv`, clock as below, model 1-b7e6891b).
+Frozen: a file in an archive is never rewritten, so don't rebuild it when the model changes. One day only; build cases with
+more days in a test's own folder.
+
 ## web/normal/ (the pipeline on `pipeline/`, clock 2026-12-31T15:45:00Z; works as `SNOBOMS_DATA`)
 
     .venv/bin/python -m pipeline.kjor --ut tests/fixtures/web/normal --opptak tests/fixtures/pipeline --na 2026-12-31T15:45:00Z
