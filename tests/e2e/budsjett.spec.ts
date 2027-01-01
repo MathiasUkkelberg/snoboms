@@ -57,11 +57,16 @@ test('@kart usable within 4 s and coloured within 8 s on slow 4G, full-size scan
     await page.goto(`${t.url}?vis=kart`);
     // Usable: the map is there and a place on it takes a tap.
     // The places lie close at this zoom: take one whose own centre is on top, as a thumb would have to.
-    const ledig = () => page.$$eval('.kart .maplibregl-marker button[data-type]', (alle) => alle.findIndex((k) => {
-      const r = k.getBoundingClientRect();
-      return k.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    }));
-    await expect.poll(ledig, { timeout: 20_000 }).toBeGreaterThanOrEqual(0);
+    // A link to the map opens at the answer (review 2a, must-fix 4), so the map is scrolled to first, as a thumb would.
+    // Without that only the symbols that happen to reach the first screen counted, and room for the badges moved them down.
+    const ledig = () => page.$$eval('.kart .maplibregl-marker button[data-type]', (alle) => {
+      document.querySelector('.kart-ramme')?.scrollIntoView({ block: 'start' });
+      return alle.findIndex((k) => {
+        const r = k.getBoundingClientRect();
+        return k.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    });
+    await expect.poll(ledig, { timeout: 20_000, intervals: [100] }).toBeGreaterThanOrEqual(0);
     const symbol = page.locator('.kart .maplibregl-marker button[data-type]').nth(await ledig());
     const navn = await symbol.getAttribute('aria-label');
     await symbol.click({ timeout: 20_000 });

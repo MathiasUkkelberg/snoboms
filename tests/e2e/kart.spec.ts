@@ -253,57 +253,66 @@ const kunTelefon = (navn: string): void => {
 };
 
 test.describe('the map with every place and every region, on a phone', () => {
-  for (const [hva, fare, grense] of [['three statuses', TRE, 0.25], ['five statuses', FEM, 0.35]] as const) {
-    for (const gammel of [false, true]) {
-      test(`badges: ${hva}, ${gammel ? '13 h old' : 'fresh'}, at most ${grense * 100} % of the map`, async ({ page, vakt }, info) => {
-        kunTelefon(info.project.name);
-        const { data, omrader } = await apneFullt(page, vakt, fare, { gammel });
-        await ferdig(page);
-        await page.locator('.kart-ramme').evaluate((e) => e.scrollIntoView({ block: 'start' }));
-        const ider = () => page.$$eval('.kart [data-region]', (alle) => alle.map((e) => Number((e as HTMLElement).dataset.region)).sort((a, b) => a - b));
-        await expect.poll(ider, { message: 'every region once, in the strip or on the map' }).toEqual(omrader.map((o) => o.id).sort((a, b) => a - b));
+  // `bratte`: every place, the steep ones too, switched on in the list and then «Kart».
+  for (const [hva, fare, grense, gammel, bratte] of [
+    ['three statuses', TRE, 0.25, false, false], ['three statuses', TRE, 0.25, true, false],
+    ['five statuses', FEM, 0.35, false, false], ['five statuses', FEM, 0.35, true, false],
+    ['three statuses', TRE, 0.25, false, true], ['five statuses', FEM, 0.35, true, true],
+  ] as const) {
+    const alder = gammel ? '13 h old' : 'fresh';
+    test(`badges: ${hva}, ${alder}${bratte ? ', steep places too' : ''}, at most ${grense * 100} % of the map`, async ({ page, vakt }, info) => {
+      kunTelefon(info.project.name);
+      const { data, omrader } = await apneFullt(page, vakt, fare, { gammel, ...(bratte ? { sti: './' } : {}) });
+      if (bratte) {
+        await expect(page.locator('#lista article.kort').first()).toBeVisible();
+        await visBratte(page);
+        await page.getByRole('button', { name: 'Kart', exact: true }).click();
+      }
+      await ferdig(page);
+      await page.locator('.kart-ramme').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+      const ider = () => page.$$eval('.kart [data-region]', (alle) => alle.map((e) => Number((e as HTMLElement).dataset.region)).sort((a, b) => a - b));
+      await expect.poll(ider, { message: 'every region once, in the strip or on the map' }).toEqual(omrader.map((o) => o.id).sort((a, b) => a - b));
 
-        const malt = await page.evaluate(() => {
-          const ramme = document.querySelector('.kart-ramme')!.getBoundingClientRect();
-          const bokser = Array.from(document.querySelectorAll('.kart-stripe *'), (e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
-          const bunn = Math.max(ramme.top, ...bokser.map((r) => r.bottom));
-          const symboler = Array.from(document.querySelectorAll('.kart .maplibregl-marker button[data-type]'));
-          return {
-            andel: (bunn - ramme.top) / ramme.height,
-            symboler: symboler.length,
-            under: symboler.filter((s) => s.getBoundingClientRect().top < bunn - 0.5).map((s) => s.getAttribute('aria-label')),
-            brutt: Array.from(document.querySelectorAll('.kart .fm-navn'))
-              .filter((n) => n.getClientRects().length !== 1 || n.getBoundingClientRect().right > ramme.right + 0.5).map((n) => n.textContent),
-            navnIStripen: document.querySelectorAll('.kart-stripe .fm-navn').length,
-            iStripen: document.querySelectorAll('.kart-stripe [data-region]').length,
-            // Each badge in the strip: what is on top in its middle?
-            tar: Array.from(document.querySelectorAll('.kart-stripe .fm-gruppe, .kart-stripe > [data-region]'), (e) => {
-              const r = e.getBoundingClientRect();
-              return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.tagName;
-            }),
-            gammelt: document.querySelector('.kart-stripe')!.textContent!.match(/Gammelt varsel/g)?.length ?? 0,
-          };
-        });
-        expect.soft(malt.andel, 'how far down the strip reaches, as a share of the map').toBeLessThanOrEqual(grense);
-        expect(malt.symboler, 'place symbols on the map').toBe(data.steder.filter((s) => s.type !== 'bratt').length);
-        expect.soft(malt.under, 'place symbols that start under the strip').toEqual([]);
-        expect.soft(malt.navnIStripen, 'every region in the strip is named').toBe(malt.iStripen);
-        expect.soft(malt.brutt, 'names that break or are cut').toEqual([]);
-        expect.soft(malt.tar.filter((t) => t !== 'CANVAS'), 'touches go through the strip to the map').toEqual([]);
-        if (gammel) expect.soft(malt.gammelt, '«Gammelt varsel» is said once').toBe(1);
-        // Every region carries its own status, not a neighbour's.
-        const vist = await page.$$eval('.kart [data-region]', (alle) => alle.map((e) => {
-          const d = (e as HTMLElement).dataset;
-          return `${d.region} ${d.fare} ${d.niva ?? '-'}`;
-        }).sort());
-        const ventet = omrader.map((o) => {
-          const f = o.id === 9001 ? { status: 'utenfor-norge', niva: null } : data.varsom.regioner.find((r) => r.id === o.id)!.dager.find((d) => d.dato === '2026-12-31')!.fare;
-          return `${o.id} ${f.status} ${f.niva ?? '-'}`;
-        }).sort();
-        expect.soft(vist).toEqual(ventet);
-        await ordtest(page, data);
+      const malt = await page.evaluate(() => {
+        const ramme = document.querySelector('.kart-ramme')!.getBoundingClientRect();
+        const bokser = Array.from(document.querySelectorAll('.kart-stripe *'), (e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+        const bunn = Math.max(ramme.top, ...bokser.map((r) => r.bottom));
+        const symboler = Array.from(document.querySelectorAll('.kart .maplibregl-marker button[data-type]'));
+        return {
+          andel: (bunn - ramme.top) / ramme.height,
+          symboler: symboler.length,
+          under: symboler.filter((s) => s.getBoundingClientRect().top < bunn - 0.5).map((s) => s.getAttribute('aria-label')),
+          brutt: Array.from(document.querySelectorAll('.kart .fm-navn'))
+            .filter((n) => n.getClientRects().length !== 1 || n.getBoundingClientRect().right > ramme.right + 0.5).map((n) => n.textContent),
+          navnIStripen: document.querySelectorAll('.kart-stripe .fm-navn').length,
+          iStripen: document.querySelectorAll('.kart-stripe [data-region]').length,
+          // Each badge in the strip: what is on top in its middle?
+          tar: Array.from(document.querySelectorAll('.kart-stripe .fm-gruppe, .kart-stripe > [data-region]'), (e) => {
+            const r = e.getBoundingClientRect();
+            return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.tagName;
+          }),
+          gammelt: document.querySelector('.kart-stripe')!.textContent!.match(/Gammelt varsel/g)?.length ?? 0,
+        };
       });
-    }
+      expect.soft(malt.andel, 'how far down the strip reaches, as a share of the map').toBeLessThanOrEqual(grense);
+      expect(malt.symboler, 'place symbols on the map').toBe(data.steder.filter((s) => bratte || s.type !== 'bratt').length);
+      expect.soft(malt.under, 'place symbols that start under the strip').toEqual([]);
+      expect.soft(malt.navnIStripen, 'every region in the strip is named').toBe(malt.iStripen);
+      expect.soft(malt.brutt, 'names that break or are cut').toEqual([]);
+      expect.soft(malt.tar.filter((t) => t !== 'CANVAS'), 'touches go through the strip to the map').toEqual([]);
+      if (gammel) expect.soft(malt.gammelt, '«Gammelt varsel» is said once').toBe(1);
+      // Every region carries its own status, not a neighbour's.
+      const vist = await page.$$eval('.kart [data-region]', (alle) => alle.map((e) => {
+        const d = (e as HTMLElement).dataset;
+        return `${d.region} ${d.fare} ${d.niva ?? '-'}`;
+      }).sort());
+      const ventet = omrader.map((o) => {
+        const f = o.id === 9001 ? { status: 'utenfor-norge', niva: null } : data.varsom.regioner.find((r) => r.id === o.id)!.dager.find((d) => d.dato === '2026-12-31')!.fare;
+        return `${o.id} ${f.status} ${f.niva ?? '-'}`;
+      }).sort();
+      expect.soft(vist).toEqual(ventet);
+      await ordtest(page, data);
+    });
   }
 
   // ── The tapped square kilometre (must-fix 3) ──
