@@ -8310,5 +8310,502 @@
    },
    "valhalla_egen_veg": null
   }
+ },
+ "kjemsasen": {
+  "nokkel": [
+   1,
+   65.84599,
+   13.35399,
+   "heis",
+   "NO",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 508,
+   "lat": 65.84669,
+   "lon": 13.35299,
+   "x": 424806,
+   "y": 7303808,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 91,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 1.5,
+  "klasser": {
+   "18-25": 116,
+   "25-30": 31,
+   "30-35": 11,
+   "35-42": 5
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    424850,
+    7303729
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    65.83828,
+    13.35902
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 6.1,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 6.11,
+   "osrm_km": 389,
+   "valhalla_t": 5.65,
+   "valhalla_km": 388,
+   "snapp_m": 6,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "surnadal-heis": {
+  "nokkel": [
+   1,
+   62.95771,
+   8.65012,
+   "heis",
+   "NO",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 488,
+   "lat": 62.95692,
+   "lon": 8.64827,
+   "x": 178182,
+   "y": 6996700,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 129,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 5.66,
+  "klasser": {
+   "18-25": 97,
+   "25-30": 35,
+   "30-35": 17,
+   "35-42": 3
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    178285,
+    6996779
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.96478,
+    8.68106
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 2.2,
+   "fra": "valhalla",
+   "hvorfor_null": null,
+   "osrm_t": 2.18,
+   "osrm_km": 129,
+   "valhalla_t": 2.23,
+   "valhalla_km": 127,
+   "snapp_m": 24,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "duved-heis": {
+  "nokkel": [
+   1,
+   63.40914,
+   12.93388,
+   "heis",
+   "SE",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 810,
+   "lat": 63.40999,
+   "lon": 12.93339,
+   "x": 396805,
+   "y": 7032935,
+   "kilde": "copernicus-glo30",
+   "fra_navnepunkt_m": 98,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 1.85,
+  "klasser": {
+   "18-25": 163,
+   "25-30": 36,
+   "30-35": 11,
+   "35-42": 3
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    396826,
+    7032839
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    63.39544,
+    12.92806
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 2.6,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 2.63,
+   "osrm_km": 157,
+   "valhalla_t": 2.21,
+   "valhalla_km": 157,
+   "snapp_m": 6,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "strandafjellet-skorgedalen": {
+  "nokkel": [
+   1,
+   62.59801,
+   7.6881,
+   "tur",
+   "NO",
+   789.0
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 790,
+   "lat": 62.598,
+   "lon": 7.68817,
+   "x": 125142,
+   "y": 6962078,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 4,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 789.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 6.5,
+  "klasser": {
+   "18-25": 168,
+   "25-30": 70,
+   "30-35": 65,
+   "35-42": 43
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    125142,
+    6962078
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.59703,
+    7.64456
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 4.9,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
+   "osrm_t": 5.21,
+   "osrm_km": 303,
+   "valhalla_t": 5.14,
+   "valhalla_km": 302,
+   "snapp_m": 5,
+   "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": {
+    "t": 4.94,
+    "km": 253,
+    "ikke_brukt_pga": []
+   }
+  },
+  "veto": {
+   "punkter": [
+    62.59703,
+    7.64456,
+    125142,
+    6962078
+   ],
+   "laveste_terskel": 25,
+   "dato": "2027-01-01"
+  }
+ },
+ "tyinstolnose": {
+  "nokkel": [
+   1,
+   61.26105,
+   8.18451,
+   "tur",
+   "NO",
+   1382.0
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1386,
+   "lat": 61.26118,
+   "lon": 8.18454,
+   "x": 134876,
+   "y": 6810954,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 15,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1382.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 5.98,
+  "klasser": {
+   "18-25": 94,
+   "25-30": 29,
+   "30-35": 14,
+   "35-42": 7
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    134876,
+    6810954
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    61.254263,
+    8.20353
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 8.6,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 8.64,
+   "osrm_km": 525,
+   "valhalla_t": 8.25,
+   "valhalla_km": 540,
+   "snapp_m": 4,
+   "unngatt": [
+    "Gardli - Bygdin",
+    "Sognefjellet",
+    "Valdresflye"
+   ],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    61.254263,
+    8.20353,
+    134876,
+    6810954
+   ],
+   "laveste_terskel": 21,
+   "dato": "2027-01-01"
+  }
+ },
+ "mefjellet-bygdin": {
+  "nokkel": [
+   1,
+   61.3328,
+   8.7709,
+   "tur",
+   "NO",
+   1386.0
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1387,
+   "lat": 61.33276,
+   "lon": 8.77109,
+   "x": 166990,
+   "y": 6815758,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 11,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1386.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 5.47,
+  "klasser": {
+   "18-25": 118,
+   "25-30": 42,
+   "30-35": 25,
+   "35-42": 23
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    166990,
+    6815758
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    61.330641,
+    8.793917
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": null,
+   "fra": null,
+   "hvorfor_null": "fant ingen rute utenom vinterstengt veg: Gardli - Bygdin, Valdresflye",
+   "osrm_t": 5.51,
+   "osrm_km": 336,
+   "valhalla_t": null,
+   "valhalla_km": null,
+   "snapp_m": 3,
+   "unngatt": [
+    "Gardli - Bygdin",
+    "Valdresflye"
+   ],
+   "ferge": null,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    61.330641,
+    8.793917,
+    166990,
+    6815758
+   ],
+   "laveste_terskel": 18,
+   "dato": "2027-01-01"
+  }
+ },
+ "rastu": {
+  "nokkel": [
+   1,
+   62.51343,
+   8.83741,
+   "tur",
+   "NO",
+   1667.0
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1673,
+   "lat": 62.5137,
+   "lon": 8.83752,
+   "x": 183026,
+   "y": 6946552,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 30,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1667.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 5.47,
+  "klasser": {
+   "18-25": 154,
+   "25-30": 76,
+   "30-35": 40,
+   "35-42": 15
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    183026,
+    6946552
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.54358,
+    8.955805
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 2.8,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 2.84,
+   "osrm_km": 166,
+   "valhalla_t": 2.58,
+   "valhalla_km": 166,
+   "snapp_m": 26,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    62.54358,
+    8.955805,
+    183026,
+    6946552
+   ],
+   "laveste_terskel": 18,
+   "dato": "2027-01-01"
+  }
  }
 }

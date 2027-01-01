@@ -150,5 +150,12 @@
 {"id":"tusten-skiheiser","topp":686,"skiHoyde":[300,581],"heng":{"N":37,"NØ":11,"Ø":48,"SØ":72,"S":48,"SV":6,"V":32,"NV":33},"kjoretid":3.7,"varsomRegion":3023,"skog":{"ha":94,"hoyde":370},"ferje":true},
 {"id":"hornindal-skisenter","topp":775,"skiHoyde":[448,965],"heng":{"N":34,"NØ":39,"Ø":41,"SØ":97,"S":126,"SV":0,"V":0,"NV":0},"kjoretid":6.6,"varsomRegion":3027,"skog":{"ha":101,"hoyde":493},"ferje":true},
 {"id":"vangslia","topp":1248,"skiHoyde":[867,1236],"heng":{"N":0,"NØ":2,"Ø":7,"SØ":52,"S":151,"SV":38,"V":12,"NV":7},"kjoretid":2.0,"varsomRegion":3022,"skog":{"ha":41,"hoyde":854},"ferje":false},
-{"id":"okla-snydda","topp":1582,"skiHoyde":[770,1447],"heng":{"N":233,"NØ":28,"Ø":12,"SØ":37,"S":43,"SV":1,"V":0,"NV":7},"kjoretid":2.5,"varsomRegion":3022,"skog":{"ha":63,"hoyde":790},"ferje":false}
+{"id":"okla-snydda","topp":1582,"skiHoyde":[770,1447],"heng":{"N":233,"NØ":28,"Ø":12,"SØ":37,"S":43,"SV":1,"V":0,"NV":7},"kjoretid":2.5,"varsomRegion":3022,"skog":{"ha":63,"hoyde":790},"ferje":false},
+{"id":"kjemsasen","topp":508,"skiHoyde":[293,482],"heng":{"N":26,"NØ":4,"Ø":23,"SØ":52,"S":12,"SV":3,"V":6,"NV":36},"kjoretid":6.1,"varsomRegion":3018,"skog":{"ha":132,"hoyde":388},"ferje":false},
+{"id":"surnadal-heis","topp":488,"skiHoyde":[279,552],"heng":{"N":71,"NØ":14,"Ø":14,"SØ":32,"S":2,"SV":0,"V":0,"NV":19},"kjoretid":2.2,"varsomRegion":3022,"skog":{"ha":95,"hoyde":414},"ferje":false},
+{"id":"duved-heis","topp":810,"skiHoyde":[534,875],"heng":{"N":1,"NØ":0,"Ø":4,"SØ":48,"S":68,"SV":56,"V":30,"NV":5},"kjoretid":2.6,"varsomRegion":null,"skog":{"ha":131,"hoyde":620},"ferje":false},
+{"id":"strandafjellet-skorgedalen","topp":790,"skiHoyde":[414,743],"heng":{"N":26,"NØ":1,"Ø":0,"SØ":60,"S":102,"SV":22,"V":34,"NV":102},"kjoretid":4.9,"varsomRegion":3023,"skog":{"ha":171,"hoyde":514},"ferje":true},
+{"id":"tyinstolnose","topp":1386,"skiHoyde":[1135,1316],"heng":{"N":10,"NØ":33,"Ø":54,"SØ":7,"S":17,"SV":11,"V":7,"NV":4},"kjoretid":8.6,"varsomRegion":3028,"skog":null,"ferje":false},
+{"id":"mefjellet-bygdin","topp":1387,"skiHoyde":[1099,1380],"heng":{"N":5,"NØ":12,"Ø":11,"SØ":26,"S":54,"SV":63,"V":32,"NV":5},"kjoretid":null,"varsomRegion":3028,"skog":null},
+{"id":"rastu","topp":1673,"skiHoyde":[1259,1564],"heng":{"N":53,"NØ":2,"Ø":14,"SØ":31,"S":100,"SV":36,"V":0,"NV":48},"kjoretid":2.8,"varsomRegion":3022,"skog":null,"ferje":false}
 ]
