@@ -37,14 +37,20 @@ button.fm-liten { cursor: pointer; }
 
 /* ── Grouped badges along the top of the map: one per status. Each group is a closed box and its names wrap inside it,
    so that a name never stands beside another group's level. Short groups share a row. ── */
-.fm-grupper, .kart-stripe > .fm-grupper { display: flex; flex-wrap: wrap; align-items: stretch; gap: 1px; width: 100%; margin: 0; padding: 0; list-style: none; pointer-events: none; font-size: 0.6875rem; line-height: 1.1; overflow-wrap: normal; hyphens: manual; }
+.fm-grupper, .kart-stripe > .fm-grupper { display: flex; flex-wrap: wrap; align-items: stretch; gap: 1px; width: 100%; margin: 0; padding: 0; list-style: none; pointer-events: none; font-size: 0.6875rem; line-height: 1.1; font-stretch: 80%; overflow-wrap: normal; hyphens: manual; }
 /* `faremerke` gives the square its official colours (tokens.css). */
 .fm-gruppe, .fm-gruppe.faremerke { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.25rem; max-width: 100%; box-sizing: border-box; min-width: 0; padding: 0 0.25rem 0 0; background: var(--bunn); color: var(--blekk); border: 1px solid var(--blekk); }
-.fm-gruppe.fm-gruppe-gammel { padding: 0 0.25rem; line-height: 0.9; border: 2px dashed var(--blekk); }
+.fm-gruppe.fm-gruppe-gammel { flex: 1 0 100%; padding: 0 0.25rem; line-height: 0.9; border: 2px dashed var(--blekk); }
+/* Beside a level 4 or 5 badge, which is tall anyway, the age notice takes no row of its own. */
+.fm-gruppe.fm-gruppe-gammel:has(~ [data-gruppe$="-4"], ~ [data-gruppe$="-5"]) { flex: 0 0 auto; }
 .fm-gruppe .fm-rute { align-self: stretch; width: 1rem; height: auto; min-height: 1rem; border-width: 0 1px 0 0; font-size: 0.75rem; }
 .fm-gruppe .fm-tendens { border-bottom-width: 0.25rem; }
 .fm-gruppe .fm-niva-5:not(.fm-tendens) b { padding: 0 0.1rem; }
 .fm-gruppe-tekst { min-width: 0; }
+/* The levels share one row whatever the font: the highest takes what is left and wraps its names inside its own box. */
+.fm-gruppe[data-gruppe^="varslet-"] { flex: 1 1 6.5rem; }
+.fm-gruppe[data-gruppe^="varslet-"] ~ [data-gruppe^="varslet-"] { flex: 0 0 auto; }
+@media (max-width: 22rem) { .fm-grupper, .kart-stripe > .fm-grupper { font-stretch: 66%; line-height: 1.05; } }
 /* A name never breaks, not even at its hyphen. */
 .fm-navn { white-space: nowrap; }
 
@@ -84,3 +90,4 @@ button.sym { cursor: pointer; }
 .lagvelger legend { font-weight: 800; padding: 0; }
 .lag-forklaring { border-left: 4px solid var(--blekk); padding-left: 0.6rem; margin-top: 0.5rem; }
 .kart-melding { font-weight: 700; padding: 0.75rem var(--mellom); background: var(--bunn-2); color: var(--blekk); }
+
