@@ -11,12 +11,12 @@ import { createPortal } from 'preact/compat';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   SVERIGE, alder, celleRegion, celleVillrein, ferskhet, ferskhetCeller, trinn,
-  type Dato, type Fare, type Observasjon, type Tid,
+  type Dato, type Fare, type Modus, type Observasjon, type Tid,
 } from '../contracts.ts';
 import { hentetTid, type Rad } from '../app/utvalg.ts';
 import { webLenke, type Data } from '../app/data.ts';
 import { dagNavn, t } from '../i18n/index.ts';
-import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, Stedsymbol, type Kartlag } from '../stil/komponenter/Kartdeler.tsx';
+import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, type Kartlag } from '../stil/komponenter/Kartdeler.tsx';
 import { Rutepanel } from '../stil/komponenter/Rutepanel.tsx';
 import { KARTBUNN, SKYGGE, type Tema } from '../stil/skala.ts';
 import {
@@ -24,12 +24,15 @@ import {
 } from './flis.ts';
 import { ROT, hentDag, hentMaske, hentObs, hentSkann, hentValgfri, type DagSvar, type Skann } from './last.ts';
 import { fraUtm33 } from './utm33.ts';
+import { Stedmerke } from './Stedmerke.tsx';
 import './kartflate.css';
 
 export interface KartProps {
   data: Data; dato: Dato; iDag: Dato; na: Date;
   /** Exactly what the list shows, same filter and order. verdi null = drawn unranked. */
   rader: Rad[];
+  /** The list's mode; Pudder when left out. The terrain is Pudder in every mode. */
+  modus?: Modus;
   valgt: string | null; velg: (id: string | null) => void;
 }
 
@@ -126,6 +129,7 @@ function stripeReserve(hoyde: number, farer: Fare[]): number {
 
 export default function Kart(p: KartProps) {
   const tema = useTema();
+  const modus = p.modus ?? 'pudder';
   const [webgl, settWebgl] = useState(harWebgl);
   const flate = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -183,7 +187,9 @@ export default function Kart(p: KartProps) {
   const rangFersk = ferskhet(meta, p.na);
   const alt = klar ? ferskhetCeller(meta, klar.meta, p.na) : null;
   const varsomFersk = trinn(alder(meta, 'varsom', p.na));
-  const dagSvar = klar && svar && svar.dato === p.dato && svar.kjort === klar.meta.kjort ? svar : null;
+  // A day already fetched is there in the same render, so nothing on the map blinks on the way back to it.
+  const dagSvar = !klar ? null : lager.current.get(`${klar.meta.kjort} ${p.dato}`)
+    ?? (svar && svar.dato === p.dato && svar.kjort === klar.meta.kjort ? svar : null);
   const dag = useMemo<CelleDag | null>(
     () => (klar && dagSvar?.bytes && alt
       ? celleDag(klar.indeks, dagSvar.bytes, (r) => fareFor(p.data.varsom, r, p.dato), alt) : null),
@@ -374,7 +380,15 @@ export default function Kart(p: KartProps) {
           <p>{t('kart.utenData')}</p>
         </section>
       );
-    } else if (dagSvar?.bytes) {
+    } else if (!dagSvar?.bytes) {
+      // The chosen slope stays while another day loads, or can't be had. Nothing of the day before is left in it.
+      panel = (
+        <section class="rutepanel" aria-label={t('kart.rute')}>
+          <button type="button" class="rp-lukk" onClick={() => settRute(null)}>{t('kart.lukk')}</button>
+          <p role="status">{t(`kart.${dagSvar ? dagSvar.slag : 'laster'}`)}</p>
+        </section>
+      );
+    } else {
       const region = klar.indeks.region[i]!;
       const r = p.data.varsom.regioner.find((x) => x.id === celleRegion(region));
       const sted = naermest(p.rader.map((x) => x.sted), rute.lon, rute.lat, 15);
@@ -419,8 +433,8 @@ export default function Kart(p: KartProps) {
             const valgt = sted.id === p.valgt;
             return (
               <Merke key={sted.id} kart={kart} lon={sted.lon} lat={sted.lat} lag={valgt ? 4 : rangert ? 3 : 2}>
-                <Stedsymbol
-                  navn={sted.navn} type={sted.type} sjanse={d.sjanse} rangert={rangert} valgt={valgt} visTall={valgt || zoom >= 9}
+                <Stedmerke
+                  modus={modus} navn={sted.navn} type={sted.type} sjanse={d.sjanse} rangert={rangert} valgt={valgt} visTall={valgt || zoom >= 9}
                   velg={() => { settRute(null); p.velg(valgt ? null : sted.id); }}
                 />
                 {valgt && <span class="kart-navn">{sted.navn}</span>}
@@ -434,11 +448,12 @@ export default function Kart(p: KartProps) {
           ))}
         </Fragment>
       )}
+      {modus !== 'pudder' && visSno && <p class="liten">{t('kart.tegn.pudder')}</p>}
       <div class="kart-panel" ref={panelRef}>{panel}</div>
       <Lagvelger topo={lag.topo} bratthet={lag.bratthet} endre={(navn: Kartlag, pa: boolean) => settLag((l) => ({ ...l, [navn]: pa }))} />
       <details class="kart-tegn">
         <summary>{t('kart.tegn')}</summary>
-        <Karttegn />
+        <Karttegn modus={modus} />
       </details>
     </div>
   );
@@ -463,7 +478,8 @@ function plasser(kart: Kartmotor | null, fil: Regionfil | null, medCeller: Set<n
     const brukt = r.id === SVERIGE || p.data.varsom.regioner.some((x) => x.id === r.id);
     if (!medCeller.has(r.id) && !(iSyne && brukt)) continue;
     if (r.id === SVERIGE) ut.sverige = true;
-    alle.push({ r, fare: fareFor(p.data.varsom, r.id, p.dato) ?? UKJENT, iSyne });
+    // The file names Sweden in Norwegian; the other names are Varsom's own region names.
+    alle.push({ r: r.id === SVERIGE ? { ...r, navn: t('neste.sverige') } : r, fare: fareFor(p.data.varsom, r.id, p.dato) ?? UKJENT, iSyne });
   }
   // A region in the cells that has no outline still gets its badge.
   for (const id of medCeller) {

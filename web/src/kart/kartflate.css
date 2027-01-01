@@ -9,3 +9,6 @@
 .kart-navn { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0 0.3rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap; background: var(--bunn); color: var(--blekk); border: 1px solid var(--blekk); pointer-events: none; }
 .kart-panel:empty { display: none; }
 .kart-tegn summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+/* Outside Pudder a ranked place is a heavy, unfilled shape: any fill could be read as a step of the snow scale, and a mode
+   has no chance. Unranked stays thin and dashed. */
+.sym-modus .sym .sym-form { fill: var(--bunn); stroke-width: 5; }
