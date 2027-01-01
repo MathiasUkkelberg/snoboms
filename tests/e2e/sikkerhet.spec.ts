@@ -370,3 +370,25 @@ test('rule 5 in an area stands before anything about its snow', async ({ page, v
   expect(forst).toBe(true);
   await ordtest(page, d);
 });
+
+// Rules 1 and 2: a snow pit is how a skier judges stability, so the drawing must say what it can't show, and nothing on the
+// page may read as "the base is solid". Written out here: these are the safety words themselves.
+const SJAKT = {
+  nb: 'Modellen ser ikke svake lag. Tegningen sier ingenting om skredfare.',
+  en: "The model can't see weak layers. The drawing says nothing about avalanche danger.",
+};
+for (const sprak of ['nb', 'en'] as const) {
+  test(`every snow pit says it shows no weak layers (${sprak})`, async ({ page, vakt }, info) => {
+    kunMobil(info);
+    const d = les('normal');
+    await vis(page, vakt, d, '2026-12-31T16:00:00Z', sprak === 'en' ? './?lang=en' : './');
+    await visBratte(page);
+    for (const type of ['tur', 'bratt']) {
+      await apneSide(page, d.steder.find((x) => x.type === type)!);
+      await expect(page.locator('.sjakt h4'), type).toBeVisible();
+      await expect(page.locator('.sjakt h4'), type).toContainText(SJAKT[sprak]);
+      await expect(page.locator('.stedet'), type).not.toContainText(/fast underlag|firm base|god såle|good base/i);
+      await page.locator('.side-tilbake').click();
+    }
+  });
+}

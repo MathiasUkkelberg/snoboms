@@ -86,6 +86,49 @@ test.describe('the terrain map', () => {
     });
   }
 
+  // SAFETY rule 3: a region nobody has assessed must not look like level 1-2 ground. The same cells with the same chance
+  // are drawn under each status, so what differs between the pictures is what the status adds.
+  test('a region that is not assessed is hatched over its snow colours, a level 1 or 2 region is not', async ({ page, vakt }, info) => {
+    kunMobil(info);
+    const s = await apne(page, vakt, medFare(normal(), 'varslet', 2), (x) => { x.skann = ensartet(70); });
+    const bilde = async (data: Datasett): Promise<string> => {
+      s.data = data;
+      await page.reload();
+      await malt(page);
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(3000);
+      return (await page.locator('.kart-flate').screenshot({
+        scale: 'css', style: '.maplibregl-marker, .maplibregl-control-container, .kart-stripe { visibility: hidden !important }',
+      })).toString('base64');
+    };
+    const niva2 = await bilde(medFare(normal(), 'varslet', 2));
+    const niva1 = await bilde(medFare(normal(), 'varslet', 1));
+    const ikke = await bilde(medFare(normal(), 'ikke-vurdert', null));
+    /** The share of the pixels coloured in `a` that look different in `b`. */
+    const ulike = (a: string, b: string): Promise<number> => page.evaluate(async ([x, y]) => {
+      const les = async (b64: string) => {
+        const p = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+        const l = new OffscreenCanvas(p.width, p.height).getContext('2d')!;
+        l.drawImage(p, 0, 0);
+        return l.getImageData(0, 0, p.width, p.height).data;
+      };
+      const [d, e] = [await les(x!), await les(y!)];
+      let farget = 0, andre = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.max(d[i]!, d[i + 1]!, d[i + 2]!) - Math.min(d[i]!, d[i + 1]!, d[i + 2]!) <= 50) continue;
+        farget++;
+        if (Math.abs(d[i]! - e[i]!) + Math.abs(d[i + 1]! - e[i + 1]!) + Math.abs(d[i + 2]! - e[i + 2]!) > 60) andre++;
+      }
+      return farget ? andre / farget : -1;
+    }, [a, b] as const);
+    const kontroll = await ulike(niva2, niva1), skravert = await ulike(niva2, ikke);
+    expect(kontroll, 'levels 1 and 2 are drawn alike').toBeGreaterThanOrEqual(0);
+    expect(kontroll, 'levels 1 and 2 are drawn alike').toBeLessThan(0.03);
+    // A quarter of the tile is line; the rest stays open so the snow colour is still read.
+    expect(skravert, 'share of the snow colour under a hatch line').toBeGreaterThan(0.1);
+    expect(skravert, 'the snow colour is still read').toBeLessThan(0.5);
+  });
+
   test('level 1 is coloured, level 3 too, and the badge always stands beside the colours', async ({ page, vakt }, info) => {
     kunMobil(info);
     const s = await apne(page, vakt, medFare(normal(), 'varslet', 1), (x) => { x.skann = ensartet(70); });
