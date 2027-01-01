@@ -20,7 +20,8 @@ def pastander(b: dict) -> list[dict]:
         ("varsler-fram", "lovende", "Tallene for dager fram i tid er ikke testet ennå."),
         ("denne-vinteren", "ikke-stottet",
          f"I desember 2026 ville modellen gitt {snitt['sagt']:.0f} % sjanse for bra føre i snitt, "
-         f"men bare {snitt['faktisk']:.0f} % av {des['n']} vurderinger fra skiløpere var «Bra» eller bedre."),
+         f"men bare {snitt['faktisk']:.0f} % av {des['n']} vurderinger fra skiløpere var «Bra» eller bedre. "
+         "Det samme skjedde i desember 2024."),
     )
     return [{"id": i, "dom": dom, "tekst": {"nb": nb, "en": None}} for i, dom, nb in tekster]
 
