@@ -47,7 +47,7 @@ async function sjekk(nettleser) {
   const nod = side.locator(NODLINJE);
   krev(await nod.isVisible() && ren(await nod.textContent()) === NODNUMMER, 'the line with 112 is missing, hidden or changed');
   if (fase <= 4) {
-    krev(await side.locator('meta[name="robots"][content*="noindex"]').count() === 1, 'no noindex');
+    krev(await side.locator('meta[name="robots"][content*="noindex"]').count() === 0, 'noindex is still there after launch');
     krev(ren(await side.locator('body').innerText()).includes('Under utprøving'), 'the words "Under utprøving" are gone');
   }
 
