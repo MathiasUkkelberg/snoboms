@@ -176,6 +176,37 @@ for (const na of ['2027-01-01T15:45:00Z', '2027-01-02T15:45:00Z']) {
   await vurder(navn, r.ut);
 }
 
+// Regobs and the terrain cells are extras: dead, they change nothing in the ranking. Seven hours after the cache was
+// filled, so the cells are asked for again (a set younger than 5.5 h is used as it is).
+const T3 = '2026-12-31T22:45:00Z';
+const frisk = await kjor('ekstra-kontroll', { na: T3, cache: prim.cache });
+krev(frisk.kode === 0 && existsSync(join(frisk.ut, 'celler.json')) && les(frisk.ut, 'obs').observasjoner.length > 0,
+  'with every source alive there are no cells or no observations, so the drill would prove nothing');
+if (frisk.kode === 0) {
+  for (const kilde of ['regobs', 'nve-celler']) {
+    for (const art of ARTER) {
+      for (const medCache of [true, false]) {
+        const navn = `${kilde}=${art} ${medCache ? 'with' : 'without'} cache`;
+        const r = await kjor(`${kilde}-${art}-${medCache ? 'cache' : 'tom'}`, { na: T3, cache: medCache ? prim.cache : null, brudd: `${kilde}=${art}` });
+        krev(r.kode === 0, `${navn}: exit ${r.kode}\n${r.logg.slice(-500)}`);
+        if (r.kode !== 0) continue;
+        const st = status(r.ut);
+        krev(KILDER.every((k) => st[k].ok && st[k].hentet === T3), `${navn}: a source the ranking stands on is not ok at ${T3}`);
+        krev(isDeepStrictEqual(les(r.ut, 'prognose').steder, les(frisk.ut, 'prognose').steder), `${navn}: the ranking changed`);
+        krev(existsSync(r.arkiv), `${navn}: no archive file`);
+        const skann = existsSync(join(r.ut, 'celler.json')) ? les(r.ut, 'celler') : null;
+        if (kilde === 'regobs') {
+          krev(!st.regobs.ok && st.regobs.hentet === (medCache ? T1 : null), `${navn}: regobs status is ${JSON.stringify(st.regobs)}`);
+          krev((les(r.ut, 'obs').observasjoner.length > 0) === medCache, `${navn}: observations ${medCache ? 'gone, although cached' : 'out of nowhere'}`);
+          krev(skann?.hentet === T3, `${navn}: the terrain scan suffered`);
+        } else if (medCache) krev(skann?.hentet === T1, `${navn}: the last complete cells should be used with their old time, got ${skann?.hentet}`);
+        else krev(skann === null && !existsSync(join(r.ut, 'celler')), `${navn}: cells out of nowhere`);
+        await vurder(navn, r.ut);
+      }
+    }
+  }
+}
+
 console.log(`TESTET: ${testet}`);
 if (feil.length) {
   console.error(feil.slice(0, 30).join('\n'));

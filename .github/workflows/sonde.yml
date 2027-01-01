@@ -26,6 +26,17 @@ jobs:
       # dev requirements: the DEM probe needs rasterio
       - run: pip install -r requirements-dev.txt
       - run: python -m pipeline.kilder.sonde --ut sonde.json
+      # Phase 2: how long a run with the terrain cells takes here. Cold (no cache), then warm, both with the scheduled
+      # budgets. Nothing is published; the log holds seconds, calls and MB per source. Over 12 min warm: stop and replan.
+      - name: The pipeline, cold and then warm
+        if: always()
+        shell: bash
+        run: |
+          for gang in cold warm; do
+            start=$SECONDS
+            python -m pipeline.kjor --ut "$RUNNER_TEMP/$gang" --cache "$RUNNER_TEMP/cache"
+            echo "$gang run: $((SECONDS - start)) s, cells: $([ -f "$RUNNER_TEMP/$gang/celler.json" ] && echo yes || echo no)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

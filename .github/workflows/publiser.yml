@@ -3,7 +3,7 @@
 #   schedule:        live pipeline → data gates → build → deploy. No browser tests, so a flaky one can't make the data old.
 #                    It builds the newest commit that passed every check, so a red push never reaches the page this way.
 # Times are UTC, so daylight saving can't move them: 15:20 UTC is 16:20 or 17:20 in Norway, after the warnings at 16.
-# The 07:40 run writes the day's archive file; 15:20 writes it only if it is missing.
+# The 07:40 run writes the day's archive file, with the terrain cells beside it; 15:20 writes it only if it is missing.
 # If the pipeline or a data gate fails, nothing is deployed: the old page stays and ages in the browser.
 name: publiser
 
@@ -28,13 +28,15 @@ concurrency:
 jobs:
   bygg:
     runs-on: ubuntu-latest
-    # A scheduled run takes a few minutes. The three sources may use 10.5 minutes between them before they give up
-    # (pipeline/kilder/nett.py), so the limit leaves room for that and the set-up.
-    timeout-minutes: ${{ github.event_name == 'schedule' && 15 || 35 }}
+    # The sources are fetched at the same time (pipeline/kjor.py), so the longest chain decides, not the sum. Scheduled:
+    # ECMWF 450 s, or NVE places then cells 120 + 330 s (pipeline/kilder/nett.py). Push and manual runs give the cells
+    # 900 s, 17 minutes of NVE in the worst case, on top of the browsers and the full check.
+    timeout-minutes: ${{ github.event_name == 'schedule' && 15 || 45 }}
     permissions:
       contents: read
       actions: read
     outputs:
+      sha: ${{ steps.bestatt.outputs.sha || github.sha }}
       dato: ${{ steps.arkivfil.outputs.dato }}
       fil: ${{ steps.arkivfil.outputs.fil }}
     steps:
@@ -82,7 +84,7 @@ jobs:
           key: kilder-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kilder-
       - name: Fetch and compute
-        run: python -m pipeline.kjor --ut data
+        run: python -m pipeline.kjor --ut data ${{ github.event_name != 'schedule' && '--cellefrist 900' || '' }}
       - name: Save the source cache
         if: always() && hashFiles('.cache/kilder/**') != ''
         uses: actions/cache/save@v6
@@ -111,6 +113,9 @@ jobs:
           if [ -f "$fil" ]; then
             mkdir -p "$RUNNER_TEMP/arkiv-ut"
             cp "$fil" "$RUNNER_TEMP/arkiv-ut/"
+            for celler in ".arkiv/${dato:0:4}/$dato".celler.*.bin; do
+              if [ -f "$celler" ]; then cp "$celler" "$RUNNER_TEMP/arkiv-ut/"; fi
+            done
             echo "fil=ja" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v7.0.2
@@ -120,12 +125,19 @@ jobs:
           path: ${{ runner.temp }}/arkiv-ut/
           retention-days: 7
       - run: npm run build
-      - name: All five data files are in the build
+      - name: The data files are in the build
         shell: bash
         run: |
-          for f in meta steder prognose varsom treff; do
-            test -s "dist/data/$f.json" || { echo "::error::dist/data/$f.json is missing"; exit 1; }
-          done
+          krev() { test -s "dist/$1" || { echo "::error::dist/$1 is missing"; exit 1; }; }
+          for f in meta steder prognose varsom treff; do krev "data/$f.json"; done
+          # A scheduled run may build an older commit, from before obs.json existed.
+          if [ -f pipeline/kilder/regobs.py ]; then krev data/obs.json; fi
+          # The terrain scan may be left out. If it is there, it is there whole.
+          if [ -f data/celler.json ]; then
+            filer=$(node -p 'const m = JSON.parse(require("fs").readFileSync("data/celler.json"));
+              ["data/celler.json", `terreng/celler-index.${m.versjon}.bin`, ...m.dager.map((d) => `data/celler/${d}.bin`)].join(" ")')
+            for f in $filer; do krev "$f"; done
+          fi
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
@@ -157,8 +169,10 @@ jobs:
       group: arkiv
       cancel-in-progress: false
     steps:
+      # The commit that made the file: its checks and its cell index must be the ones that read it.
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ needs.bygg.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -184,6 +198,10 @@ jobs:
           if [ -f "$ny" ] && [ ! -f "$mal" ]; then
             mkdir -p "$(dirname "$mal")"
             cp "$ny" "$mal"
+            # Only with the day file of the same run, so the two never come from different forecasts.
+            for celler in "$RUNNER_TEMP/arkiv-inn/$DATO".celler.*.bin; do
+              if [ -f "$celler" ]; then cp "$celler" "$(dirname "$mal")/"; fi
+            done
           fi
           bash scripts/arkiv-gren.sh lagre
 

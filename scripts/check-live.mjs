@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { dagValg, FAST, lister, merkeTittel, NODLINJE, NODNUMMER, OSM_LENKE, svar, VENT_TEKST } from './lib/forventet.ts';
-import { ren, samleTekst, sjekkTekster } from './lib/ord.ts';
+import { navneunntak, ren, samleTekst, sjekkTekster } from './lib/ord.ts';
 
 const i = process.argv.indexOf('--na');
 const na = i > -1 ? new Date(process.argv[i + 1] ?? '') : new Date();
@@ -64,7 +64,7 @@ async function sjekk(nettleser) {
     krev(meta.fixture !== true, 'the published data are test data');
     const timer = (tid) => (na.getTime() - Date.parse(tid)) / 3_600_000;
     krev(timer(meta.kjort) >= -1 && timer(meta.kjort) < 14, `data are not newer than 14 h (run ${meta.kjort})`);
-    for (const id of ['nve-gts', 'ecmwf', 'varsom', ...(fase >= 2 ? ['met', 'regobs'] : [])]) {
+    for (const id of ['nve-gts', 'ecmwf', 'varsom', ...(fase >= 2 ? ['regobs'] : [])]) {
       const k = meta.kilder?.find((x) => x.id === id);
       if (!krev(typeof k?.ok === 'boolean', `source ${id} has no status`)) continue;
       // A new run with old data is old.
@@ -94,7 +94,7 @@ async function sjekk(nettleser) {
     krev(await ider('section[aria-labelledby="bratte"] > article').then((x) => x.length === 0), 'steep lines are shown without the switch');
     const bratte = [...l.bratte.rangert, ...l.bratte.urangert];
     if (bratte.length) {
-      await side.getByRole('switch').click();
+      await side.getByRole('switch', { name: /^Vis bratte turer/ }).click();
       lik(await ider('section[aria-labelledby="bratte"] > article'), fra(bratte), 'the steep list');
     }
     console.log(`${iDag}: "${h1}", ${l.turer.rangert.length} ranked, ${l.turer.urangert.length} not, ${bratte.length} steep; run ${meta.kjort}`);
@@ -104,7 +104,7 @@ async function sjekk(nettleser) {
       else if (v && typeof v === 'object') Object.values(v).forEach(samle);
     };
     samle(d.varsom);
-    const ord = sjekkTekster(await side.evaluate(samleTekst, undefined), tillatt, sitater);
+    const ord = sjekkTekster(await side.evaluate(samleTekst, undefined), tillatt, sitater, navneunntak(d.steder));
     krev(!ord.length, ord.join('\n'));
   }
   krev(!fremmede.length, `requests to other hosts: ${fremmede.join(', ')}`);

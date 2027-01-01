@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { alleFiler } from './lib/filer.ts';
-import { ren, samleTekst, sjekkTekster } from './lib/ord.ts';
+import { navneunntak, ren, samleTekst, sjekkTekster } from './lib/ord.ts';
 
 const i = process.argv.indexOf('--rot');
 const rot = i > -1 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL('..', import.meta.url));
@@ -20,10 +20,10 @@ const feil = [];
 const biter = [];
 
 /** Every string in a JSON value. Links are addresses, not text. */
-function strenger(verdi, hvor, nokkel = null) {
-  if (typeof verdi === 'string') biter.push({ tekst: verdi, nokkel, sitat: false, hvor });
+function strenger(verdi, hvor, nokkel = null, felt) {
+  if (typeof verdi === 'string') biter.push({ tekst: verdi, nokkel, sitat: false, hvor, felt });
   else if (verdi && typeof verdi === 'object') {
-    for (const [k, v] of Object.entries(verdi)) if (k !== 'url' && k !== 'lenke') strenger(v, `${hvor} ${k}`, nokkel);
+    for (const [k, v] of Object.entries(verdi)) if (k !== 'url' && k !== 'lenke') strenger(v, `${hvor} ${k}`, nokkel, k);
   }
 }
 
@@ -59,7 +59,8 @@ for (const fil of sider) {
   if (nod?.getAttribute('data-tekst') !== 'sikkerhet.nodnummer' || ren(nod.textContent ?? '') !== NODNUMMER) feil.push(`${fil}: no line with 112 right under the rule 10 line`);
   await vindu.happyDOM.close();
 }
-feil.push(...sjekkTekster(biter, tillatt, sitater));
+const navn = navneunntak(['data-static/steder.json', 'dist/data/steder.json'].filter((f) => existsSync(join(rot, f))).flatMap(les));
+feil.push(...sjekkTekster(biter, tillatt, sitater, navn));
 
 console.log(`TESTET: ${biter.length}`);
 if (feil.length) {

@@ -9,7 +9,8 @@ import {
 // The alder/ files are made for 12:00Z. The `normal` set was fetched at 15:45Z, so it is read at 16:00Z.
 const NA = '2026-12-31T12:00:00Z';
 const NA_NORMAL = '2026-12-31T16:00:00Z';
-const melding = (page: Page) => page.locator('.melding');
+/** The page's own notice. The map, beside the list on a wide screen, has one of its own. */
+const melding = (page: Page) => page.locator('.melding:not(.kart .melding)');
 
 /** Notice, sentence, order, greying and badges, all as the age of each source demands. */
 async function sjekkAlder(page: Page, d: Datasett, na: Date): Promise<void> {
@@ -68,7 +69,8 @@ for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-v
   });
 }
 
-test('a tab left open turns old, then hides the ranking', async ({ page, vakt }) => {
+test('a tab left open turns old, then hides the ranking', async ({ page, vakt }, info) => {
+  const bred = info.project.name.endsWith('-1440x900');
   const d = les('normal');
   const kjort = Date.parse(d.meta.kjort);
   const om = (timer: number) => new Date(kjort + timer * 3_600_000);
@@ -76,10 +78,13 @@ test('a tab left open turns old, then hides the ranking', async ({ page, vakt })
   await expect(melding(page)).toHaveCount(0);
   await page.clock.fastForward('12:00');
   await expect(melding(page)).toContainText('Gamle data, sist hentet');
+  if (bred) await expect(page.locator('.kart .melding')).toBeVisible();
   await page.clock.fastForward('18:00:00');
   await expect(melding(page)).toContainText('Dataene er for gamle');
   await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
   await expect(page.locator('article.er-gammel').first()).toBeVisible();
+  // The map in the same tab drops its colours too.
+  if (bred) await expect(page.locator('.kart')).toHaveAttribute('data-snolag', 'av');
 });
 
 test('data from two days ago never pass as today’s', async ({ page, vakt }, info) => {
@@ -109,6 +114,8 @@ test('when every day in the data has passed, nothing is shown as current', async
 
 test('a phone that goes offline in the middle', async ({ page, vakt, context }) => {
   vakt.tillat.push(/Failed to load resource/, /internet|network|access control/i);
+  // The map beside the list (1440 px) may still be loading its worker when the network goes.
+  vakt.tillat.push(/Worker failed to load/);
   const d = les('normal');
   const s = await server(page, vakt, d);
   await page.clock.install({ time: new Date(NA_NORMAL) });

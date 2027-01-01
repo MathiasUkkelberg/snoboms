@@ -22,7 +22,7 @@ test('front page shows the answer, its danger and the permanent lines', async ({
   await expect(osm).toBeVisible();
   await expect(osm).toHaveAttribute('href', OSM_LENKE);
   await expect(page.locator('footer')).toContainText(data.varsom.kreditering);
-  await expect(page.locator('footer #kilder li')).toHaveCount(3);
+  await expect(page.locator('footer #kilder li')).toHaveCount(4);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'nb');
   expect(await overflyt(page)).toBeLessThanOrEqual(0);

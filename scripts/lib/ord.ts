@@ -7,7 +7,7 @@ export const FORBUDT = [
 
 /** Exact texts allowed for one key. Only the advisor adds lines (scripts/ord-tillatt.json). */
 export type Tillatt = Record<string, string[]>;
-export interface Tekstbit { tekst: string; nokkel: string | null; sitat: boolean; hvor: string }
+export interface Tekstbit { tekst: string; nokkel: string | null; sitat: boolean; hvor: string; felt?: string }
 
 export const ren = (t: string): string => t.normalize('NFC').replace(/\s+/g, ' ').trim();
 
@@ -16,8 +16,32 @@ export function forbudteOrd(tekst: string): string[] {
   return FORBUDT.filter((ord) => t.includes(ord));
 }
 
+/**
+ * Place names that hold a forbidden string inside a longer word ("Getryggen"). They are read from the `navn` field of the
+ * places and nowhere else. A name with a forbidden word standing by itself ("Trygg tur", "✓") is never exempt.
+ */
+export function navneunntak(steder: readonly { navn?: unknown }[]): string[] {
+  return steder.map((s) => (typeof s.navn === 'string' ? ren(s.navn) : '')).filter((navn) => {
+    const funn = forbudteOrd(navn);
+    const ordene = navn.toLowerCase().split(/[\s\-/(),.]+/);
+    return funn.length > 0 && funn.every((f) => ordene.some((o) => o.includes(f))) && !ordene.some((o) => (funn as string[]).includes(o));
+  });
+}
+
+/** The text without those exact names, each only where it stands as a whole word. Everything around them is still tested. */
+export function utenNavn(tekst: string, navn: readonly string[]): string {
+  return navn.reduce((t, n) => t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu'), ' '), ren(tekst));
+}
+
+const slugg = (navn: string): string =>
+  navn.toLowerCase().replaceAll('æ', 'ae').replace(/[øö]/g, 'o').replace(/[åä]/g, 'a').replace(/[^a-z0-9]+/g, '-');
+
+/** A place's `id` is its name as an address, so there the same names are taken out in that form. */
+export const utenStedsnavn = (felt: string | null | undefined, tekst: string, navn: readonly string[]): string =>
+  utenNavn(tekst, felt === 'id' ? navn.map(slugg) : navn);
+
 /** `sitater` are the official texts from varsom.json: the only thing an element with data-sitat may contain. */
-export function sjekkTekster(biter: Tekstbit[], tillatt: Tillatt, sitater: ReadonlySet<string> = new Set()): string[] {
+export function sjekkTekster(biter: Tekstbit[], tillatt: Tillatt, sitater: ReadonlySet<string> = new Set(), navn: readonly string[] = []): string[] {
   const feil: string[] = [];
   for (const b of biter) {
     const tekst = ren(b.tekst);
@@ -26,7 +50,7 @@ export function sjekkTekster(biter: Tekstbit[], tillatt: Tillatt, sitater: Reado
       continue;
     }
     if (b.nokkel && tillatt[b.nokkel]?.includes(tekst)) continue;
-    const funn = forbudteOrd(tekst);
+    const funn = forbudteOrd(utenStedsnavn(b.felt, tekst, navn));
     if (funn.length) feil.push(`${b.hvor}: ${funn.join(', ')} in "${tekst.slice(0, 80)}"`);
   }
   return feil;

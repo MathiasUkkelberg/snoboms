@@ -12,8 +12,9 @@ const valg = (navn) => (process.argv.includes(navn) ? process.argv[process.argv.
 const liste = JSON.parse(readFileSync(valg('--porter') ? resolve(valg('--porter')) : join(rot, 'scripts/porter.json'), 'utf8'));
 const { porter } = liste;
 const fase = process.argv.includes('--fase') ? Number(valg('--fase')) : liste.fase;
-if (!Number.isInteger(fase) || fase < 0 || (process.argv.includes('--fase') && !/^\d+$/.test(valg('--fase') ?? ''))) {
-  console.error('the phase must be a whole number, 0 or more');
+// 2.5 is the second half of Phase 2 (2b).
+if (!Number.isInteger(fase * 2) || fase < 0 || (process.argv.includes('--fase') && !/^\d+(\.5)?$/.test(valg('--fase') ?? ''))) {
+  console.error('the phase must be 0 or more, a whole or a half number');
   process.exit(2);
 }
 const kun = valg('--kun')?.split(',');

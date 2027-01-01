@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
+import { CELLE_FOR, CELLE_MANGLER, CELLE_MOT, celleRegion, SVERIGE } from '../web/src/contracts.ts';
 import { alleFiler } from './lib/filer.ts';
 import { lagSchema, SCHEMAFIL } from './schema.mjs';
 
@@ -17,9 +18,9 @@ if (readFileSync(SCHEMAFIL, 'utf8') !== lagSchema()) feil.push('schema/kontrakt.
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 ajv.addSchema(schema, 'k');
-const TYPER = { meta: 'Meta', prognose: 'Prognose', varsom: 'VarsomFil', obs: 'ObsFil', treff: 'Treff', celler: 'CellerMeta', profil: 'Profil', steder: 'Sted' };
+const TYPER = { meta: 'Meta', prognose: 'Prognose', varsom: 'VarsomFil', obs: 'ObsFil', treff: 'Treff', celler: 'CellerMeta', omrader: 'OmraderFil', profil: 'Profil', steder: 'Sted' };
 /** What a pipeline run must write. A missing treff.json would otherwise pass unnoticed. */
-const UTDATA = ['meta.json', 'steder.json', 'prognose.json', 'varsom.json', 'treff.json'];
+const UTDATA = ['meta.json', 'steder.json', 'prognose.json', 'varsom.json', 'treff.json', 'obs.json'];
 // A file of places is a list. contracts.ts has no root type for it, so it is read as Sted[].
 ajv.addSchema({ type: 'array', items: { $ref: 'k#/definitions/Sted' } }, 'stedliste');
 const validator = (type) => (type === 'Sted' ? ajv.getSchema('stedliste') : ajv.getSchema(`k#/definitions/${type}`));
@@ -74,6 +75,88 @@ function les(full) {
   return JSON.parse(readFileSync(full, 'utf8'));
 }
 
+// ── Terrain cells: celler.json, celler/<dato>.bin and celler-index.<versjon>.bin (contracts.ts) ──
+const VERSJON = /^[0-9a-f]{8}$/;
+/** Where the static index of a version may lie: beside the data (fixtures, offline runs), else with the web's files. */
+const INDEKSMAPPER = ['web/public/terreng', 'tests/fixtures/pipeline', 'tests/fixtures/web/normal'];
+const finnIndeks = (versjon, ved = []) =>
+  [...ved, ...INDEKSMAPPER.map((m) => join(rot, m))].map((m) => join(m, `celler-index.${versjon}.bin`)).find((f) => existsSync(f));
+
+/** The first byte that isn't a chance: 0-95, or 127 = missing, with bit 7 (rule 5) free. */
+const ulovligSjanse = (bytes) => bytes.findIndex((b) => (b & 127) > 95 && (b & 127) !== CELLE_MANGLER);
+
+/** Cells are optional in live data: a failed scan leaves out celler.json. The offline run and the fixtures demand it elsewhere. */
+function sjekkCeller(mappe, navn) {
+  const dagmappe = join(mappe, 'celler');
+  const filer = existsSync(dagmappe) ? alleFiler(dagmappe).sort() : [];
+  if (!existsSync(join(mappe, 'celler.json'))) {
+    if (filer.length) feil.push(`${navn}/celler/: day files without celler.json`);
+    return;
+  }
+  testet++;
+  try {
+    const m = les(join(mappe, 'celler.json'));
+    const meta = les(join(mappe, 'meta.json'));
+    const prognose = les(join(mappe, 'prognose.json'));
+    if (m.kjort !== meta.kjort) feil.push(`${navn}/celler.json: kjort ${m.kjort}, but meta.json says ${meta.kjort}`);
+    if (String(m.dager) !== String(prognose.dager)) feil.push(`${navn}/celler.json: dager differ from prognose.json`);
+    const ventet = m.dager.map((d) => `${d}.bin`).sort();
+    if (String(filer) !== String(ventet)) feil.push(`${navn}/celler/: holds ${filer.join(', ') || 'nothing'}, expected one file per day in dager`);
+    for (const fil of filer.filter((f) => ventet.includes(f))) {
+      testet++;
+      const bytes = readFileSync(join(dagmappe, fil));
+      if (bytes.length !== 2 * m.antall) {
+        feil.push(`${navn}/celler/${fil}: ${bytes.length} bytes, expected ${2 * m.antall}`);
+        continue;
+      }
+      const i = ulovligSjanse(bytes.subarray(0, m.antall));
+      if (i > -1) feil.push(`${navn}/celler/${fil}: cell ${i} has chance byte ${bytes[i]}`);
+      const g = bytes.subarray(m.antall).findIndex((b) => (b & 15) >= CELLE_FOR.length || b >> 4 >= CELLE_MOT.length);
+      if (g > -1) feil.push(`${navn}/celler/${fil}: cell ${g} has reason byte ${bytes[m.antall + g]}, a number outside CELLE_FOR or CELLE_MOT`);
+    }
+    if (!VERSJON.test(m.versjon)) {
+      feil.push(`${navn}/celler.json: versjon "${m.versjon}" is not 8 hex characters`);
+      return;
+    }
+    const indeks = finnIndeks(m.versjon, [mappe]);
+    if (!indeks) {
+      feil.push(`${navn}: no celler-index.${m.versjon}.bin for celler.json`);
+      return;
+    }
+    testet++;
+    const ix = readFileSync(indeks);
+    if (ix.length !== 9 * m.antall) {
+      feil.push(`${navn}: celler-index.${m.versjon}.bin is ${ix.length} bytes, expected ${9 * m.antall}`);
+      return;
+    }
+    const regioner = new Set([SVERIGE, ...les(join(mappe, 'varsom.json')).regioner.map((r) => r.id)]);
+    const ukjent = new Set();
+    for (let i = 0; i < m.antall; i++) {
+      if (i > 0 && ix.readUInt32LE(4 * i) <= ix.readUInt32LE(4 * i - 4)) { feil.push(`${navn}: the cell index is not ascending at cell ${i}`); break; }
+      const region = celleRegion(ix.readUInt16LE(6 * m.antall + 2 * i));
+      if (!regioner.has(region)) ukjent.add(region);
+    }
+    if (ukjent.size) feil.push(`${navn}: cells in regions that varsom.json doesn't have: ${[...ukjent].join(', ')}`);
+  } catch (e) {
+    feil.push(`${navn}/celler: ${e.message}`);
+  }
+}
+
+/** The cells of an archived day: <YYYY-MM-DD>.celler.<versjon>.bin beside the day's file, nine chance blocks. */
+function sjekkArkivCeller(full, dager) {
+  testet++;
+  const navn = full.replace(rot, '');
+  const m = /^(\d{4}-\d{2}-\d{2})\.celler\.([0-9a-f]{8})\.bin$/.exec(basename(full));
+  if (!m || basename(dirname(full)) !== m[1].slice(0, 4)) return void feil.push(`${navn}: should be <year>/<date>.celler.<versjon>.bin`);
+  const indeks = finnIndeks(m[2]);
+  if (!indeks) return void feil.push(`${navn}: no celler-index.${m[2]}.bin to count its cells by`);
+  const antall = statSync(indeks).size / 9;
+  const bytes = readFileSync(full);
+  if (bytes.length !== dager * antall) return void feil.push(`${navn}: ${bytes.length} bytes, expected ${dager} x ${antall}`);
+  const i = ulovligSjanse(bytes);
+  if (i > -1) feil.push(`${navn}: byte ${i} is ${bytes[i]}, not a chance`);
+}
+
 /** Validates every contract file under `mappe`. Returns the number of JSON files. */
 function sjekkMappe(mappe, navn) {
   if (!existsSync(mappe) || !statSync(mappe).isDirectory()) {
@@ -94,25 +177,12 @@ function sjekkMappe(mappe, navn) {
       } catch (e) {
         feil.push(`${navn}/${fil}: ${e.message}`);
       }
-    } else if (basename(fil) === 'celler.bin') {
+    } else if (fil.endsWith('.bin') && !/^(celler\/\d{4}-\d{2}-\d{2}|celler-index\.[0-9a-f]{8})\.bin$/.test(fil)) {
       testet++;
-      const meta = join(full, '..', 'celler.json');
-      if (!existsSync(meta)) { feil.push(`${navn}/${fil}: no celler.json beside it`); continue; }
-      const m = les(meta);
-      const ventet = m.antall * m.dager.length;
-      const bytes = readFileSync(full);
-      if (bytes.length !== ventet) feil.push(`${navn}/${fil}: ${bytes.length} bytes, expected ${ventet}`);
-      // contracts.ts: a chance is 0-95, 255 is missing data, everything between is an error
-      const ulovlig = bytes.findIndex((b) => b > 95 && b !== 255);
-      if (ulovlig > -1) feil.push(`${navn}/${fil}: byte ${ulovlig} is ${bytes[ulovlig]}, allowed are 0-95 and 255`);
-      const indeks = alleFiler(join(full, '..')).filter((f) => /^celler-index\..*\.bin$/.test(f));
-      for (const i of indeks) {
-        testet++;
-        const stoerrelse = statSync(join(full, '..', i)).size;
-        if (stoerrelse !== 16 * m.antall) feil.push(`${navn}/${i} beside ${fil}: ${stoerrelse} bytes, expected ${16 * m.antall}`);
-      }
+      feil.push(`${navn}/${fil}: a binary file the contract doesn't know`);
     }
   }
+  sjekkCeller(mappe, navn);
   if (antall === 0) feil.push(`${navn}: no JSON files`);
   return antall;
 }
@@ -133,7 +203,7 @@ function sjekkMerket(mappe, navn) {
   }
 }
 
-/** An ArkivDag file: the schema, the name and folder it has, and one value per day in every list. */
+/** An ArkivDag file: the schema, the name and folder it has, one value per day in every list, and its cells if any. */
 function sjekkArkiv(full) {
   const navn = full.replace(rot, '');
   testet++;
@@ -148,6 +218,9 @@ function sjekkArkiv(full) {
     if (basename(full) !== `${dato}.json` || basename(dirname(full)) !== dato.slice(0, 4)) feil.push(`${navn}: should be ${dato.slice(0, 4)}/${dato}.json`);
     if (dag.dager.length !== 9) feil.push(`${navn}: ${dag.dager.length} days, not 9`);
     if (!Object.keys(dag.steder).length) feil.push(`${navn}: no places`);
+    for (const fil of alleFiler(dirname(full))) {
+      if (fil.startsWith(`${dato}.celler.`) && fil.endsWith('.bin')) sjekkArkivCeller(join(dirname(full), fil), dag.dager.length);
+    }
     for (const [id, rad] of Object.entries(dag.steder)) {
       testet++;
       const skjev = Object.entries(rad).filter(([, v]) => Array.isArray(v) && v.length !== dag.dager.length).map(([k]) => k);
@@ -171,6 +244,9 @@ if (data || arkiv) {
   if (arkiv) sjekkArkiv(arkiv);
 } else {
   const fix = join(rot, 'tests/fixtures');
+  for (const fil of ['celler.json', 'obs.json']) {
+    if (!existsSync(join(fix, 'web/normal', fil))) feil.push(`web/normal/${fil} is missing, so nothing tests that format`);
+  }
   for (const m of ['web/normal', 'web/sikkerhet', 'web/rart']) {
     if (sjekkMappe(join(fix, m), m)) sjekkMerket(join(fix, m), m);
   }

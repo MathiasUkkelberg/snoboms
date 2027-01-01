@@ -7,14 +7,14 @@ import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 
 const TYPER: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webp': 'image/webp', '.bin': 'application/octet-stream',
 };
-const PAKKES = ['.html', '.js', '.css', '.json', '.svg'];
+const PAKKES = ['.html', '.js', '.mjs', '.css', '.json', '.svg'];
 
 export interface Tjener { url: string; sendt: { sti: string; byte: number }[]; lukk: () => Promise<void> }
 
-/** `data`: file name under data/ → content. With null, data/ is read from dist/ like everything else. */
+/** `data`: file name under data/ → content (bytes are sent as they are). With null, data/ is read from dist/ like everything else. */
 export async function tjener(dist: string, data: Record<string, unknown> | null): Promise<Tjener> {
   const rot = resolve(dist);
   const sendt: Tjener['sendt'] = [];
@@ -31,6 +31,7 @@ export async function tjener(dist: string, data: Record<string, unknown> | null)
     if (data && navn.startsWith('data/')) {
       const innhold = data[navn.slice('data/'.length)];
       if (innhold === undefined) return svar(404, 'text/plain', Buffer.from('no such file'), false);
+      if (innhold instanceof Uint8Array) return svar(200, TYPER['.bin']!, Buffer.from(innhold), false);
       return svar(200, TYPER['.json']!, Buffer.from(JSON.stringify(innhold)), true);
     }
     const fil = resolve(rot, navn);

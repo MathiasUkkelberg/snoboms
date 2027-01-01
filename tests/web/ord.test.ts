@@ -1,6 +1,6 @@
 // The word test itself (spec §9).
 import { describe, expect, test } from 'vitest';
-import { forbudteOrd, FORBUDT, sjekkTekster } from '../../scripts/lib/ord.ts';
+import { forbudteOrd, FORBUDT, navneunntak, sjekkTekster } from '../../scripts/lib/ord.ts';
 import type { Tekstbit } from '../../scripts/lib/ord.ts';
 import tillatt from '../../scripts/ord-tillatt.json' with { type: 'json' };
 
@@ -31,5 +31,31 @@ describe('word test', () => {
     expect(sjekkTekster([sitat], tillatt, new Set(['Stabile forhold.']))).toEqual([]);
     expect(sjekkTekster([sitat], tillatt)).toHaveLength(1);
     expect(sjekkTekster([bit('Noe annet', { sitat: true })], tillatt)).toHaveLength(1);
+  });
+});
+
+describe('place names', () => {
+  const navn = navneunntak([{ navn: 'Getryggen' }, { navn: 'Trygg tur' }, { navn: 'Trollheimen' }, { navn: '✓' }]);
+  const funn = (tekst: string) => sjekkTekster([bit(tekst)], tillatt, new Set(), navn);
+
+  test('a name that holds a forbidden string inside a word passes, alone and in the text about the place', () => {
+    expect(navn).toEqual(['Getryggen']);
+    expect(funn('Getryggen')).toEqual([]);
+    expect(funn('Getryggen (1382 moh.) er en mye brukt topptur.')).toEqual([]);
+  });
+
+  test('the rule is as strict for everything else', () => {
+    for (const tekst of ['Getryggen er trygg', 'Getryggen-turen er trygg', 'Tryggen', 'Getryggens side', 'Storgetryggen', 'getryggen', 'Trygg tur', '✓']) {
+      expect(funn(tekst), tekst).toHaveLength(1);
+    }
+    expect(sjekkTekster([bit('Getryggen')], tillatt)).toHaveLength(1);       // no list of places, no exception
+  });
+
+  test('the id of the place is its name too, but only in the field `id`', () => {
+    const id = (tekst: string, felt?: string) => sjekkTekster([bit(tekst, { felt })], tillatt, new Set(), navn);
+    expect(id('getryggen', 'id')).toEqual([]);
+    expect(id('getryggen-toppen', 'id')).toEqual([]);
+    expect(id('getryggen-trygg', 'id')).toHaveLength(1);
+    expect(id('getryggen', 'omtale')).toHaveLength(1);
   });
 });

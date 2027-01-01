@@ -5,8 +5,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { CELLE_FOR, CELLE_MANGLER, CELLE_MOT } from '../web/src/contracts.ts';
 import { alleFiler } from './lib/filer.ts';
 import { personlenke, sjekkDataLenker, strenger } from './lib/lenker.mjs';
+import { sjekkCellerNpz } from './lib/npz.mjs';
 
 const i = process.argv.indexOf('--rot');
 const d = process.argv.indexOf('--data');
@@ -19,6 +21,24 @@ const DOMENER = [
   'www.varsom.no', 'varsom.no', 'www.regobs.no', 'regobs.no', 'cache.kartverket.no', 'gis3.nve.no', 'www.yr.no', 'www.norgeskart.no',
   'lavinprognoser.se', 'www.lavinprognoser.se', 'www.openstreetmap.org', 'github.com', 'mathiasukkelberg.github.io', 'www.w3.org',
 ];
+/** More hosts for one file only: the sources of the town positions on the map. */
+const FILVERTER = [
+  [/^dist\/terreng\/byer\.json$/, ['ws.geonorge.no', 'www.wikidata.org']],
+  // Strings inside MapLibre, which is bundled with the map and nowhere else: its credit link, the link in its WebGL error and
+  // a made-up base for reading addresses. e2e:kart shows that none of them is ever asked for.
+  [/^dist\/assets\/Kart-[\w-]+\.js$/, ['maplibre.org', 'wiki.openstreetmap.org', 'maplibre.invalid']],
+];
+const tillatt = (fil, vert) => DOMENER.includes(vert) || FILVERTER.some(([m, verter]) => m.test(fil) && verter.includes(vert));
+/** The only archives that may be in the repo. Each is opened and checked member by member. */
+const NPZ = ['data-static/celler.npz', 'tests/fixtures/pipeline/celler.npz'];
+/** A day of terrain cells is numbers in the printable range, so the text scans would find addresses in it by chance. */
+const CELLEDAG = /(^|\/)celler\/\d{4}-\d{2}-\d{2}\.bin$/;
+/** Every byte is a chance (first half) or two reason numbers (second half). Nothing else fits in such a file. */
+function bareCeller(b) {
+  const n = b.length / 2;
+  return Number.isInteger(n) && b.subarray(0, n).every((x) => (x & 127) <= 95 || (x & 127) === CELLE_MANGLER) &&
+    b.subarray(n).every((x) => (x & 15) < CELLE_FOR.length && x >> 4 < CELLE_MOT.length);
+}
 const EPOST = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EPOST_BINAER = /[A-Za-z0-9._%+-]{3,}@[A-Za-z0-9-]{3,}(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EPOST_GREI = /@users\.noreply\.github\.com$|\.(?:png|jpe?g|svg|webp|woff2?)$/i;
@@ -33,7 +53,15 @@ const filer = existsSync(rot) ? alleFiler(rot, bareData ? [] : HOPP) : [];
 for (const fil of filer) {
   let bytes = readFileSync(join(rot, fil));
   let navn = fil;
+  if (!bareData && NPZ.includes(fil)) {
+    feil.push(...sjekkCellerNpz(bytes).map((f) => `${fil}: ${f}`));
+    continue;
+  }
   if (/\.(zip|npz|tar|tgz|bz2|xz|7z)$/i.test(fil)) { feil.push(`${fil}: archive, its content can't be checked`); continue; }
+  if (CELLEDAG.test(fil)) {
+    if (!bareCeller(bytes)) feil.push(`${fil}: holds something other than chances and reason numbers`);
+    continue;
+  }
   if (fil.endsWith('.gz')) {
     try {
       bytes = gunzipSync(bytes);
@@ -82,7 +110,7 @@ for (const fil of filer) {
       ...tekst.matchAll(/(?:src|href)\s*=\s*["']\/\/([A-Za-z0-9.-]+)/g),
       ...tekst.matchAll(/url\(\s*["']?\/\/([A-Za-z0-9.-]+)/g),
     ].map((m) => m[1].toLowerCase());
-    for (const vert of new Set(verter)) if (!DOMENER.includes(vert)) feil.push(`${fil}: unknown domain ${vert}`);
+    for (const vert of new Set(verter)) if (!tillatt(fil, vert)) feil.push(`${fil}: unknown domain ${vert}`);
   }
 }
 if (bareData && !filer.length) feil.push(`${rot}: no data to check`);

@@ -43,13 +43,16 @@ lagre() {
     fi
     return
   fi
-  # Exactly one new day file and nothing else.
-  if [ "$endret" != "?? $fil" ]; then
-    printf '::error::expected only a new %s in the archive, got:\n%s\n' "$fil" "$endret" >&2
+  # Exactly one new day file, at most one new file with that day's terrain cells beside it, and nothing else.
+  local celler monster="^\?\? ${dato:0:4}/$dato\.celler\.[0-9a-f]{8}\.bin$"
+  celler=$(grep -E "$monster" <<<"$endret" || true)
+  if [ "$(grep -vE "$monster" <<<"$endret" || true)" != "?? $fil" ] || [ "$(grep -c . <<<"$celler" || true)" -gt 1 ]; then
+    printf '::error::expected only a new %s, and its cells, in the archive, got:\n%s\n' "$fil" "$endret" >&2
     exit 1
   fi
+  celler=${celler#?? }
   node scripts/check-kontrakt.mjs --arkiv ".arkiv/$fil"
-  git -C .arkiv add -- "$fil"
+  git -C .arkiv add -- "$fil" ${celler:+"$celler"}
   if [ "$(git -C .arkiv log -1 --format=%s)" != "$FRO" ]; then foreldre=(-p "$(git -C .arkiv rev-parse HEAD)"); fi
   tre=$(git -C .arkiv write-tree)
   ny=$(git commit-tree "$tre" ${foreldre[@]+"${foreldre[@]}"} -m "Archive $dato")
@@ -58,7 +61,7 @@ lagre() {
   else
     git push --quiet origin "$ny:refs/heads/arkiv"
   fi
-  echo "committed $fil to branch arkiv as $ny"
+  echo "committed $fil${celler:+ and $celler} to branch arkiv as $ny"
 }
 
 case "${1:-}" in

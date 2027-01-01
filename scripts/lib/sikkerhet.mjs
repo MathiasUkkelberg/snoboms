@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { strenger } from './lenker.mjs';
-import { forbudteOrd } from './ord.ts';
+import { forbudteOrd, navneunntak, utenStedsnavn } from './ord.ts';
 
 const NEI = (hvorforIkke) => ({ rangert: false, hvorforIkke });
 const JA = (faktor) => ({ rangert: true, faktor });
@@ -131,7 +131,7 @@ export function sjekkSikkerhet(mappe) {
     }
     for (const [nokkel, tekst] of strenger(innhold)) {
       if (nokkel === 'url' || nokkel === 'lenke' || nokkel === 'anlegg') continue;
-      const funn = forbudteOrd(tekst);
+      const funn = forbudteOrd(utenStedsnavn(nokkel, tekst, navneunntak(steder)));
       if (funn.length) feil.push(`${navn}.json "${nokkel}": ${funn.join(', ')} in "${tekst.slice(0, 80)}"`);
     }
   }

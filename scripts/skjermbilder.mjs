@@ -1,9 +1,11 @@
 // Screenshots of the built page for the review: `node scripts/skjermbilder.mjs <out dir>`. Three sizes, light and dark,
 // with saved and made-up data. `--live` shows dist/data/ as it was built, with the real clock. Not a gate.
+// Pictures named `syntetisk` draw invented chances over the real cells: they show the map, not any snow.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { fulltSkann, medRegioner } from './lib/skann.ts';
 import { tjener } from './lib/tjener.ts';
 
 const rot = fileURLToPath(new URL('..', import.meta.url));
@@ -27,9 +29,55 @@ const syntetisk = (...ider) => {
 };
 
 const NORMAL = '2026-12-31T16:00:00Z';
+/** The normal set over the full-size scan. `farer` gives the regions these warnings in turn. */
+const medKart = (farer, skann = true) => () => {
+  const d = les('normal');
+  const s = fulltSkann(join(rot, 'dist'), d['meta.json'].kjort, d['prognose.json'].dager);
+  d['varsom.json'] = medRegioner(d['varsom.json'], s.regioner);
+  if (farer) {
+    d['varsom.json'] = structuredClone(d['varsom.json']);
+    d['varsom.json'].regioner.forEach((r, i) => r.dager.forEach((dag) => Object.assign(dag.fare, farer[i % farer.length])));
+  }
+  return { ...d, 'obs.json': { ...json('normal/obs.json'), kjort: d['meta.json'].kjort }, ...(skann ? s.filer : {}) };
+};
+const utstedt = (niva) => ({ status: 'varslet', niva, publisert: '2026-12-31T14:36:39Z' });
+const FARER = [utstedt(2), utstedt(3), utstedt(4), { status: 'ikke-vurdert', niva: null, publisert: null }];
+const kartet = async (side) => {
+  await side.locator('.kart[data-snolag] .maplibregl-canvas').waitFor();
+  await side.waitForTimeout(2500);
+  await side.locator('.kart-ramme').evaluate((e) => e.scrollIntoView());
+};
+const innZoomet = async (side) => {
+  await kartet(side);
+  for (let i = 0; i < 4; i++) {
+    await side.getByRole('button', { name: 'Zoom inn' }).click();
+    await side.waitForTimeout(600);
+  }
+  await side.waitForTimeout(1500);
+};
+const trykket = async (side) => {
+  await kartet(side);
+  // A spot where the map itself is on top: not a place, a badge or a button.
+  await side.locator('.kart-flate').scrollIntoViewIfNeeded();
+  const punkter = await side.$eval('.kart-flate', (f) => {
+    const r = f.getBoundingClientRect(), ut = [];
+    for (const dy of [0.5, 0.6, 0.4, 0.7, 0.3]) {
+      for (const dx of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+        if (document.elementFromPoint(r.x + r.width * dx, r.y + r.height * dy)?.matches('canvas')) ut.push({ x: r.width * dx, y: r.height * dy });
+      }
+    }
+    return ut;
+  });
+  for (const position of punkter) {
+    await side.locator('.kart-flate').click({ position, force: true });
+    await side.waitForTimeout(200);
+    if (await side.locator('.rutepanel .sjanse-tall').count()) break;
+  }
+  await side.locator('.rutepanel').first().evaluate((e) => e.scrollIntoView());
+};
 const SYNT = '2026-12-31T12:00:00Z';
 const bratte = async (side) => {
-  await side.getByRole('switch').click();
+  await side.getByRole('switch', { name: /^Vis bratte turer/ }).click();
   await side.locator('section[aria-labelledby="bratte"]').evaluate((e) => e.scrollIntoView());
 };
 const STORRELSER = [[375, 667], [390, 844], [1440, 900]];
@@ -59,6 +107,13 @@ const BILDER = live
         },
       },
       { navn: 'ingen-data', data: () => ({}), na: NORMAL, ...TELEFON },
+      { navn: 'kart-syntetisk', data: medKart(), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...ALLE },
+      { navn: 'kart-faregrader-syntetisk', data: medKart(FARER), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
+      { navn: 'kart-zoomet-syntetisk', data: medKart(), na: NORMAL, sti: '?vis=kart', gjor: innZoomet, ...TELEFON },
+      { navn: 'kart-trykk-syntetisk', data: medKart([utstedt(2)]), na: NORMAL, sti: '?vis=kart', gjor: trykket, ...TELEFON, hele: true },
+      { navn: 'kart-13t-syntetisk', data: medKart(), na: '2027-01-01T04:45:00Z', sti: '?vis=kart', gjor: kartet, ...TELEFON },
+      { navn: 'kart-31t-syntetisk', data: medKart(), na: '2027-01-01T22:45:00Z', sti: '?vis=kart', gjor: kartet, ...TELEFON },
+      { navn: 'kart-ikke-klar', data: medKart(null, false), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
     ];
 
 const nettleser = await chromium.launch();
@@ -73,7 +128,7 @@ try {
         });
         const side = await kontekst.newPage();
         if (!live) await side.clock.install({ time: new Date(b.na) });
-        await side.goto(t.url, { waitUntil: 'networkidle' });
+        await side.goto(`${t.url}${b.sti ?? ''}`, { waitUntil: 'networkidle' });
         await side.locator(b.navn === 'ingen-data' ? '.feil' : '.forside').waitFor();
         await b.gjor?.(side);
         await side.screenshot({ path: join(ut, `${b.navn}-${bredde}-${tema === 'light' ? 'lys' : 'mork'}.png`), fullPage: b.hele ?? false });

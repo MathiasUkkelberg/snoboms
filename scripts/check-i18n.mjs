@@ -53,7 +53,11 @@ const MONSTRE = {
   '`varsel.${}`': med('varsel.', ['arsak', 'sannsynlighet', 'utloser', 'storrelse', 'utbredelse']),
   '`stripe.${}`': med('stripe.', verdier('Lag')),
   // Sources the interface names. Kilder.tsx skips a source it has no text for, so these three must be here in phase 1.
-  '`kilder.${}`': med('kilder.', ['nve-gts', 'ecmwf', 'varsom']),
+  '`kilder.${}`': med('kilder.', ['nve-gts', 'ecmwf', 'varsom', 'regobs']),
+  // The map: notices (Kartmelding handles gammel and skjul before this key), ratings from Regobs, and "Liste | Kart".
+  '`kart.${}`': med('kart.', ['laster', 'ikkeKlar', 'utenWebgl', 'blandet', 'feil']),
+  '`fore.${}`': med('fore.', tall(1, 5)),
+  '`vis.${}`': med('vis.', ['liste', 'kart']),
 };
 /** A variable as the key: allowed only where the values it can hold are collected some other way. */
 const VARIABLER = new Set([
