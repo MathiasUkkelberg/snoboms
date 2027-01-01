@@ -85,6 +85,11 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
     settTilKartet({});
     settArkIFlyt(true);
   };
+  // The card under the map has no id. WebKit follows a link to a place (#id) to a new card with that id too, some time
+  // after the tap, and holds the page there with the map out of sight. Before the scroll below, which lays the page out.
+  useLayoutEffect(() => {
+    document.querySelector('.kartark article')?.removeAttribute('id');
+  });
   useLayoutEffect(() => {
     if (tilKartet) document.querySelector('.visvelger')?.scrollIntoView({ block: 'start' });
   }, [tilKartet]);
@@ -107,10 +112,11 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
 
   useEffect(() => {
     if (!fraKart) return;
-    const kortet = document.getElementById(fraKart.id);
-    const ark = kortet?.closest('.kartark');
+    // The card under the map on a phone, otherwise the one in the list.
+    const ark = document.querySelector('.kartark');
     // On a phone with the card as a sheet over the bottom of the screen, the map goes to the top above it.
-    const mal = ark && getComputedStyle(ark).position === 'sticky' ? document.querySelector('.kart-ramme') : (ark ?? kortet);
+    const mal = ark && getComputedStyle(ark).position === 'sticky' ? document.querySelector('.kart-ramme')
+      : (ark ?? document.getElementById(fraKart.id));
     mal?.scrollIntoView({ block: 'start' });
   }, [fraKart]);
 

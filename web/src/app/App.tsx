@@ -108,9 +108,8 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   // A shared link to a place: the card doesn't exist until the data has arrived.
   useEffect(() => {
     if (!data || !location.hash) return;
-    const kortet = document.getElementById(location.hash.slice(1));
-    // The map's sheet is on screen already, and scrolling inside it would hide its close button.
-    if (kortet && !kortet.closest('.kartark')) kortet.scrollIntoView();
+    // Only a card in the list has the id: the map's sheet is on screen already.
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [data]);
 
   if (tilstand.slag === 'feil') {
