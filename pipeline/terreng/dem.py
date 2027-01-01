@@ -64,7 +64,14 @@ class Rute:
         return (self.x0 + self.r * (np.arange(kol) + 0.5))[None, :], (self.y1 - self.r * (np.arange(rad) + 0.5))[:, None]
 
 
-def glo30(x: float, y: float, halv: float, r: float = 25.0) -> Rute:
+def glo30_ruter() -> set[str]:
+    """Names of every 1 x 1 degree tile that exists. A tile that isn't listed is open sea."""
+    navn = set(hent(GLO30.split("/{n}")[0] + "/tileList.txt").text.split())
+    assert len(navn) > 20_000, "GLO-30's tile list looks incomplete"
+    return navn
+
+
+def glo30(x: float, y: float, halv: float, r: float = 25.0, finnes: set[str] | None = None) -> Rute:
     """GLO-30 around (x, y), +-halv metres, resampled bilinearly to r metres. Full resolution, never an overview."""
     import rasterio
     from rasterio.transform import from_origin
@@ -89,6 +96,9 @@ def glo30(x: float, y: float, halv: float, r: float = 25.0) -> Rute:
             fra_k, til_k = max(k0, a * PX_LAT + 1), min(k1, (a + 1) * PX_LAT)
             fra_c, til_c = max(c0, b * PX_LON), min(c1, (b + 1) * PX_LON - 1)
             if fra_k > til_k or fra_c > til_c:
+                continue
+            if finnes is not None and navn not in finnes:                    # open sea: there is no tile
+                mosaikk[k1 - til_k: k1 - fra_k + 1, fra_c - c0: til_c - c0 + 1] = 0.0
                 continue
             vindu = Window(fra_c - b * PX_LON, (a + 1) * PX_LAT - til_k, til_c - fra_c + 1, til_k - fra_k + 1)
             for forsok in range(3):

@@ -7,8 +7,6 @@ Definition of the skiable terrain of a place (kept from the prototype's grid sca
 """
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pipeline.terreng.dem import TIL_UTM, Rute
@@ -19,12 +17,12 @@ RADIUS = 1500.0
 KLASSER = ((18, 25), (25, 30), (30, 35), (35, 42))             # steepness classes, degrees (kept in grunnlag.json)
 
 
-def nordavvik(lat: float, lon: float) -> float:
+def nordavvik(lat, lon):
     """Bearing of TRUE north in the UTM33 grid, degrees clockwise from grid north (grid convergence).
-    Several degrees at the edges of our area: enough to move hectares between direction sectors."""
+    Several degrees at the edges of our area: enough to move hectares between direction sectors. Takes arrays too."""
     x0, y0 = TIL_UTM.transform(lon, lat)
-    x1, y1 = TIL_UTM.transform(lon, lat + 0.001)
-    return math.degrees(math.atan2(x1 - x0, y1 - y0))
+    x1, y1 = TIL_UTM.transform(lon, np.asarray(lat) + 0.001)
+    return np.degrees(np.arctan2(x1 - np.asarray(x0), y1 - np.asarray(y0)))
 
 
 def helning_retning(z: np.ndarray, r: float, avvik: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
