@@ -2718,8 +2718,8 @@
    }
   },
   "omtale": {
-   "nb": "Rasletinden (2105 moh.) er en mye brukt vårtur fra Valdresflya, oppgitt som KAST 1. Østsiden mot Valdresflya har også brattere skålformer med klippepartier, der det har gått snøskred med skiløpere.",
-   "en": "Rasletinden (2105 m) is a popular spring tour from Valdresflya, rated KAST 1. The east side towards Valdresflya also has steeper bowls with cliffs, where an avalanche has caught skiers."
+   "nb": "Rasletinden (2105 moh.) er en mye brukt vårtur fra Valdresflya. Østsiden mot Valdresflya har bratte skålformer med klippepartier, der det har gått snøskred med skiløpere.",
+   "en": "Rasletinden (2105 m) is a popular spring tour from Valdresflya. The east side towards Valdresflya has steep bowls with cliffs, where an avalanche has caught skiers."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -3630,8 +3630,8 @@
    }
   },
   "omtale": {
-   "nb": "Ruten (1040 moh.) er det høyeste fjellet i Hemne og en mye brukt skitur. Ut.no oppgir KAST 1 for turen fra Kårøyan, men en flanke rett under toppen mot sør og sør-sørvest er tidvis brattere enn 30 grader.",
-   "en": "Ruten (1040 m) is the highest mountain in Hemne and a popular ski tour. UT.no rates the tour from Kårøyan KAST 1, but a south to south-west flank just below the summit is at times steeper than 30 degrees."
+   "nb": "Ruten (1040 moh.) er det høyeste fjellet i Hemne og en mye brukt skitur. Turen går fra Kårøyan. En flanke rett under toppen mot sør og sør-sørvest er tidvis brattere enn 30 grader.",
+   "en": "Ruten (1040 m) is the highest mountain in Hemne and a popular ski tour. The tour starts at Kårøyan. A south to south-west flank just below the summit is at times steeper than 30 degrees."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -3774,8 +3774,8 @@
    }
   },
   "omtale": {
-   "nb": "Vassfjellet (710 moh.) er en kort topptur like sør for Trondheim, med sesong november til april. Normalruta fra Skjøla regnes som enkelt terreng, og det går også en merket toppturløype fra Vassfjellet Vinterpark.",
-   "en": "Vassfjellet (710 m) is a short summit tour just south of Trondheim, in season November to April. The normal route from Skjøla is rated simple terrain, and there is also a marked touring trail from Vassfjellet Vinterpark."
+   "nb": "Vassfjellet (710 moh.) er en kort topptur like sør for Trondheim, med sesong november til april. Det går også en merket toppturløype fra Vassfjellet Vinterpark, men ifølge Ut.no er det bratte heng langs den, og kjører du dem, må du kunne vurdere skredfaren.",
+   "en": "Vassfjellet (710 m) is a short summit tour just south of Trondheim, in season November to April. There is also a marked touring trail from Vassfjellet Vinterpark, but according to Ut.no there are steep slopes along it, and anyone skiing them must be able to judge the avalanche danger."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -3831,7 +3831,7 @@
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.25983,10.35406,63.26383,10.35806&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "ilfjellet",
@@ -3900,8 +3900,8 @@
    }
   },
   "omtale": {
-   "nb": "Reinsfjellet i Gjemnes har en stor TV-mast på toppen og brukes som turmål både sommer og vinter. Morotur anbefaler fjellet tidlig i sesongen og advarer om fare for isfall nær masta.",
-   "en": "Reinsfjellet in Gjemnes has a large TV mast on the summit and is used both summer and winter. Morotur recommends the mountain early in the season and warns of falling ice near the mast."
+   "nb": "Reinsfjellet i Gjemnes har en stor TV-mast på toppen og brukes som turmål både sommer og vinter. Morotur advarer om fare for isfall nær masta.",
+   "en": "Reinsfjellet in Gjemnes has a large TV mast on the summit and is used both summer and winter. Morotur warns of falling ice near the mast."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -5299,8 +5299,8 @@
    }
   },
   "omtale": {
-   "nb": "Rensfjellet (941 moh.) er en lang, middels krevende skitur fra Håen. Terrenget regnes som enkelt, men det finnes korte bratte heng.",
-   "en": "Rensfjellet (941 m) is a long, moderately demanding ski tour from Håen. The terrain is rated simple, though there are short steep slopes."
+   "nb": "Rensfjellet (941 moh.) er en lang, middels krevende skitur fra Håen. Ifølge Ut.no finnes det bratte enkeltheng som er høye nok til at det kan gå skred.",
+   "en": "Rensfjellet (941 m) is a long, moderately demanding ski tour from Håen. According to Ut.no there are single steep slopes big enough to avalanche."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -5344,7 +5344,7 @@
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.14014,10.71983,63.14414,10.72383&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "geittinden",
@@ -5913,8 +5913,8 @@
    }
   },
   "omtale": {
-   "nb": "Gråkallen (552 moh.) i Bymarka er en kort skitur fra Tømmerdalstorget med sesong november til mars. Terrenget regnes som enkelt, men det har korte bratte heng.",
-   "en": "Gråkallen (552 m) in Bymarka is a short ski tour from Tømmerdalstorget, in season November to March. The terrain is rated simple, but it has short steep slopes."
+   "nb": "Gråkallen (552 moh.) i Bymarka er en kort skitur fra Tømmerdalstorget med sesong november til mars. Ifølge Ut.no finnes det bratte enkeltheng som er høye nok til at det kan gå skred.",
+   "en": "Gråkallen (552 m) in Bymarka is a short ski tour from Tømmerdalstorget, in season November to March. According to Ut.no there are single steep slopes big enough to avalanche."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -5993,7 +5993,7 @@
     "url": "https://faktaark.naturbase.no/?id=VV00001462"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "mannfjellet",
@@ -6014,8 +6014,8 @@
    }
   },
   "omtale": {
-   "nb": "Mannfjellet (1043 moh.) i Meråker er en middels krevende skitur som brukes gjennom vinteren. Terrenget regnes som enkelt, men fra om lag 800 moh. blir det brattere, med heng over 30 grader.",
-   "en": "Mannfjellet (1043 m) in Meråker is a moderately demanding ski tour used through the winter. The terrain is rated simple, but it gets steeper from about 800 m, with slopes over 30 degrees."
+   "nb": "Mannfjellet (1043 moh.) i Meråker er en middels krevende skitur som brukes gjennom vinteren. Fra om lag 800 moh. blir det brattere, med heng over 30 grader, og ifølge Ut.no er det skredterreng øst for toppen.",
+   "en": "Mannfjellet (1043 m) in Meråker is a moderately demanding ski tour used through the winter. It gets steeper from about 800 m, with slopes over 30 degrees, and according to Ut.no there is avalanche terrain east of the summit."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -6083,7 +6083,7 @@
     "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=330772&y=7031083&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "storhaugen",
@@ -6964,8 +6964,8 @@
    }
   },
   "omtale": {
-   "nb": "Melshornet over Volda og Ørsta gås mye på ski gjennom hele vinteren. Oppstigningen fra Krøvelseidet er under 25 grader, men terrenget mot Grøthornet er brattere og kan gå i skred.",
-   "en": "Melshornet above Volda and Ørsta is skied a lot all winter. The ascent from Krøvelseidet is below 25 degrees, but the terrain towards Grøthornet is steeper and can avalanche."
+   "nb": "Melshornet over Volda og Ørsta gås mye på ski gjennom hele vinteren. Oppstigningen går fra Krøvelseidet. Terrenget mot Grøthornet er bratt og kan gå i skred.",
+   "en": "Melshornet above Volda and Ørsta is skied a lot all winter. The ascent starts at Krøvelseidet. The terrain towards Grøthornet is steep and can avalanche."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7300,8 +7300,8 @@
    }
   },
   "omtale": {
-   "nb": "Storlien skiområde har et eget område for offpistkjøring i den vestlige delen, som er best etter et godt snøfall. Det går også en merket rute for toppturski fra Westliften mot Ernstkumlet.",
-   "en": "The Storlien ski area has a separate off-piste section in its western part, best after a good snowfall. There is also a marked ski touring route from Westliften towards Ernstkumlet."
+   "nb": "Storlien skiområde har et eget område for offpistkjøring i den vestlige delen. Det går også en merket rute for toppturski fra Westliften mot Ernstkumlet.",
+   "en": "The Storlien ski area has a separate off-piste section in its western part. There is also a marked ski touring route from Westliften towards Ernstkumlet."
   },
   "anlegg": "https://are.se/uppleva-och-gora/natur-och-friluftsliv/alpin-skidakning/skidakning-i-storlien",
   "vinterstengt": null,
@@ -7464,8 +7464,8 @@
    }
   },
   "omtale": {
-   "nb": "Tarløysa (1086 moh.) i Romsdalen er en mye brukt skitur fra Nysetra. Fri Flyt oppgir KAST 1, men det siste partiet beskrives også som bratt, og østsiden av ryggen har store skavler og en høy, bratt vegg.",
-   "en": "Tarløysa (1086 m) in Romsdal is a popular ski tour from Nysetra. Fri Flyt rates it KAST 1, but the last section is also described as steep, and the east side of the ridge has large cornices above a high, steep face."
+   "nb": "Tarløysa (1086 moh.) i Romsdalen er en mye brukt skitur fra Nysetra. Det siste partiet beskrives som bratt, og østsiden av ryggen har store skavler og en høy, bratt vegg.",
+   "en": "Tarløysa (1086 m) in Romsdal is a popular ski tour from Nysetra. The last section is described as steep, and the east side of the ridge has large cornices above a high, steep face."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7590,8 +7590,8 @@
    }
   },
   "omtale": {
-   "nb": "Storviglen (1561 moh.) er den høyeste toppen i Femundsmarka og gås på ski fra Feragen. Turen er lang og krever god form, selv om terrenget regnes som enkelt (KAST 1). Høyt oppe kan det være hardt og skavlete føre.",
-   "en": "Storviglen (1561 m) is the highest summit in Femundsmarka and is skied from Feragen. The tour is long and demands good fitness, although the terrain is rated simple (KAST 1). Higher up the snow is often hard and wind-packed, with cornices."
+   "nb": "Storviglen (1561 moh.) er den høyeste toppen i Femundsmarka og gås på ski fra Feragen. Turen er lang og krever god form. Høyt oppe kan det være hardt og skavlete føre.",
+   "en": "Storviglen (1561 m) is the highest summit in Femundsmarka and is skied from Feragen. The tour is long and demands good fitness. Higher up the snow is often hard and wind-packed, with cornices."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7691,8 +7691,8 @@
    }
   },
   "omtale": {
-   "nb": "Kråkfjellet (817 moh.) sør for Selbusjøen gås på ski fra desember til april. Turen fra Brøttem har KAST 1, enkelt terreng, men den er lang: rundt 15 km hver vei. Det finnes også brattere partier i terrenget.",
-   "en": "Kråkfjellet (817 m) south of Selbusjøen is skied from December to April. The tour from Brøttem is rated KAST 1, simple terrain, but it is long: about 15 km each way. There are also steeper sections in the terrain."
+   "nb": "Kråkfjellet (817 moh.) sør for Selbusjøen gås på ski fra desember til april. Turen fra Brøttem er lang: rundt 15 km hver vei. Ifølge Ut.no finnes det skredutsatte enkeltheng ved ruta.",
+   "en": "Kråkfjellet (817 m) south of Selbusjøen is skied from December to April. The tour from Brøttem is long: about 15 km each way. According to Ut.no there are single avalanche-prone slopes along the route."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7740,7 +7740,7 @@
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=63.16117,10.63036,63.16517,10.63436&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "roksdalskammen",
@@ -7761,8 +7761,8 @@
    }
   },
   "omtale": {
-   "nb": "Roksdalskammen (1590 moh.) vest for Oppdal er en lang skitur med rundt 1000 høydemeter. Fri Flyt oppgir KAST 1 og under 25 grader på den enkleste veien. Det er meldt om skred ned mot elva Svorunda, og det kan henge skavler langs ryggen.",
-   "en": "Roksdalskammen (1590 m) west of Oppdal is a long ski tour with about 1000 m of ascent. Fri Flyt rates the easiest way KAST 1, under 25 degrees. Avalanches have been reported towards the Svorunda river, and cornices can hang along the ridge."
+   "nb": "Roksdalskammen (1590 moh.) vest for Oppdal er en lang skitur med rundt 1000 høydemeter. Fri Flyt nevner et kort parti opp mot 40 grader sør for toppen. Det er meldt om skred ned mot elva Svorunda, og det kan henge skavler langs ryggen.",
+   "en": "Roksdalskammen (1590 m) west of Oppdal is a long ski tour with about 1000 m of ascent. Fri Flyt mentions a short section of up to 40 degrees south of the summit. Avalanches have been reported towards the Svorunda river, and cornices can hang along the ridge."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7822,7 +7822,7 @@
     "url": "https://faktaark.naturbase.no/?id=VV00000745"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "storhesten",
@@ -7843,8 +7843,8 @@
    }
   },
   "omtale": {
-   "nb": "Storhesten (1023 moh.) over Vengedalen er en kort skitur med rundt 650 høydemeter. Fri Flyt oppgir KAST 1 og 25 grader på det bratteste for den beskrevne ruta. Toppryggen er vindutsatt.",
-   "en": "Storhesten (1023 m) above Vengedalen is a short ski tour with about 650 m of ascent. Fri Flyt rates the described route KAST 1, at most 25 degrees. The summit ridge is exposed to wind."
+   "nb": "Storhesten (1023 moh.) over Vengedalen er en kort skitur med rundt 650 høydemeter. Toppryggen er vindutsatt, og Fri Flyt knytter skredfare til en brattere side.",
+   "en": "Storhesten (1023 m) above Vengedalen is a short ski tour with about 650 m of ascent. The summit ridge is exposed to wind, and Fri Flyt links a steeper side to avalanche danger."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7900,7 +7900,7 @@
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.54563,7.79413,62.54963,7.79813&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "jolifjellet",
@@ -7921,8 +7921,8 @@
    }
   },
   "omtale": {
-   "nb": "Jolifjellet (766 moh.) i Orkland er en kort skitur med KAST 1, enkelt terreng. Det finnes noen korte partier brattere enn 30 grader. Langs ryggen nord for ruta er det et stup.",
-   "en": "Jolifjellet (766 m) in Orkland is a short ski tour rated KAST 1, simple terrain. There are a few short sections steeper than 30 degrees. There is a drop along the ridge north of the route."
+   "nb": "Jolifjellet (766 moh.) i Orkland er en kort skitur. Det finnes noen korte partier brattere enn 30 grader. Langs ryggen nord for ruta er det et stup.",
+   "en": "Jolifjellet (766 m) in Orkland is a short ski tour. There are a few short sections steeper than 30 degrees. There is a drop along the ridge north of the route."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -7999,8 +7999,8 @@
    }
   },
   "omtale": {
-   "nb": "Kaldtinden (1115 moh.) over Måndalen er et mye brukt skifjell med rundt 1000 høydemeter. Fri Flyt oppgir KAST 1 og under 30 grader for den beskrevne ruta, men en annen kilde beskriver en kvass egg like før toppen.",
-   "en": "Kaldtinden (1115 m) above Måndalen is a popular ski mountain with about 1000 m of ascent. Fri Flyt rates the described route KAST 1, under 30 degrees, but another source describes a sharp ridge just below the summit."
+   "nb": "Kaldtinden (1115 moh.) over Måndalen er et mye brukt skifjell med rundt 1000 høydemeter. En kilde beskriver en kvass egg like før toppen.",
+   "en": "Kaldtinden (1115 m) above Måndalen is a popular ski mountain with about 1000 m of ascent. One source describes a sharp ridge just below the summit."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8085,8 +8085,8 @@
    }
   },
   "omtale": {
-   "nb": "Nonshøa i Skaret i Oppdal er en kort skitur. Fri Flyt oppgir KAST 1 og under 30 grader på det bratteste.",
-   "en": "Nonshøa in Skaret, Oppdal, is a short ski tour. Fri Flyt rates it KAST 1, with the steepest point under 30 degrees."
+   "nb": "Nonshøa i Skaret i Oppdal er en kort skitur. Ifølge Fri Flyt kan sørsiden være skredutsatt, og nordsiden er bratt og krevende.",
+   "en": "Nonshøa in Skaret, Oppdal, is a short ski tour. According to Fri Flyt, the south side can be exposed to avalanches, and the north side is steep and demanding."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8146,7 +8146,7 @@
     "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=220824&y=6965659&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "hogenibba",
@@ -8249,8 +8249,8 @@
    }
   },
   "omtale": {
-   "nb": "Toppen (1251 moh.) er en skitur fra Bjorli, sesong desember til april. Fri Flyt oppgir KAST 1 og under 25 grader for den beskrevne ruta. Vest for den er det brattere, og toppen er værutsatt.",
-   "en": "Toppen (1251 m) is a ski tour from Bjorli, in season from December to April. Fri Flyt rates the described route KAST 1, under 25 degrees. It is steeper to the west, and the summit is exposed to the weather."
+   "nb": "Toppen (1251 moh.) er en skitur fra Bjorli, sesong desember til april. Terrenget mot vest er bratt, og toppen er værutsatt.",
+   "en": "Toppen (1251 m) is a ski tour from Bjorli, in season from December to April. The terrain to the west is steep, and the summit is exposed to the weather."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8331,8 +8331,8 @@
    }
   },
   "omtale": {
-   "nb": "Skarven (1100 moh.) i Innfjorden, ofte kalt Innfjordsskarven, er et mye brukt skifjell. Fri Flyt oppgir KAST 1 og under 30 grader for den beskrevne ruta. Omkring finnes brattere partier.",
-   "en": "Skarven (1100 m) in Innfjorden, often called Innfjordsskarven, is a popular ski mountain. Fri Flyt rates it KAST 1, under 30 degrees for the described route. There are steeper sections around it."
+   "nb": "Skarven (1100 moh.) i Innfjorden, ofte kalt Innfjordsskarven, er et mye brukt skifjell. Det finnes bratte partier i området.",
+   "en": "Skarven (1100 m) in Innfjorden, often called Innfjordsskarven, is a popular ski mountain. There are steep sections in the area."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8632,8 +8632,8 @@
    }
   },
   "omtale": {
-   "nb": "Håmmålsfjellet (Hummelfjell, 1543 moh.) på grensen mellom Os og Tolga er en kjent vintertopp. Turen fra Halvmilenget har KAST 1, enkelt terreng. Liene på sidene av dalen underveis nærmer seg 30 grader.",
-   "en": "Håmmålsfjellet (Hummelfjell, 1543 m) on the border between Os and Tolga is a well-known winter summit. The tour from Halvmilenget is rated KAST 1, simple terrain. The slopes on either side of the valley on the way approach 30 degrees."
+   "nb": "Håmmålsfjellet (Hummelfjell, 1543 moh.) på grensen mellom Os og Tolga er en kjent vintertopp. Turen går fra Halvmilenget. Det er bratte lier på sidene av dalen underveis, og Ut.no nevner skredfare der.",
+   "en": "Håmmålsfjellet (Hummelfjell, 1543 m) on the border between Os and Tolga is a well-known winter summit. The tour starts at Halvmilenget. There are steep slopes on either side of the valley on the way, and Ut.no notes avalanche danger there."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8681,7 +8681,7 @@
     "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.42791,11.27261,62.43191,11.27661&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "snota-toppen",
@@ -8893,8 +8893,8 @@
    }
   },
   "omtale": {
-   "nb": "Resfjellet (1162 moh.) ligger mellom Orkland og Rindal og gås på ski fra november til mai. Turen fra Kåsan er middels krevende i enkelt terreng, men rett under toppen finnes en flanke som er brattere enn 30 grader.",
-   "en": "Resfjellet (1162 m) lies between Orkland and Rindal and is skied from November to May. The tour from Kåsan is moderately demanding in simple terrain, but there is a flank steeper than 30 degrees just below the summit."
+   "nb": "Resfjellet (1162 moh.) ligger mellom Orkland og Rindal og gås på ski fra november til mai. Turen fra Kåsan er middels krevende. Rett under toppen finnes en flanke som er brattere enn 30 grader, og Ut.no nevner skredterreng.",
+   "en": "Resfjellet (1162 m) lies between Orkland and Rindal and is skied from November to May. The tour from Kåsan is moderately demanding. There is a flank steeper than 30 degrees just below the summit, and Ut.no mentions avalanche terrain."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -8962,7 +8962,7 @@
     "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=226371&y=6997126&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "skorsnose",
@@ -8973,7 +8973,7 @@
   "lat": 61.19356,
   "lon": 8.20047,
   "status": "godkjent",
-  "merknad": "Type tur: Fri Flyt oppgir KAST-klasse 1. Parkeringsbevis: C (skisidene navngir Tyinkrysset; nærmeste veg med vinterdriftsklasse, FV53 DkD, ligger 72 m unna).",
+  "merknad": "Type tur: Fri Flyt oppgir KAST-klasse 1. Filefjellstuene beskriver en rute fra Grihamarstølen gjennom utløpssone, der man må gå nøyaktig for å holde seg under 30 grader. Det nevnes, men avgjør ikke typen (som synshorn). toppturnorge.no oppgir ingen terrengklasse og ingen tekniske utfordringer. Parkeringsbevis: C (skisidene navngir Tyinkrysset; nærmeste veg med vinterdriftsklasse, FV53 DkD, ligger 72 m unna).",
   "parkering": {
    "lat": 61.20274,
    "lon": 8.23549,
@@ -8983,8 +8983,8 @@
    }
   },
   "omtale": {
-   "nb": "Skørsnøse (1453 moh.) ved Tyin er en kort skitur fra Tyinkrysset, med rundt 500 høydemeter. Fri Flyt oppgir KAST 1 og under 30 grader på det bratteste, men nevner terrengfeller og utløpssoner utenom den vanlige ruta.",
-   "en": "Skørsnøse (1453 m) by Tyin is a short ski tour from Tyinkrysset, with about 500 m of climbing. Fri Flyt rates it KAST 1 with the steepest point under 30 degrees, but mentions terrain traps and runout zones away from the usual route."
+   "nb": "Skørsnøse (1453 moh.) ved Tyin er en kort skitur fra Tyinkrysset, med rundt 500 høydemeter. Fri Flyt nevner terrengfeller og utløpssoner. Ifølge Filefjellstuene går ruten de beskriver gjennom et utløpsområde for skred.",
+   "en": "Skørsnøse (1453 m) by Tyin is a short ski tour from Tyinkrysset, with about 500 m of climbing. Fri Flyt mentions terrain traps and runout zones. According to Filefjellstuene, the route they describe crosses an avalanche runout zone."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -9060,7 +9060,7 @@
     "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=134942&y=6803361&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
    }
   ],
-  "kontrollert": "2026-12-31"
+  "kontrollert": "2027-01-01"
  },
  {
   "id": "steinlikammen",
@@ -9081,8 +9081,8 @@
    }
   },
   "omtale": {
-   "nb": "Steinlikammen (770 moh.) ved Mosjøen er en kort og mye brukt skitur med rundt 600 høydemeter. Deler av turen nærmer seg 30 grader, og kildene ber om å holde unna skredfarlig terreng.",
-   "en": "Steinlikammen (770 m) near Mosjøen is a short, popular ski tour with about 600 m of climbing. Parts of it approach 30 degrees, and the sources ask skiers to keep away from avalanche terrain."
+   "nb": "Steinlikammen (770 moh.) ved Mosjøen er en kort og mye brukt skitur med rundt 600 høydemeter. Turen har bratte partier, og kildene nevner skredfarlig terreng.",
+   "en": "Steinlikammen (770 m) near Mosjøen is a short, popular ski tour with about 600 m of climbing. It has steep sections, and the sources mention avalanche terrain."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -9190,8 +9190,8 @@
    }
   },
   "omtale": {
-   "nb": "Kveldstuva (765 moh.) nord for Mosjøen er en kort skitur nær E6. Visit Helgeland nevner et parti over 25 grader like over skogen og skrenter lenger ned.",
-   "en": "Kveldstuva (765 m) north of Mosjøen is a short ski tour close to the E6. Visit Helgeland mentions a section steeper than 25 degrees just above the forest and cliffs lower down."
+   "nb": "Kveldstuva (765 moh.) nord for Mosjøen er en kort skitur nær E6. Visit Helgeland nevner et bratt parti like over skogen og skrenter lenger ned.",
+   "en": "Kveldstuva (765 m) north of Mosjøen is a short ski tour close to the E6. Visit Helgeland mentions a steep section just above the forest and cliffs lower down."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -9358,8 +9358,8 @@
    }
   },
   "omtale": {
-   "nb": "Heimdalshøe (1843 moh.) i Sjodalen gås på ski fra Maurvangen. Fri Flyt oppgir KAST 1 og under 30 grader på det bratteste, og nevner skavler i bekkefarene og mye vindtransportert snø.",
-   "en": "Heimdalshøe (1843 m) in Sjodalen is skied from Maurvangen. Fri Flyt rates it KAST 1 with the steepest point under 30 degrees, and mentions cornices along the stream gullies and much wind-drifted snow."
+   "nb": "Heimdalshøe (1843 moh.) i Sjodalen gås på ski fra Maurvangen. Fri Flyt nevner skavler i bekkefarene og mye vindtransportert snø. Det nevnes også en nordvendt bolle nær toppen som kan samle mye snø.",
+   "en": "Heimdalshøe (1843 m) in Sjodalen is skied from Maurvangen. Fri Flyt mentions cornices along the stream gullies and much wind-drifted snow. It also mentions a north-facing bowl near the top that can collect a lot of snow."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -9440,8 +9440,8 @@
    }
   },
   "omtale": {
-   "nb": "Getryggen (1382 moh.) ved Storulvån er en mye brukt topptur fra fjällstationen, med rundt 650 høydemeter. Freeride oppgir at siden rett sør for toppen er brattere enn 20 grader, opp mot 28.",
-   "en": "Getryggen (1382 m) by Storulvån is a popular ski tour from the mountain station, with about 650 m of climbing. Freeride says the side directly south of the summit is steeper than 20 degrees, up to 28."
+   "nb": "Getryggen (1382 moh.) ligger ved Storulvån. Det er en mye brukt topptur fra fjällstationen, med rundt 650 høydemeter.",
+   "en": "Getryggen (1382 m) is by Storulvån. It is a popular ski tour from the mountain station, with about 650 m of climbing."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -10336,8 +10336,8 @@
    }
   },
   "omtale": {
-   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter, oppgitt som KAST 1. Det er bratte heng tett på, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg under 30 grader. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing, rated KAST 1. There are steep slopes close by, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay below 30 degrees. The road to Bygdin is closed for a period in midwinter."
+   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter. Det er bratte heng tett på, og deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing. There are steep slopes close by, and parts of the tour cross avalanche runout zones, according to Topptursentralen. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -10521,8 +10521,8 @@
    }
   },
   "omtale": {
-   "nb": "Bitihorn (1607 moh.) ved Bygdin er en kort skitur fra fv. 51. Topptursentralen oppgir KAST 1, men opplyser at flere heng i området er brattere enn 30 grader, og øst- og sørsiden av fjellet er bratte fjellvegger.",
-   "en": "Bitihorn (1607 m) by Bygdin is a short ski tour from road fv. 51. Topptursentralen rates it KAST 1, but notes that several slopes in the area are steeper than 30 degrees, and the east and south sides of the mountain are steep rock walls."
+   "nb": "Bitihorn (1607 moh.) ved Bygdin er en kort skitur fra fv. 51. Ifølge Topptursentralen er flere heng i området brattere enn 30 grader, og øst- og sørsiden av fjellet er bratte fjellvegger.",
+   "en": "Bitihorn (1607 m) by Bygdin is a short ski tour from road fv. 51. According to Topptursentralen, several slopes in the area are steeper than 30 degrees, and the east and south sides of the mountain are steep rock walls."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -11140,8 +11140,8 @@
    }
   },
   "omtale": {
-   "nb": "Duved ligger vest for Åre, med heiser på Mullfjället. SkiStar trekker fram skogskjøringen etter nysnø, og svenske skisider omtaler offpist fra heisene.",
-   "en": "Duved lies west of Åre, with lifts on Mullfjället. SkiStar highlights the tree skiing after fresh snow, and Swedish ski sites describe off-piste from the lifts."
+   "nb": "Duved ligger vest for Åre, med heiser på Mullfjället. SkiStar trekker fram skogskjøringen, og svenske skisider omtaler offpist fra heisene.",
+   "en": "Duved lies west of Åre, with lifts on Mullfjället. SkiStar highlights the tree skiing, and Swedish ski sites describe off-piste from the lifts."
   },
   "anlegg": "https://www.skistar.com/en/ski-destinations/are/winter-in-are/ski-areas/duvedtegefjall/",
   "vinterstengt": null,
@@ -11222,8 +11222,8 @@
    }
   },
   "omtale": {
-   "nb": "Strandafjellet (790 moh.) ved Skorgedalen i Rauma er en slak skitur, oppgitt som KAST 1 (enkelt terreng). Ryggen kan være svært vindutsatt, og det er bratt ned på vestsiden.",
-   "en": "Strandafjellet (790 m) by Skorgedalen in Rauma is a gentle ski tour, rated KAST 1 (simple terrain). The ridge can be very exposed to wind, and the ground drops steeply on the west side."
+   "nb": "Strandafjellet (790 moh.) ved Skorgedalen i Rauma er en skitur. Ryggen kan være svært vindutsatt, og det er bratt ned på vestsiden.",
+   "en": "Strandafjellet (790 m) by Skorgedalen in Rauma is a ski tour. The ridge can be very exposed to wind, and the ground drops steeply on the west side."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -11292,8 +11292,8 @@
    }
   },
   "omtale": {
-   "nb": "Tyinstølnøse (1386 moh.) ved Tyin er en kort skitur med rundt 290 høydemeter, oppgitt som KAST 1 (enkelt terreng). Deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Fv. 53 er registrert som værutsatt og kan bli stengt i dårlig vær.",
-   "en": "Tyinstølnøse (1386 m) by Tyin is a short ski tour with about 290 m of climbing, rated KAST 1 (simple terrain). Parts of the tour cross avalanche runout zones, according to Topptursentralen. Road fv. 53 is registered as exposed to weather and may close in bad conditions."
+   "nb": "Tyinstølnøse (1386 moh.) ved Tyin er en kort skitur med rundt 290 høydemeter. Deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Fv. 53 er registrert som værutsatt og kan bli stengt i dårlig vær.",
+   "en": "Tyinstølnøse (1386 m) by Tyin is a short ski tour with about 290 m of climbing. Parts of the tour cross avalanche runout zones, according to Topptursentralen. Road fv. 53 is registered as exposed to weather and may close in bad conditions."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -11400,8 +11400,8 @@
    }
   },
   "omtale": {
-   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter, oppgitt som KAST 1 (enkelt terreng). Østsiden er bratt, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg utenfor skredterreng. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing, rated KAST 1 (simple terrain). The east side is steep, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay out of avalanche terrain. The road to Bygdin is closed for a period in midwinter."
+   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter. Østsiden er bratt, og deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing. The east side is steep, and parts of the tour cross avalanche runout zones, according to Topptursentralen. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -11499,8 +11499,8 @@
    }
   },
   "omtale": {
-   "nb": "Råstu (1673 moh.) i Sunndalsfjella er en lang skitur med rundt 930 høydemeter fra Vangshaugen-området. Fri Flyt plasserer turen i KAST 1 (enkelt terreng).",
-   "en": "Råstu (1673 m) in the Sunndal mountains is a long ski tour with about 930 m of climbing from the Vangshaugen area. Fri Flyt places the tour in KAST 1 (simple terrain)."
+   "nb": "Råstu (1673 moh.) ligger i Sunndalsfjella. Det gås på ski dit fra Vangshaugen-området, en lang tur med rundt 930 høydemeter.",
+   "en": "Råstu (1673 m) is in the Sunndal mountains. It is skied from the Vangshaugen area, a long tour with about 930 m of climbing."
   },
   "anlegg": null,
   "vinterstengt": null,
