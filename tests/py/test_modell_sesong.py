@@ -125,7 +125,7 @@ def test_sesongen_alene_lager_verken_trend_eller_beste_dag():
         d = dager(i_dag)
         for score in (0, 20, 50, 80, 100):
             raa = sjanse_av([score] * 9, d, MODELL)
-            assert 100 * np.ptp(raa) < 3 and beste_dag(raa, [True] * 9, [ENIG] * 9, d, MODELL) is None
+            assert 100 * np.ptp(raa) < 3 and beste_dag(raa, trekk(raa, np.arange(9), [ENIG] * 9, d, MODELL), [True] * 9, [ENIG] * 9, d, MODELL) is None
             dagene = [{"dato": x, "fare": FARE, "sjanse": int(s), "nysnoDag": 0.0, "vind": 3.0, "temp": -5.0, "vent": None, "sprik": "enig"}
                       for x, s in zip(d, trekk(raa, np.arange(9), np.zeros(9, dtype=int), d, MODELL))]
             o = lag_omrader([{"region": 1, "navn": "X", "prognose": {"dager": dagene}, "score": [score] * 9}] * 3, MODELL)[0]

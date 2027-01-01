@@ -35,10 +35,12 @@ def rangering(type, fare, stengt, sjanse):
     return {"rangert": True, "faktor": 1 if status == "varslet" else 0.9}
 
 
-def kan_vaere_best(fare):
-    """Whether a day may be anyone's best day: not level 4–5, a warning we have, a status we know. Level 3 is the web's to judge, because
-    it shows a best day only if rangeringNa() ranks it."""
-    return fare.get("status") in ("varslet", "tendens", "ikke-vurdert", "utenfor-norge") and fare.get("niva") in (None, 1, 2, 3)
+def kan_vaere_best(fare, *vent):
+    """Whether a day may be anyone's best day: not level 4–5, a warning we have, a status we know, and no rule 5 sentence. Level 3 is the
+    web's to judge, because it shows a best day only if rangeringNa() ranks it.
+
+    vent: every rule 5 answer for the day (`vent`, `ventSkog`), None = the rule doesn't apply. We never point at a day we say to wait on."""
+    return not any(vent) and fare.get("status") in ("varslet", "tendens", "ikke-vurdert", "utenfor-norge") and fare.get("niva") in (None, 1, 2, 3)
 
 
 def er_stengt(perioder, dato):

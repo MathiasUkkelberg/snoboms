@@ -9,6 +9,7 @@ import pytest
 from jsonschema import Draft7Validator
 
 from pipeline.modell import lag_sted, les_modell, normal_for, sjanse_raa, usikkerhet
+from pipeline.modell.bestedag import beste_dag
 from pipeline.modell.grunner import _mer_enn_salen
 
 SKJEMA = json.loads((Path(__file__).parents[2] / "schema/kontrakt.schema.json").read_text())
@@ -376,18 +377,20 @@ def test_trekk_uten_sjanse_gir_mangler():
     assert usikkerhet.trekk([[np.nan, 0.9, np.nan]], np.arange(3), np.array([[0, 0, -1]]), DAGER[:3], MODELL).tolist()[0][::2] == [-1, -1]
 
 
-BRYTER = pytest.mark.xfail(strict=True, reason="normal passes 60 % in the spring and lifts the shaky day. Open, for the advisor: phase-3 §3 allows no tuning")
-
-
-@pytest.mark.parametrize("i_dag,trygg", [
-    ("2026-12-01", .70), ("2026-12-31", .70), ("2027-02-10", .70), ("2026-12-01", .75), ("2026-12-31", .75), ("2027-02-10", .75), ("2027-03-15", .75),
-    pytest.param("2027-03-15", .70, marks=BRYTER), pytest.param("2027-04-15", .75, marks=BRYTER), pytest.param("2027-05-20", .75, marks=BRYTER)])
+@pytest.mark.parametrize("trygg", [70, 75])
+@pytest.mark.parametrize("i_dag", ["2026-12-01", "2026-12-31", "2027-02-10", "2027-03-15", "2027-04-15", "2027-05-20"])
 def test_vill_90_paa_dag_6_slaar_ikke_trygg_i_morgen(i_dag, trygg):
-    """Holds all winter, NOT in the spring: with the season term a shaky 90 % ties a sure 70 % from 18 February and a sure 75 % from 21 March."""
-    def vist(raa, dag, sprik):
-        dato = dt.date.fromisoformat(i_dag) + dt.timedelta(dag)
-        return int(usikkerhet.trekk([raa], dag, usikkerhet.KLASSER.index(sprik), [dato], MODELL)[0])
-    assert vist(.90, 6, "mye") < vist(trygg, 1, "enig")
+    """About choosing a day, so it is beste_dag that is asked (phase-3-iter-1, answer 1). The shown 90 % may still be the higher number in spring.
+
+    Whatever the other days are, up to the 8 points below the sure day that it needs to stand out. In late May the shaky day shows more than
+    8 points above the sure 70 %: then no day is named. 77 against 75 still gives the sure day."""
+    datoer = [str(dt.date.fromisoformat(i_dag) + dt.timedelta(d)) for d in range(9)]
+    sprik = [usikkerhet.KLASSER.index(k) for k in ["enig"] * 6 + ["mye"] * 3]
+    for ellers in range(0, trygg - 7):
+        raa = np.full(9, ellers / 100)
+        raa[[1, 6]] = trygg / 100, .90
+        vist = usikkerhet.trekk(raa, np.arange(9), sprik, datoer, MODELL)
+        assert beste_dag(raa, vist, [True] * 9, sprik, datoer, MODELL) == (None if (i_dag, trygg) == ("2027-05-20", 70) else 1), f"the other days at {ellers} %"
 
 
 def test_trekk_mot_normalen():

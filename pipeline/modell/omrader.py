@@ -36,13 +36,15 @@ def _retning(raa):
     return "bedre" if endring >= ENDRING else "verre" if endring <= -ENDRING else "likt"
 
 
-def _vent(dag):
+def _vent(dag, skog=False):
     """SAFETY rule 5 for the area. dag: every place's StedDag. The most common `vent` when at least a quarter of the places have one.
 
     A place with neither a chance nor a `vent` that day says nothing either way, so it isn't counted among the places.
+    skog: a place's `ventSkog` counts where it has no `vent`. Only for the choice of best day: the area's own sentence is about `vent`.
     """
-    har = [x["vent"] for x in dag if x["vent"] is not None]
-    antall = sum(x["vent"] is not None or x["sjanse"] is not None for x in dag)
+    vent = [x["vent"] or (x.get("ventSkog") if skog else None) for x in dag]
+    har = [v for v in vent if v is not None]
+    antall = sum(v is not None or x["sjanse"] is not None for v, x in zip(vent, dag))
     return max(VENT[1:], key=har.count) if har and 4 * len(har) >= antall else None      # a tie: the first in VENT, rain first
 
 
@@ -62,7 +64,7 @@ def _omrade(region, steder, modell):
         # The median class, rounded towards worse (enig and mye: litt). Unknown at more than half the places: unknown.
         klasse = int(np.ceil(np.median(sprik))) if kjent and 2 * len(sprik) >= len(med) else UKJENT
         klasser.append(klasse)
-        kan.append(all(kan_vaere_best(x["fare"]) for x in dag))
+        kan.append(all(kan_vaere_best(x["fare"], _vent(dag, skog=True)) for x in dag))
         dager.append({
             "dato": dag[0]["dato"], "sjanse": _tall(sj), "nysno": _tall(nysno[d], 1), "vind": _tall(vind[d], 1), "temp": _tall(temp[d], 1),
             # Rain comes first in rule 5, so `vent` always says it. A place with a chance has known precipitation.
@@ -70,7 +72,8 @@ def _omrade(region, steder, modell):
             "sprik": KLASSER[klasse] if klasse >= ENIG else None,
             "vent": _vent(dag),
         })
-    best = beste_dag(raa[VALGBARE], kan[VALGBARE], klasser[VALGBARE], datoer[VALGBARE], modell)
+    vist = [d["sjanse"] for d in dager]                    # None only where the raw chance is missing too
+    best = beste_dag(raa[VALGBARE], vist[VALGBARE], kan[VALGBARE], klasser[VALGBARE], datoer[VALGBARE], modell)
     return {"region": region, "navn": steder[0]["navn"], "antall": len(steder), "dager": dager, "retning": _retning(100 * raa),
             "besteDag": None if best is None else dager[best]["dato"]}
 

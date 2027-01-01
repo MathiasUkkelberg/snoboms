@@ -62,7 +62,8 @@ def vis(raa, dag, sprik, dato=None):
 # ───────── best day ─────────
 
 def best(raa, sprik=ENIG, kan=ALLE, modell=MODELL):
-    return beste_dag(np.array(raa, dtype=float) / 100, kan, np.broadcast_to(sprik, 9), DAGER, modell)
+    raa, sprik = np.array(raa, dtype=float) / 100, np.broadcast_to(sprik, 9)
+    return beste_dag(raa, trekk(raa, np.arange(9), sprik, DAGER, modell), kan, sprik, DAGER, modell)
 
 
 @pytest.mark.parametrize("raa", [5, 20, 50, 80])
@@ -98,6 +99,24 @@ def test_maa_ligge_8_poeng_over_medianen(topp, ventet):
     assert best([50] * 4 + [topp] + [50] * 4) == ventet
 
 
+def test_beste_dag_viser_ikke_et_mye_lavere_tall_enn_en_annen_dag():
+    """Live 1 January: "Beste dag framover: fr 8, 56 %" beside 75 % tomorrow. Day 8 stood out on the raw chance only."""
+    raa, sprik = [78, 77, 72, 72, 72, 70, 70, 70, 90], [ENIG] * 6 + [MYE] * 3
+    assert vis(.77, 1, ENIG) - vis(.90, 8, MYE) > 8 and best(raa, sprik) is None
+    assert best([70] * 8 + [90], sprik) is None                                            # the same when no other day stands out
+
+
+@pytest.mark.parametrize("vist_best,ventet", [(67, 6), (66, None), (80, 6)])
+def test_grensen_for_det_viste_tallet_er_8_poeng(vist_best, ventet):
+    raa, vist = np.full(9, .5), np.full(9, 50)
+    raa[6], vist[1], vist[6] = .9, 75, vist_best
+    assert beste_dag(raa, vist, ALLE, [ENIG] * 9, DAGER, MODELL) == ventet
+    uten_1 = np.arange(9) != 1
+    assert beste_dag(raa, vist, uten_1, [ENIG] * 9, DAGER, MODELL) == 6                       # a day that can't be chosen sets no mark
+    raa[1] = np.nan
+    assert beste_dag(raa, vist, ALLE, [ENIG] * 9, DAGER, MODELL) == 6                         # nor one without data
+
+
 def test_dager_som_ikke_kan_velges_teller_heller_ikke_i_medianen():
     raa, kan = [90, 90, 90, 90, 90, 20, 20, 35, 20], np.array([False] * 5 + [True] * 4)
     assert best(raa, kan=kan) == 7 and best(raa) is None
@@ -110,7 +129,8 @@ def test_dager_som_ikke_kan_velges_teller_heller_ikke_i_medianen():
     ({"status": "ikke-vurdert", "niva": None}, True), ({"status": "utenfor-norge", "niva": None}, True),
     ({"status": "mangler", "niva": None}, False), ({"status": "noe-nytt", "niva": None}, False), ({"status": "varslet", "niva": 6}, False), ({}, False)])
 def test_hvilken_fare_en_beste_dag_kan_ha(fare, kan):
-    assert kan_vaere_best(fare) is kan
+    assert kan_vaere_best(fare) is kan and kan_vaere_best(fare, None, None) is kan
+    assert not any(kan_vaere_best(fare, *v) for v in (("mye-nysno",), ("regn-pa-sno", None), (None, "regn-pa-sno")))
 
 
 def test_beste_dag_paa_et_sted():
@@ -126,6 +146,22 @@ def test_beste_dag_paa_et_sted():
     assert sted(sted_={**STED, "stengt": [{"fra": "01-03", "til": "01-03"}]}, **sno)["besteDag"] != DAGER[3]
     assert sted(sted_={**STED, "type": "bratt"}, fare=[FARE] * 2 + [UTEN] * 7, **sno)["besteDag"] == DAGER[3]      # the web hides it until the warning is out
     assert sted(rr=[None] * N)["besteDag"] is None
+
+
+def test_en_dag_med_vent_er_aldri_stedets_beste_dag():
+    """SAFETY rule 5: "Friday stands out" must never sit above "wait for the avalanche warning". 20 and 35 cm give the same kind of day,
+    but only 35 cm has the sentence."""
+    lite, mye = (sted(rr={T + 3: mm}, nve_vind={T + 5: 20}) for mm in (20, 35))
+    assert lite["besteDag"] == DAGER[3] and lite["dager"][3]["vent"] is None
+    assert mye["dager"][3]["vent"] == "mye-nysno" and mye["dager"][3]["sjanse"] >= lite["dager"][3]["sjanse"]
+    assert {d["dato"]: d["vent"] for d in mye["dager"]}.get(mye["besteDag"]) is None
+
+
+def test_vent_i_skogen_stopper_ogsaa_stedets_beste_dag():
+    sno = {"sted_": {**STED, "skog": {"ha": 40, "hoyde": 400}}, "rr": {T + 3: 20}, "nve_vind": {T + 5: 20}}
+    torr, regn = sted(**sno, rrl_skog=[0.0] * N), sted(**sno, rrl_skog=[4.0 if i == T + 3 else 0.0 for i in range(N)])
+    assert torr["besteDag"] == DAGER[3]
+    assert (regn["dager"][3]["vent"], regn["dager"][3]["ventSkog"]) == (None, "regn-pa-sno") and regn["besteDag"] != DAGER[3]
 
 
 # ───────── Blåtur ─────────
@@ -516,11 +552,48 @@ def test_omrade_beste_dag():
     assert omrader([raa_rad(raa), raa_rad([25] * 9), raa_rad([25] * 9)])[0]["besteDag"] is None      # one place is not the area
 
 
+@pytest.mark.parametrize("felt", ["vent", "ventSkog"])
+def test_en_dag_med_vent_er_aldri_omraadets_beste_dag(felt):
+    """From a quarter of the places, like the area's own sentence. `ventSkog` stops the day too, but makes no sentence for the area."""
+    def omrade(antall, av):
+        rader = [raa_rad([25, 25, 60, 25, 25, 25, 25, 25, 25]) for _ in range(av)]
+        for r in rader[:antall]:
+            r["prognose"]["dager"][2][felt] = "mye-nysno"
+        return omrader(rader)[0]
+    assert omrade(0, 4)["besteDag"] == omrade(1, 5)["besteDag"] == DAGER[2]
+    o = omrade(1, 4)
+    assert o["besteDag"] is None and o["dager"][2]["vent"] == ("mye-nysno" if felt == "vent" else None)
+
+
 @pytest.mark.parametrize("topp, ventet", [(0, 0), (6, 6), (7, None), (8, None)])
 def test_omrade_beste_dag_er_en_dag_seksjonen_viser(topp, ventet):
     raa = [25] * 9
     raa[topp] = 80
     assert omrader([raa_rad(raa)] * 3)[0]["besteDag"] == (None if ventet is None else DAGER[ventet])
+
+
+def test_omrade_beste_dag_viser_ikke_et_mye_lavere_tall_enn_en_annen_dag():
+    raa = [78, 77, 70, 70, 70, 70, 90, 70, 70]
+    usikker, sikker = (omrader([raa_rad(raa, sprik)] * 3)[0] for sprik in ("mye", "enig"))
+    vist = [d["sjanse"] for d in usikker["dager"]]
+    assert vist[0] - vist[6] > 8 and usikker["besteDag"] is None and sikker["besteDag"] == DAGER[6]
+    # Level 4 on the days with the higher number: then they can't be chosen, and the day stands.
+    assert omrader([raa_rad(raa, "mye", fare=[{**FARE, "niva": 4}] * 3 + [FARE] * 6)] * 3)[0]["besteDag"] == DAGER[6]
+
+
+def test_beste_dag_i_tilfeldig_vaer_er_aldri_langt_under_den_hoyeste():
+    """What the reader sees, on places and areas made the normal way. A day with a rule 5 sentence can't be chosen and sets no mark either."""
+    rng, antall = np.random.default_rng(8), 0
+    for _ in range(60):
+        rader = [rad(rr=(rng.gamma(.5, 12, N)).tolist(), nve_vind=rng.gamma(2, 2, N).tolist(),
+                     spredning={"t850": rng.uniform(0, 3, 9).tolist(), "ws850": [1.0] * 9, "tpg5": [2.0] * 9, "tpg10": [0.0] * 9}) for _ in range(3)]
+        o = omrader(rader)[0]
+        for p, dager in [(r["prognose"], r["prognose"]["dager"]) for r in rader] + [(o, o["dager"][:7])]:
+            if p["besteDag"] is not None:
+                antall += 1
+                vist = {d["dato"]: d["sjanse"] for d in dager if d["sjanse"] is not None and d["vent"] is None}
+                assert max(vist.values()) - vist[p["besteDag"]] <= 8
+    assert antall > 30
 
 
 def test_omrade_medianen_er_over_de_samme_dagene():

@@ -6,6 +6,10 @@
 // `vent` (contracts.ts, OmradeDag): those of the places not published come from the run where all are (lag-utdata.mjs).
 // `--data <dir>`, `--arkiv <file>`, `--alle <dir>` and `--params <file>` check other output; `--vist` judges by the shown chance
 // instead (proves it fails).
+// Phase 4: the margin is measured from no more than what is normal on the day, or in the middle of the winter, and no day
+// shown more than 8 points under the best shown day is named, for places and areas alike. Nor is a day the site says to wait
+// for the warning on: a place day with `vent` or `ventSkog`, an area day where a quarter or more of the places have either
+// (the area's shown `vent` still counts `vent` only).
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +67,7 @@ const median = (liste) => {
 const vekt = (dag, sprik) => (dag === 0 ? 1 : w_dag[dag] * w_sprik[sprik ?? 'mye']);
 
 /** The best day's index or null. `verdier`: raw points per day, null = no data. */
-function beste(verdier, kan, sprik, margin) {
+function beste(verdier, vist, kan, sprik, margin) {
   const med = verdier.map((v, i) => (v !== null && kan[i] ? v : null));
   const kjente = med.filter((v) => v !== null);
   if (!kjente.length) return null;
@@ -71,14 +75,16 @@ function beste(verdier, kan, sprik, margin) {
   let best = null;
   med.forEach((v, i) => {
     if (v === null || v - m < margin) return;
-    const verdi = vekt(i, sprik[i]) * (v - Math.min(m, normal(prognose.dager[i])));
+    const verdi = vekt(i, sprik[i]) * (v - Math.min(m, normal(prognose.dager[i]), 100 * modell.normal));
     if (best === null || verdi > best.verdi + 1e-6) best = { i, verdi };
   });
-  return best?.i ?? null;
+  if (best === null) return null;
+  const topp = Math.max(...vist.filter((_, i) => med[i] !== null));
+  return topp - vist[best.i] > SKILLER ? null : best.i;
 }
 /** The archive holds scores with one decimal, so a day within a hair of the 8-point limit may fall either way. */
-const godtatt = (verdier, kan, sprik) => [SKILLER - 0.06, SKILLER + 0.06].map((margin) => {
-  const i = beste(verdier, kan, sprik, margin);
+const godtatt = (verdier, vist, kan, sprik) => [SKILLER - 0.06, SKILLER + 0.06].map((margin) => {
+  const i = beste(verdier, vist, kan, sprik, margin);
   return i === null ? null : prognose.dager[i];
 });
 
@@ -108,8 +114,8 @@ for (const [id, p] of Object.entries(prognose.steder)) {
     const ventet = Math.max(0, Math.min(95, vanlig + vekt(i, rad.sprik[i]) * (v - vanlig)));
     if (Math.abs(ventet - rad.sjanse[i]) > 1) feil.push(`${id} day ${i}: shown ${rad.sjanse[i]}, but the score gives ${ventet.toFixed(1)}`);
   });
-  const kan = p.dager.map((d) => KAN(d.fare.niva, d.fare.status) && !stengt(id, d.dato));
-  const ventet = godtatt(vist ? rad.sjanse : verdier, kan, rad.sprik);
+  const kan = p.dager.map((d) => KAN(d.fare.niva, d.fare.status) && !stengt(id, d.dato) && !d.vent && !d.ventSkog);
+  const ventet = godtatt(vist ? rad.sjanse : verdier, rad.sjanse, kan, rad.sprik);
   if (!ventet.includes(p.besteDag)) feil.push(`${id}: besteDag ${p.besteDag}, the rule gives ${ventet[0]}`);
   telling[p.besteDag === null ? 'utenDag' : 'medDag']++;
 }
@@ -150,19 +156,27 @@ for (const o of omrader) {
     return verdier[i] !== null && k.length && 2 * k.length >= med.length ? ['enig', 'litt', 'mye'][Math.ceil(median(k))] : null;
   });
   const fare = varsom.find((r) => r.id === o.region);
-  const kan = prognose.dager.map((d) => {
+  // Every place of the area with data, published or not.
+  const medlemmer = Object.entries(arkiv.steder).filter(([id, rad]) => regionAv(id) === o.region && rad.sjanse.some((s) => s !== null));
+  const venter = prognose.dager.map((_, i) => {
+    const dager = medlemmer.map(([id]) => alle[id]?.dager[i]);
+    const har = dager.filter((d) => (d?.vent ?? d?.ventSkog) != null).length;
+    const n = dager.filter((d) => (d?.vent ?? d?.ventSkog) != null || d?.sjanse != null).length;
+    return har > 0 && 4 * har >= n;
+  });
+  const kan = prognose.dager.map((d, i) => {
+    if (venter[i]) return false;
     if (o.region === SVERIGE) return true;
     const f = fare?.dager.find((x) => x.dato === d)?.fare;
     return !!f && KAN(f.niva, f.status);
   });
-  const dag = godtatt((vist ? perDag((rad, i) => rad.sjanse[i]) : verdier).slice(0, VIST), kan.slice(0, VIST), sprik.slice(0, VIST));
+  const dag = godtatt((vist ? perDag((rad, i) => rad.sjanse[i]) : verdier).slice(0, VIST), o.dager.slice(0, VIST).map((d) => d.sjanse), kan.slice(0, VIST), sprik.slice(0, VIST));
   if (!dag.includes(o.besteDag)) feil.push(`${o.navn}: besteDag ${o.besteDag}, the rule gives ${dag[0]}`);
   testet++;
   if (o.besteDag !== null && !prognose.dager.slice(0, VIST).includes(o.besteDag)) {
     feil.push(`${o.navn}: besteDag ${o.besteDag} is beyond the days the section shows (to ${prognose.dager[VIST - 1]})`);
   }
   // Rule 5: a place with neither a chance nor a `vent` that day says nothing either way, and isn't counted.
-  const medlemmer = Object.entries(arkiv.steder).filter(([id, rad]) => regionAv(id) === o.region && rad.sjanse.some((s) => s !== null));
   prognose.dager.forEach((dato, i) => {
     testet++;
     const dager = medlemmer.map(([id]) => alle[id]?.dager[i]);
