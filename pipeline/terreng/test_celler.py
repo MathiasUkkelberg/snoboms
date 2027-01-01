@@ -93,7 +93,7 @@ def test_slope_range_bans_and_reindeer():
     t = rutenett.celletall(z, np.zeros((n, n)), forbud, villrein)
     assert t["forbudt"].tolist() == [[False, True], [False, False]]
     assert (t["villrein"] >= rutenett.VILLREIN_ANDEL).tolist() == [[False, False], [True, False]]
-    assert t["median"][0, 0] < t["median"][0, 1] and t["topp"][1, 1] == z.max() - rutenett.HALO * 25 * math.tan(math.radians(25))
+    assert t["median"][0, 0] < t["median"][0, 1] and t["topp"][1, 1] == pytest.approx(z.max() - rutenett.HALO * 25 * math.tan(math.radians(25)))
 
 
 def test_a_mask_pixel_lands_in_the_right_tile():
