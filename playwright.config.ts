@@ -25,5 +25,6 @@ export default defineConfig({
     storrelser.map((v) => ({ name: `${n.navn}-${v.width}x${v.height}`, use: { ...n.enhet, viewport: v } })),
   ),
   // Serves what would be published (dist/). Never reuses a server somebody else started.
-  webServer: { command: `npx vite preview --port ${PORT} --strictPort`, url, reuseExistingServer: false, timeout: 60_000 },
+  // --bypass-lock: Vite refuses a second preview of one project, also on another port. --strictPort keeps this one its own.
+  webServer: { command: `npx vite preview --port ${PORT} --strictPort --bypass-lock`, url, reuseExistingServer: false, timeout: 60_000 },
 });

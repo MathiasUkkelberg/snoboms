@@ -24,6 +24,13 @@ const DOMENER = [
 /** More hosts for one file only: the sources of the town positions on the map. */
 const FILVERTER = [
   [/^dist\/terreng\/byer\.json$/, ['ws.geonorge.no', 'www.wikidata.org']],
+  // The credit links of "Om Snøboms": anchors a reader may follow. e2e fails on any request to another host.
+  [/^dist\/assets\/index-[\w-]+\.js$/, [
+    'creativecommons.org', 'data.norge.no', 'www.ecmwf.int', 'www.met.no', 'www.nve.no', 'www.kartverket.no', 'dataspace.copernicus.eu',
+    'geodata.naturvardsverket.se', 'www.wikidata.org',
+  ]],
+  // The XML namespace of a sitemap: a name, not an address anything asks for.
+  [/^dist\/sitemap\.xml$/, ['www.sitemaps.org']],
   // Strings inside MapLibre, which is bundled with the map and nowhere else: its credit link, the link in its WebGL error and
   // a made-up base for reading addresses. e2e:kart shows that none of them is ever asked for.
   [/^dist\/assets\/Kart-[\w-]+\.js$/, ['maplibre.org', 'wiki.openstreetmap.org', 'maplibre.invalid']],

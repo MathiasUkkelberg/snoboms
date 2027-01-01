@@ -20,4 +20,10 @@ npm run schema       # after a change in web/src/contracts.ts
 `npm run build` is the publish build: it refuses test data and places that are not approved. `npm run build:test` allows
 fixtures and writes to `dist-test/`. `SNOBOMS_DATA` points to the data folder (default `data/`).
 
+## Forecast archive
+
+Branch `arkiv` holds one forecast file per day, and "Treffer vi?" is counted from it. A terrain forecast in it is read with
+the cell list of its version, so an old `web/public/terreng/celler-index.<version>.bin` is never deleted while an archive file
+uses that version.
+
 Data sources and licences: [CREDITS.md](CREDITS.md).
