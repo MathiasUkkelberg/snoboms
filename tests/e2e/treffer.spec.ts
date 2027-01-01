@@ -122,6 +122,7 @@ for (const sprak of SPRAK) {
 
   test(`320 px, also with 200 % text: nothing sticks out, full or nearly empty (${sprak})`, async ({ page, vakt }, info) => {
     kunMobil(info);
+    if (process.env.CI) test.setTimeout(60_000);   // three loads at two text sizes, on a shared runner
     await page.setViewportSize({ width: 320, height: 640 });
     const d = full(les('normal'));
     const s = await aapne(page, vakt, d, sprak);
