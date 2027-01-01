@@ -3,6 +3,8 @@ recorded Varsom answers and the two place files in data-static/.
 
     .venv/bin/python tests/fixtures/pipeline/lag.py                  rebuild, keeping the recorded ensemble fields
     .venv/bin/python tests/fixtures/pipeline/lag.py --hent-ensemble  also fetch those again (live, ECMWF)
+    .venv/bin/python tests/fixtures/pipeline/lag.py --celler         only the terrain cells: a cut of data-static/celler.npz
+                                                                     and the index, and (live, NVE, 10 calls) their series
 
 Needs ../inputs (outside the repo). The place files are frozen copies: a new approval must not change a test.
 The freeze has no ensemble statistics, so spread and precipitation probabilities of the same run (31 December 00z)
@@ -11,6 +13,7 @@ were recorded from ECMWF's open data.
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -84,6 +87,11 @@ def lag_varsom(regioner: set[int]):
     skriv_gz(UT / "varsom.json.gz", ut)
 
 
+def lag_regobs():
+    """The recorded registrations (allow-listed fields only). Can be run on its own: no other fixture changes."""
+    skriv_gz(UT / "regobs.json.gz", les(ROT / "tests" / "fixtures" / "kilder" / "regobs" / "sok_14_dogn.json"))
+
+
 def ensemble_live() -> dict:
     """{(run, stream, step, field): packed field on the pipeline's grid}."""
     klient = ecmwf.Klient(Nett())
@@ -129,16 +137,61 @@ def lag_ecmwf(lat: list, lon: list, hent_ensemble: bool):
     skriv_ecmwf(ferdig, la[r], lo[k], ut)
 
 
+ANTALL_CELLER = 400
+
+
+def lag_celler():
+    """celler.npz, celler-index.<versjon>.bin and nve_celler.json.gz: the 400 real cells nearest Oppdal (terreng's town
+    point). The series are recorded only when the cut of cells changes, for the dates of the freeze."""
+    byer = les(ROT / "web" / "public" / "terreng" / "byer.json")
+    by = next(b for b in (byer if isinstance(byer, list) else byer["byer"]) if b["navn"] == "Oppdal")
+    with np.load(ROT / "data-static" / "celler.npz") as f:
+        alle = {k: f[k] for k in f.files}
+    full, n = str(alle.pop("versjon")), len(alle["gts"])
+    km = np.hypot((alle["lat"] - by["lat"]) * 111.2, (alle["lon"] - by["lon"]) * 111.2 * np.cos(np.radians(by["lat"])))
+    valg = np.sort(np.argsort(km, kind="stable")[:ANTALL_CELLER])           # ascending, so gts stays ascending
+    indeks = (ROT / "web" / "public" / "terreng" / f"celler-index.{full}.bin").read_bytes()
+    assert len(indeks) == 9 * n
+    deler, a = [], 0
+    for dtype in ("<u4", "<u2", "<u2", "u1"):
+        deler.append(np.frombuffer(indeks, dtype, n, a)[valg].tobytes())
+        a += n * np.dtype(dtype).itemsize
+    liten = {k: v[valg] for k, v in alle.items()}
+    versjon = hashlib.sha256(b"".join(deler) + liten["topp"].astype("<u2").tobytes()).hexdigest()[:8]
+    for gammel in UT.glob("celler-index.*.bin"):
+        gammel.unlink()
+    (UT / f"celler-index.{versjon}.bin").write_bytes(b"".join(deler))
+    np.savez_compressed(UT / "celler.npz", versjon=np.array(versjon), **liten)
+
+    gts = [int(c) for c in liten["gts"]]
+    fil = UT / "nve_celler.json.gz"
+    if not fil.exists() or set(les(fil)["hoyde"]) != set(map(str, gts)):
+        start = dt.date.fromisoformat(les(UT / "nve.json.gz")["start"])       # one start for both recordings
+        til = I_DAG + dt.timedelta(nve.FRAM)
+        nett, themes, hoyde = Nett(), {t: {} for t in TEMAER}, {}
+        for t in TEMAER:
+            for i in range(0, len(gts), nve.BOLK):
+                for c, (z, verdier) in nve._bolk(nett, t, gts[i:i + nve.BOLK], start, til).items():
+                    themes[t][str(c)], hoyde[str(c)] = verdier, z
+        assert len(hoyde) == len(gts)
+        skriv_gz(fil, {"start": str(start), "hoyde": hoyde, "themes": themes})
+    print(f"{len(gts)} cells around Oppdal, versjon {versjon}, {fil.stat().st_size / 1e3:.0f} kB of series")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hent-ensemble", action="store_true")
+    ap.add_argument("--celler", action="store_true")
     a = ap.parse_args()
+    if a.celler:
+        return lag_celler()
     fakta, terreng = steder()
     celler = {str(c) for f in fakta for c in nve.blokk(f["lat"], f["lon"])}
     (UT / "steder.json").write_text(json.dumps(fakta, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (UT / "steder-terreng.json").write_text(json.dumps(terreng, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     lag_nve(celler)
     lag_varsom({t["varsomRegion"] for t in terreng if t["varsomRegion"]})
+    lag_regobs()
     lag_ecmwf([f["lat"] for f in fakta], [f["lon"] for f in fakta], a.hent_ensemble)
     stoerrelse = {f.name: f.stat().st_size for f in sorted(UT.iterdir()) if f.is_file()}
     print(f"{len(fakta)} places, {sum(f['status'] == 'godkjent' for f in fakta)} approved, {len(celler)} cells")

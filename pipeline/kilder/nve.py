@@ -67,16 +67,16 @@ class NveData:
 
 # ───────────────────────── Fetch ─────────────────────────
 
-def _bolk(nett: Nett, tema: str, celler: list[int], fra: dt.date, til: dt.date) -> dict:
+def _bolk(nett: Nett, tema: str, celler: list[int], fra: dt.date, til: dt.date, kilde: str = "nve-gts") -> dict:
     """One call. Splits the batch only on the sea-cell error."""
-    r = nett.hent("nve-gts", "POST", sonde.GTS_URL, timeout=120, endelig=lambda s: sonde.er_sjocelle(s.status, s.text),
+    r = nett.hent(kilde, "POST", sonde.GTS_URL, timeout=120, endelig=lambda s: sonde.er_sjocelle(s.status, s.text),
                   data={"Theme": tema, "StartDate": str(fra), "EndDate": str(til), "Format": "json",
                         "CellIndexCsv": ",".join(map(str, celler))})
     if sonde.er_sjocelle(r.status, r.text):
         if len(celler) == 1:
             return {}
         m = len(celler) // 2
-        return _bolk(nett, tema, celler[:m], fra, til) | _bolk(nett, tema, celler[m:], fra, til)
+        return _bolk(nett, tema, celler[:m], fra, til, kilde) | _bolk(nett, tema, celler[m:], fra, til, kilde)
     if r.status != 200:
         raise Feil(f"{tema}: HTTP {r.status}")
     svar = r.json()
@@ -228,15 +228,19 @@ def velg_celle(data: NveData, celler9: list[int]) -> tuple[int | None, float, di
 
 # ───────────────────────── Forecast temperature against ECMWF ─────────────────────────
 
-def rett_tm(tm: np.ndarray, ec: np.ndarray, frem: int) -> tuple[np.ndarray, int]:
-    """(tm, labels replaced). NVE's forecast can be 10-20 K off in a whole block of cells, which the 3 x 3 check can't see.
+def rett_tm(tm: np.ndarray, ec: np.ndarray, frem: int) -> tuple[np.ndarray, np.ndarray]:
+    """(tm, labels replaced per row). NVE's forecast can be 10-20 K off in a whole block of cells, which the 3 x 3 check
+    can't see. The same code for one place (dates,) and for many rows (n, dates).
 
     tm: NVE per label. ec: ECMWF at 12 UTC inside the same label, at the cell's height. frem: index of the first label
     after today; earlier ones are never touched. A label more than EC_AVVIK off becomes ECMWF plus the median of
-    NVE - ECMWF over the forecast labels that pass. Where either value is missing, nothing changes.
+    NVE - ECMWF over the row's forecast labels that pass. Where either value is missing, nothing changes.
     """
     avvik = tm - ec
-    avvik[:frem] = np.nan
+    avvik[..., :frem] = np.nan
     passer, galt = np.abs(avvik) <= EC_AVVIK, np.abs(avvik) > EC_AVVIK
-    avstand = np.median(avvik[passer]) if passer.sum() >= 2 else EC_AVSTAND
-    return np.where(galt, ec + avstand, tm), int(galt.sum())
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # a row where no label passes
+        median = np.nanmedian(np.where(passer, avvik, np.nan), axis=-1, keepdims=True)
+    avstand = np.where(passer.sum(axis=-1, keepdims=True) >= 2, median, EC_AVSTAND)
+    return np.where(galt, ec + avstand, tm), galt.sum(axis=-1)

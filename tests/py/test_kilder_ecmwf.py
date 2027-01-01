@@ -151,7 +151,7 @@ def test_on_503_it_backs_off_then_moves_to_the_other_host_and_stays(tmp_path, op
     _, st = ecmwf.hent(Nett(bremset, sov=ventet.append), tmp_path, NA, I_DAG)
     assert st["ok"]
     assert len(ventet) >= 4 and all(a * 0.75 <= v <= a * 1.25 for v, a in zip(ventet, (2, 4, 8, 16)))
-    assert sum(bremset.kall) < 30 < 600 < len(bremset.kall)     # a few tries on S3, then everything on the other host
+    assert sum(bremset.kall) < 30 < 100 < len(bremset.kall)     # a few tries on S3, then everything on the other host
 
 
 def test_both_throttled_gives_up_quickly(tmp_path, opptak):
@@ -229,6 +229,76 @@ def test_a_short_s3_throttle_does_not_cost_the_old_wind(tmp_path, opptak):
     assert sum(("oper", steg, navn) in felt for steg in ("0", "6") for navn in ecmwf.UVG) >= 16
 
 
+# ───────── Neighbours in one request ─────────
+
+def indeks_00z():
+    """The real index lines of one step (cut), as (offset, length, name)."""
+    linjer = [json.loads(x) for x in (ROT / "kilder" / "ecmwf" / "oper_00z_24h.index").read_text().splitlines()]
+    return [(j["_offset"], j["_length"], j["param"] + j.get("levelist", "")) for j in linjer]
+
+
+def test_messages_are_joined_across_small_gaps_and_never_past_8_mb():
+    deler = indeks_00z()
+    bolker = ecmwf.bolker(deler)
+    assert sorted(d for b in bolker for d in b) == sorted(deler) and len(bolker) < len(deler)
+    for b in bolker:
+        assert b[-1][0] + b[-1][1] - b[0][0] <= ecmwf.MAKS_RANGE
+        assert all(y[0] - (x[0] + x[1]) <= ecmwf.GAP for x, y in zip(b, b[1:]))
+    for x, y in zip(bolker, bolker[1:]):          # a new request only when one of the two limits says so
+        assert y[0][0] - sum(x[-1][:2]) > ecmwf.GAP or y[0][0] + y[0][1] - x[0][0] > ecmwf.MAKS_RANGE
+    assert [len(b) for b in ecmwf.bolker([(0, 10, "a"), (10 + ecmwf.GAP, 10, "b"), (21 + 2 * ecmwf.GAP, 10, "c")])] == [2, 1]
+    assert [len(b) for b in ecmwf.bolker([(0, 5_000_000, "a"), (5_000_000, 3_000_000, "b"), (8_000_000, 1, "c")])] == [2, 1]
+
+
+class Odelegger:
+    """Passes the recording on, but harms the first `ganger` range answers. Keeps the ranges asked for."""
+
+    def __init__(self, transport, hva, ganger):
+        self.transport, self.hva, self.ganger, self.ranger = transport, hva, ganger, []
+
+    def __call__(self, metode, url, **kw):
+        r = self.transport(metode, url, **kw)
+        if not url.endswith(".grib2"):
+            return r
+        a, b = (int(x) for x in kw["headers"]["Range"].removeprefix("bytes=").split("-"))
+        self.ranger.append(b - a + 1)
+        if len(self.ranger) > self.ganger:
+            return r
+        if self.hva == "kort":                                    # the bucket sometimes sends short answers
+            return Svar(206, r.content[:-7])
+        n = len(r.content) // 3                                   # the middle one of three loses its end mark
+        return Svar(206, r.content[:2 * n - 4] + b"0000" + r.content[2 * n:])
+
+
+def tre_felt(klient):
+    deler = [(*klient.plass(K00, "oper", "24", n), ("24", n)) for n in ("gh700", "gh850", "gh925")]          # neighbours in the recording
+    deler.sort()
+    assert len(ecmwf.bolker(deler)) == 1
+    return deler, f"{ecmwf.stamme(K00, 'oper', '24')}.grib2"
+
+
+def test_each_message_is_checked_and_only_the_broken_one_is_asked_for_again(opptak):
+    o = Odelegger(opptak, "midten", 1)
+    klient = ecmwf.Klient(Nett(o), NA)
+    deler, sti = tre_felt(klient)
+    ut = klient.bolk(K00, sti, deler)
+    assert len(ut) == 3 and o.ranger == [3 * deler[0][1], deler[0][1]]
+    for steg, navn in ut:
+        assert np.array_equal(ut[steg, navn], opptak.ec["2026123100", "oper"][steg, navn])
+
+
+def test_a_short_answer_is_asked_for_again_and_three_of_them_are_a_failure(opptak):
+    o = Odelegger(opptak, "kort", 2)
+    klient = ecmwf.Klient(Nett(o), NA)
+    deler, sti = tre_felt(klient)
+    assert len(klient.bolk(K00, sti, deler)) == 3 and len(o.ranger) == 3
+    o = Odelegger(opptak, "kort", 3)
+    klient = ecmwf.Klient(Nett(o), NA)
+    with pytest.raises(ecmwf.Feil, match="no complete message"):
+        klient.bolk(K00, sti, deler)
+    assert len(o.ranger) == 3
+
+
 # ───────── Decoding ─────────
 
 GRIB = ROT / "kilder" / "ecmwf" / "grib"
@@ -301,7 +371,7 @@ def test_a_source_that_hangs_is_given_up_within_its_budget():
                 nett.hent(kilde, "GET", "u", forsok=5, timeout=90)
         assert na[0] - start <= budsjett + 0.001
     assert max(tidsgrenser) == 90 and min(tidsgrenser) > 0
-    assert sum(nettmodul.FRIST.values()) <= 11 * 60            # of the workflow's 12 minutes, about 40 s of them set-up
+    assert max(nettmodul.FRIST.values()) <= 450                # the sources run side by side; 12 minutes for the workflow
 
 
 def test_a_hanging_ecmwf_gives_up_and_the_cache_is_used(tmp_path, opptak):
@@ -354,9 +424,10 @@ def test_every_index_is_fetched_once_and_earlier_wind_comes_before_09_utc(tmp_pa
     assert {f[2] for f in ekstra[len(gamle):]} == {"9", "33", "57", "81", "105", "129"}
 
 
-@pytest.mark.parametrize("sekunder,ok", [(500, True), (200, False)])
+@pytest.mark.parametrize("sekunder,ok", [(100, True), (50, False)])
 def test_when_time_runs_out_the_status_says_so_and_the_next_run_goes_on(tmp_path, opptak, monkeypatch, sekunder, ok):
-    """500 requests: every required field, not all earlier wind. 200: not even the required ones."""
+    """A cold run of the recording is about 140 requests, 75 of them for the required fields. 100: every required field,
+    not all earlier wind. 50: not even the required ones."""
     monkeypatch.setitem(nettmodul.FRIST, "ecmwf", sekunder)
     tregt = Tregt(opptak)
     vaer, st = ecmwf.hent(tregt.nett(), tmp_path, NA, I_DAG)
@@ -367,4 +438,4 @@ def test_when_time_runs_out_the_status_says_so_and_the_next_run_goes_on(tmp_path
     neste = Tregt(opptak)
     vaer, st = ecmwf.hent(neste.nett(), tmp_path, NA, I_DAG)
     assert st["ok"] and vaer.komplett and "(0 earlier wind" in st["feil"]
-    assert len(neste.urler) < 800 - len(tregt.urler) + 40      # what the first run got is not fetched again
+    assert len(neste.urler) < 140 - len(tregt.urler) + 40      # what the first run got is not fetched again

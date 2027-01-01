@@ -3,6 +3,7 @@
 - Only 00z and 12z `oper` runs with their `enfo-ep` file. 06z and 18z stop at 144 h. Later times are never mixed between
   runs; times before the chosen run started come from the newest earlier run (step 0, 6 or 9).
 - Fields are cached per run, so most scheduled runs download nothing.
+- Neighbouring messages of one file are fetched in one Range request (bolker). Each is still checked and decoded on its own.
 - At most 3 requests at once (nett.py). On 503: wait 2-4-8-16 s, then switch between S3 and data.ecmwf.int.
 - Fetch order, because the time budget (nett.py) can run out: required fields, then earlier days' wind (newest first; it
   sets the NVE/ECMWF ratio behind days 5-8), then 09 UTC (ski hours only). The status never hides a missing field: `feil`
@@ -21,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from pipeline.kilder.nett import Feil, Nett
+from pipeline.modell.usikkerhet import naermest_50
 
 UTC = dt.timezone.utc
 S3 = "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
@@ -37,6 +39,8 @@ HISTORIE = 7                             # days of earlier wind, for the NVE/ECM
 MAKS_STEG = 240
 DATA_HAR = dt.timedelta(hours=48)        # data.ecmwf.int keeps a few days; its 404 says nothing about an older run
 MANGLER = -32768
+GAP = 300_000                            # bytes not asked for that are fetched along, to join two messages in one request
+MAKS_RANGE = 8_000_000                   # bytes in one request
 # name: (offset, scale) for the int16 cache, and (accepted units, low, high)
 SKALA = {"u": (0, 100), "v": (0, 100), "gh": (0, 5), "t": (273.15, 100), "tcc": (0, 10000),
          "es_t": (0, 100), "es_ws": (0, 100), "tpg": (0, 100)}
@@ -134,6 +138,20 @@ def dekod(melding: bytes, kjoring: dt.datetime, steg: str, navn: str) -> np.ndar
 
 # ───────────────────────── Requests ─────────────────────────
 
+def bolker(deler: list[tuple[int, int, tuple]]) -> list[list[tuple[int, int, tuple]]]:
+    """[(offset, length, key)] of one file -> one list per Range request: joined while the gap is at most GAP and the
+    request at most MAKS_RANGE."""
+    ut: list[list] = []
+    for a, n, nokkel in sorted(deler):
+        if ut:
+            start, slutt = ut[-1][0][0], ut[-1][-1][0] + ut[-1][-1][1]
+            if a - slutt <= GAP and a + n - start <= MAKS_RANGE:
+                ut[-1].append((a, n, nokkel))
+                continue
+        ut.append([(a, n, nokkel)])
+    return ut
+
+
 class Klient:
     def __init__(self, nett: Nett, na: dt.datetime | None = None):
         self.nett = nett
@@ -190,25 +208,48 @@ class Klient:
                     self.indekser[sti] = linjer
             return self.indekser[sti]
 
-    def felt(self, kjoring: dt.datetime, strom: str, steg: str, navn: str) -> np.ndarray | None:
-        """None = not published (no file, or the field is not in it)."""
+    def plass(self, kjoring: dt.datetime, strom: str, steg: str, navn: str) -> tuple[int, int] | None:
+        """(offset, length) of the message in its file. None = not published (no file, or the field is not in it)."""
         linjer = self.indeks(kjoring, strom, steg)
         j = None if linjer is None else i_indeks(linjer, strom, steg, navn)
         if j is None:
             return None
         a, n = j["_offset"], j["_length"]
-        sti = f"{stamme(kjoring, strom, steg)}.grib2"
-        for k in range(3):
-            r = self.spor(sti, kjoring, headers={"Range": f"bytes={a}-{a + n - 1}"})
+        if not (isinstance(a, int) and isinstance(n, int) and a >= 0 and 0 < n <= MAKS_RANGE):
+            raise Feil(f"{navn}: the index gives no usable position")
+        return a, n
+
+    def bolk(self, kjoring: dt.datetime, sti: str, deler: list) -> dict:
+        """One Range request for neighbouring messages, [(offset, length, (step, name))] -> {(step, name): field}. What is
+        broken is asked for again, 3 times in all. Returns what is good; raises Feil when nothing is."""
+        ut: dict = {}
+        igjen = deler
+        for _ in range(3):
+            a, b = igjen[0][0], igjen[-1][0] + igjen[-1][1]
+            r = self.spor(sti, kjoring, headers={"Range": f"bytes={a}-{b - 1}"})
             if r.status == 404:
-                return None
-            if r.status == 206 and len(r.content) == n:  # the bucket sometimes sends short answers
-                try:
-                    return dekod(r.content, kjoring, steg, navn)
-                except Feil:
-                    if k == 2:
-                        raise
-        raise Feil(f"{navn}: no complete message")
+                return ut
+            feil = Feil(f"{igjen[0][2][1]}: no complete message")
+            if r.status == 206 and len(r.content) == b - a:      # the bucket sometimes sends short answers
+                for o, n, (steg, navn) in igjen:
+                    try:
+                        ut[steg, navn] = dekod(r.content[o - a:o - a + n], kjoring, steg, navn)
+                    except Feil as e:
+                        feil = e
+                igjen = [d for d in igjen if d[2] not in ut]
+                if not igjen:
+                    return ut
+        if ut:
+            return ut
+        raise feil
+
+    def felt(self, kjoring: dt.datetime, strom: str, steg: str, navn: str) -> np.ndarray | None:
+        """One field. None = not published."""
+        p = self.plass(kjoring, strom, steg, navn)
+        if p is None:
+            return None
+        sti = f"{stamme(kjoring, strom, steg)}.grib2"
+        return self.bolk(kjoring, sti, [(*p, (steg, navn))]).get((steg, navn))
 
 
 # ───────────────────────── Cache ─────────────────────────
@@ -325,30 +366,52 @@ def _mangler(lager: Lager, felt: list) -> list:
 
 
 def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) -> int:
-    """Fetches what is not cached, 3 at a time. Returns how many are still missing."""
+    """Fetches what is not cached: per file the index, then its Range requests, files in the order their first field
+    comes in `felt`. Returns how many fields are still missing. nett.py lets 3 requests through at a time."""
     mangler = _mangler(lager, felt)
+    filer: dict = {}        # (run, stream, step in the file name) -> [(step, name)]
+    for r, strom, steg, navn in mangler:
+        filer.setdefault((r, strom, steg if strom == "oper" else str(MAKS_STEG)), []).append((steg, navn))
     feil = threading.Event()
 
-    def en(f):
-        if stopp_ved_feil and feil.is_set():
-            return f, None
-        try:
-            v = klient.felt(*f)
-        except Feil:
-            v = None
-        if v is None:
-            feil.set()
-        return f, v
-
-    igjen = 0
-    with ThreadPoolExecutor(3) as ex:
-        for (r, strom, steg, navn), v in ex.map(en, mangler):
-            if v is None:
-                igjen += 1
+    def en(fil):
+        (r, strom, filsteg), navnene = fil
+        deler, ut = [], {}
+        for steg, navn in navnene:
+            if stopp_ved_feil and feil.is_set():
+                return r, strom, ut
+            try:
+                p = klient.plass(r, strom, steg, navn)
+            except Feil:
+                p = None
+            if p is None:
+                feil.set()
             else:
+                deler.append((*p, (steg, navn)))
+
+        def en_bolk(bolk):
+            if stopp_ved_feil and feil.is_set():
+                return {}
+            try:
+                v = klient.bolk(r, f"{stamme(r, strom, filsteg)}.grib2", bolk)
+            except Feil:
+                v = {}
+            if len(v) < len(bolk):
+                feil.set()
+            return v
+
+        for v in henter.map(en_bolk, bolker(deler)):    # one queue for all files: the ensemble file alone has dozens
+            ut |= v
+        return r, strom, ut
+
+    hentet = 0
+    with ThreadPoolExecutor(3) as henter, ThreadPoolExecutor(3) as ex:
+        for r, strom, ut in ex.map(en, filer.items()):
+            for (steg, navn), v in ut.items():
                 lager.les(r)[strom, steg, navn] = v
                 lager.endret.add(r)
-    return igjen
+                hentet += 1
+    return len(mangler) - hentet
 
 
 # ───────────────────────── The source ─────────────────────────
@@ -406,8 +469,9 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
     komplett, hull = False, None
     if valgt is not None:
         krav, ekstra = behov(valgt, i_dag)
-        _hent_mange(klient, lager, ekstra, stopp_ved_feil=False)
         tidligere = set(historikk(valgt, i_dag))
+        for del_ in ([f for f in ekstra if f in tidligere], [f for f in ekstra if f not in tidligere]):
+            _hent_mange(klient, lager, del_, stopp_ved_feil=False)
         borte = _mangler(lager, ekstra)
         gamle_borte = sum(f in tidligere for f in borte)
         komplett = not gamle_borte and not _mangler(lager, krav)
@@ -474,86 +538,104 @@ class Vaer:
         self.kube = {n: np.stack([pakk_ut(felt[t].get(n, tom), n) for t in self.tider]) if self.tider else np.zeros((0, *FORM))
                      for n in (*UVG, *TT)}
 
+    # Points come as numbers (one place) or arrays (n,) (all places, or a block of cells): one code path.
+    # A series is then (times,) or (n, times), and a value per day (days,) or (n, days).
+
     @staticmethod
-    def _vekter(lat: float, lon: float):
-        a, b = (LA[0] - lat) / 0.25, (lon - LO[0]) / 0.25
-        if not (0 <= a <= len(LA) - 1 and 0 <= b <= len(LO) - 1):
-            return None
-        r, c = min(int(a), len(LA) - 2), min(int(b), len(LO) - 2)
-        return r, c, np.outer([1 - (a - r), a - r], [1 - (b - c), b - c])
+    def _vekter(lat, lon):
+        """Bilinear corners (rows, columns: (..., 2, 2)), their weights, and which points lie inside the grid."""
+        a, b = (LA[0] - np.asarray(lat, float)) / 0.25, (np.asarray(lon, float) - LO[0]) / 0.25
+        inne = (a >= 0) & (a <= len(LA) - 1) & (b >= 0) & (b <= len(LO) - 1)
+        a, b = np.where(inne, a, 0.0), np.where(inne, b, 0.0)
+        r, c = np.minimum(a.astype(int), len(LA) - 2), np.minimum(b.astype(int), len(LO) - 2)
+        w = np.stack([1 - (a - r), a - r], -1)[..., :, None] * np.stack([1 - (b - c), b - c], -1)[..., None, :]
+        return (r[..., None, None] + np.array([[0, 0], [1, 1]]), c[..., None, None] + np.array([[0, 1], [0, 1]]), w), inne
 
     @staticmethod
     def _punkt(flater: np.ndarray, v) -> np.ndarray:
-        """Bilinear, over any leading axes. A corner that does not count may be missing."""
+        """Bilinear, (leading axes of flater, points). A corner that does not count may be missing."""
         r, c, w = v
-        ruter = flater[..., r:r + 2, c:c + 2]
-        return np.where(w > 1e-9, ruter, 0.0).__mul__(w).sum(axis=(-2, -1))
+        x = np.where(w > 1e-9, flater[..., r, c], 0.0) * w
+        return x[..., 0, 0] + x[..., 0, 1] + x[..., 1, 0] + x[..., 1, 1]     # this order, so one point and many agree to the bit
 
-    def ved(self, lat: float, lon: float, z: float) -> dict[str, np.ndarray]:
+    def ved(self, lat, lon, z) -> dict[str, np.ndarray]:
         """At height z, per self.tider: u, v, temp (C), sky (%). Heights from each pressure level's own gh."""
-        n = len(self.tider)
-        ut = {k: np.full(n, np.nan) for k in ("u", "v", "temp", "sky")}
-        v = self._vekter(lat, lon)
-        if v is None or not n or not np.isfinite(z):
+        lat, lon, z = np.broadcast_arrays(*(np.asarray(x, float) for x in (lat, lon, z)))
+        ut = {k: np.full((*lat.shape, len(self.tider)), np.nan) for k in ("u", "v", "temp", "sky")}
+        if not self.tider:
             return ut
-        gh = np.stack([self._punkt(self.kube[f"gh{p}"], v) for p in NIVAA])
+        v, inne = self._vekter(lat, lon)
+
+        def punkt(navn):
+            return np.moveaxis(self._punkt(self.kube[navn], v), 0, -1)      # times last
+
+        gyldig, z = (inne & np.isfinite(z))[..., None], z[..., None]
+        gh = [punkt(f"gh{p}") for p in NIVAA]
         for navn, kort, av in (("u", "u", 0.0), ("v", "v", 0.0), ("temp", "t", 273.15)):
-            verdier = np.stack([self._punkt(self.kube[f"{kort}{p}"], v) for p in NIVAA])
-            ok = np.isfinite(gh).all(axis=0) & np.isfinite(verdier).all(axis=0)
-            for i in np.flatnonzero(ok):
-                ut[navn][i] = np.interp(z, gh[:, i], verdier[:, i]) - av
-        ut["sky"] = np.clip(self._punkt(self.kube["tcc"], v), 0, 1) * 100
+            f = [punkt(f"{kort}{p}") for p in NIVAA]
+            ok = gyldig & np.logical_and.reduce([np.isfinite(x) for x in (*gh, *f)])
+            hoy = z >= gh[1]                                                # which of the two layers; flat outside both
+            x0, x1 = np.where(hoy, gh[1], gh[0]), np.where(hoy, gh[2], gh[1])
+            y0, y1 = np.where(hoy, f[1], f[0]), np.where(hoy, f[2], f[1])
+            with np.errstate(invalid="ignore", divide="ignore"):
+                verdi = (y1 - y0) / (x1 - x0) * (z - x0) + y0
+            verdi = np.where(z >= gh[2], f[2], np.where(z <= gh[0], f[0], verdi))
+            ut[navn] = np.where(ok, verdi - av, np.nan)
+        ut["sky"] = np.where(gyldig, np.clip(punkt("tcc"), 0, 1) * 100, np.nan)
         return ut
 
     def doegn(self, serie: dict, datoer: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """(mean, max) wind speed per label: the four times in [D-1 06, D 06) UTC."""
         fart = np.hypot(serie["u"], serie["v"])
-        middel, maks = np.full(len(datoer), np.nan), np.full(len(datoer), np.nan)
+        middel, maks = (np.full((*fart.shape[:-1], len(datoer)), np.nan) for _ in range(2))
         for q, d in enumerate(datoer):
             a = utc_kl(dt.date.fromisoformat(d) - dt.timedelta(1), 6)
             i = [self.plass.get(a + dt.timedelta(hours=6 * k)) for k in range(4)]
-            if None not in i and np.isfinite(fart[i]).all():
-                middel[q], maks[q] = fart[i].mean(), fart[i].max()
+            if None not in i:
+                fire = fart[..., i]
+                ok = np.isfinite(fire).all(axis=-1)
+                middel[..., q] = np.where(ok, fire.mean(axis=-1), np.nan)
+                maks[..., q] = np.where(ok, fire.max(axis=-1), np.nan)
         return middel, maks
 
     def dagvaer(self, serie: dict, dager: list[str]) -> dict[str, np.ndarray]:
         """Ski hours: 12 UTC, averaged with 09 UTC where it exists. Real wind; direction it comes FROM, via u and v."""
-        ut = {k: np.full(len(dager), np.nan) for k in ("temp", "vind", "vindFra", "sky")}
         fart = np.hypot(serie["u"], serie["v"])
+        ut = {k: np.full((*fart.shape[:-1], len(dager)), np.nan) for k in ("temp", "vind", "vindFra", "sky")}
         for q, d in enumerate(dager):
             dato = dt.date.fromisoformat(d)
             tolv = self.plass.get(utc_kl(dato, 12))
             if tolv is None:
                 continue
             ni = self.plass.get(utc_kl(dato, 9))
+
+            def snitt(verdier, har_ni):
+                return verdier[..., tolv] if ni is None else np.where(har_ni, (verdier[..., tolv] + verdier[..., ni]) / 2, verdier[..., tolv])
+
             for navn, verdier in (("temp", serie["temp"]), ("vind", fart), ("sky", serie["sky"])):
-                if np.isfinite(verdier[tolv]):
-                    i = [tolv] + ([ni] if ni is not None and np.isfinite(verdier[ni]) else [])
-                    ut[navn][q] = verdier[i].mean()
-            if np.isfinite(fart[tolv]):
-                i = [tolv] + ([ni] if ni is not None and np.isfinite(fart[ni]) else [])
-                ut["vindFra"][q] = np.degrees(np.arctan2(-serie["u"][i].mean(), -serie["v"][i].mean())) % 360
+                ut[navn][..., q] = np.where(np.isfinite(verdier[..., tolv]), snitt(verdier, ni is not None and np.isfinite(verdier[..., ni])), np.nan)
+            har = ni is not None and np.isfinite(fart[..., ni])
+            fra = np.degrees(np.arctan2(-snitt(serie["u"], har), -snitt(serie["v"], har))) % 360
+            ut["vindFra"][..., q] = np.where(np.isfinite(fart[..., tolv]), fra, np.nan)
         return ut
 
-    def spredning(self, lat: float, lon: float, dager: list[str]) -> dict[str, np.ndarray]:
+    def spredning(self, lat, lon, dager: list[str]) -> dict[str, np.ndarray]:
         """Ensemble spread of t850 (K) and ws850 (m/s) at 12 UTC, and the probability (%) of > 5 and > 10 mm in 24 h:
         of the two windows (vinduer) the value nearest 50 %, the one that disagrees most."""
-        ut = {k: np.full(len(dager), np.nan) for k in ("t850", "ws850", "tpg5", "tpg10")}
-        v = self._vekter(lat, lon)
-        if v is None or self.kjoring is None:
+        lat, lon = np.broadcast_arrays(np.asarray(lat, float), np.asarray(lon, float))
+        ut = {k: np.full((*lat.shape, len(dager)), np.nan) for k in ("t850", "ws850", "tpg5", "tpg10")}
+        if self.kjoring is None:
             return ut
+        v, inne = self._vekter(lat, lon)
 
         def les(steg, navn):
             a = self.enfo.get((steg, navn))
-            return np.nan if a is None else float(self._punkt(pakk_ut(a, navn), v))
+            return np.full(lat.shape, np.nan) if a is None else np.where(inne, self._punkt(pakk_ut(a, navn), v), np.nan)
 
         for q, d in enumerate(dager):
             dato = dt.date.fromisoformat(d)
             steg = str(max(0, timer(utc_kl(dato, 12), self.kjoring)))
-            ut["t850"][q], ut["ws850"][q] = les(steg, "es_t850"), les(steg, "es_ws850")
+            ut["t850"][..., q], ut["ws850"][..., q] = les(steg, "es_t850"), les(steg, "es_ws850")
             for navn in ("tpg5", "tpg10"):
-                p = [les(f"{a}-{a + 24}", navn) for a in vinduer(self.kjoring, dato)]
-                p = [x for x in p if np.isfinite(x)]
-                if p:
-                    ut[navn][q] = min(p, key=lambda x: abs(x - 50))
+                ut[navn][..., q] = naermest_50(np.stack([les(f"{a}-{a + 24}", navn) for a in vinduer(self.kjoring, dato)], axis=-1))
         return ut

@@ -2,6 +2,7 @@
 transport. No network."""
 import datetime as dt
 import json
+import threading
 import time
 from pathlib import Path
 
@@ -18,7 +19,7 @@ ROT = Path(__file__).resolve().parents[2]
 OPPTAK = ROT / "tests" / "fixtures" / "pipeline"
 NA = "2026-12-31T15:45:00Z"
 SKJEMA = json.loads((ROT / "schema" / "kontrakt.schema.json").read_text(encoding="utf-8"))
-TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "treff": "Treff"}
+TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "obs": "ObsFil", "treff": "Treff"}
 
 
 def valider(obj, type_):
@@ -56,10 +57,13 @@ def test_output_follows_the_contract_and_holds_approved_places_only(normal):
     assert steder and all(s["status"] == "godkjent" and "merknad" not in s for s in steder)
     prognose, meta, v = les(ut, "prognose"), les(ut, "meta"), les(ut, "varsom")
     assert set(prognose["steder"]) == {s["id"] for s in steder}
-    assert meta["fixture"] is True and [k["id"] for k in meta["kilder"]] == ["nve-gts", "ecmwf", "varsom"]
+    assert meta["fixture"] is True and [k["id"] for k in meta["kilder"]] == ["nve-gts", "ecmwf", "varsom", "regobs"]
     assert meta["kjort"] == prognose["kjort"] == v["kjort"] == NA
     assert prognose["dager"][0] == "2026-12-31" and len(prognose["dager"]) == 9
-    assert {r["id"] for r in v["regioner"]} == {s["varsomRegion"] for s in steder if s["varsomRegion"]}
+    with np.load(OPPTAK / "celler.npz") as c:                    # every region with cells too
+        celleregioner = {int(r) for r in c["region"]} - {9001}
+    assert {r["id"] for r in v["regioner"]} == {s["varsomRegion"] for s in steder if s["varsomRegion"]} | celleregioner
+    valider(les(ut, "celler"), "CellerMeta")
     dager = [d for s in prognose["steder"].values() for d in s["dager"]]
     assert all(d["sjanse"] is not None and d["sprik"] and d["vind"] is not None and d["temp"] is not None for d in dager)
 
@@ -90,7 +94,7 @@ def test_the_archive_has_every_place_and_only_approved_ones_are_ranked(normal, t
 
 
 @pytest.mark.parametrize("art", ["500", "tidsavbrudd", "soppel", "tom"])
-@pytest.mark.parametrize("kilde", ["nve-gts", "ecmwf", "varsom"])
+@pytest.mark.parametrize("kilde", ["nve-gts", "ecmwf", "varsom", "regobs"])
 def test_a_dead_source_with_and_without_cache(tmp_path, kilde, art):
     cache, ut = tmp_path / "cache", tmp_path / "data"
     assert kjoer(ut, "--cache", str(cache)) == 0
@@ -168,7 +172,65 @@ def test_only_a_data_folder_is_replaced(tmp_path):
 def test_brudd_can_come_from_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("SNOBOMS_BRUDD", "ecmwf=500,varsom=tom")
     assert kjoer(tmp_path / "data") == 0
-    assert [k["ok"] for k in les(tmp_path / "data", "meta")["kilder"]] == [True, False, False]
+    assert [k["ok"] for k in les(tmp_path / "data", "meta")["kilder"]] == [True, False, False, True]
+
+
+# ───────── Side by side ─────────
+
+def test_the_four_sources_are_fetched_at_the_same_time(tmp_path, monkeypatch):
+    """Each source's first request waits until all four have asked. One after another, that would time out."""
+    alle = threading.Barrier(4, timeout=20)
+    sett, laas = set(), threading.Lock()
+    ekte = Opptak.__call__
+
+    def vent(self, metode, url, **kw):
+        vert = url.split("/")[2]
+        with laas:
+            forste, _ = vert not in sett, sett.add(vert)
+        if forste:
+            alle.wait()
+        return ekte(self, metode, url, **kw)
+
+    monkeypatch.setattr(Opptak, "__call__", vent)
+    assert kjoer(tmp_path / "data") == 0
+    assert all(k["ok"] for k in les(tmp_path / "data", "meta")["kilder"])
+
+
+@pytest.mark.parametrize("kilde,modul", [("nve-gts", "nve"), ("ecmwf", "ecmwf"), ("varsom", "varsom"), ("regobs", "regobs")])
+def test_a_source_that_crashes_never_stops_the_others(tmp_path, monkeypatch, capsys, kilde, modul):
+    cache = tmp_path / "cache"
+    assert kjoer(tmp_path / "data", "--cache", str(cache)) == 0
+    foer = les(tmp_path / "data", "prognose")
+    ekte = getattr(kjor, modul).hent
+
+    def krasj(nett, *a):
+        if not nett.brudd:                                  # live: a bug; the second, broken-on-purpose call reads the cache
+            raise RuntimeError("Ola Nordmann wrote this")
+        return ekte(nett, *a)
+
+    monkeypatch.setattr(getattr(kjor, modul), "hent", krasj)
+    assert kjoer(tmp_path / "data", "--cache", str(cache)) == 0
+    st = {k["id"]: k for k in les(tmp_path / "data", "meta")["kilder"]}
+    assert not st[kilde]["ok"] and st[kilde]["hentet"] == NA and st[kilde]["feil"].startswith("crashed: RuntimeError in ")
+    assert all(s["ok"] for i, s in st.items() if i != kilde)
+    assert les(tmp_path / "data", "prognose")["steder"].keys() == foer["steder"].keys()
+    assert "Ola Nordmann" not in capsys.readouterr().err + (tmp_path / "data" / "meta.json").read_text(encoding="utf-8")
+
+
+def test_a_source_that_also_crashes_on_its_cache_counts_as_never_fetched(tmp_path, monkeypatch):
+    def krasj(*a):
+        raise KeyError("x")
+
+    for modul in (kjor.ecmwf, kjor.varsom, kjor.regobs):
+        monkeypatch.setattr(modul, "hent", krasj)
+    assert kjoer(tmp_path / "data") == 0
+    st = {k["id"]: k for k in les(tmp_path / "data", "meta")["kilder"]}
+    assert st["nve-gts"]["ok"] and all(not st[i]["ok"] and st[i]["hentet"] is None for i in ("ecmwf", "varsom", "regobs"))
+    assert les(tmp_path / "data", "obs")["observasjoner"] == []
+    steder = {s["id"]: s for s in les(tmp_path / "data", "steder")}
+    for i, p in les(tmp_path / "data", "prognose")["steder"].items():
+        if steder[i]["land"] == "NO":
+            assert [d["fare"]["status"] for d in p["dager"][:2]] == ["mangler", "mangler"]
 
 
 # ───────── The ranking table ─────────
@@ -240,7 +302,7 @@ def test_live_requests_identify_themselves(monkeypatch):
 
 def test_an_unknown_brudd_is_refused():
     with pytest.raises(ValueError):
-        Nett(brudd={"regobs": "500"})
+        Nett(brudd={"met": "500"})
 
 
 def test_no_nan_reaches_a_file(normal):

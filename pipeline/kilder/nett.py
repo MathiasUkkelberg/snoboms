@@ -1,7 +1,8 @@
 """Every network call of the pipeline goes through `Nett.hent`: User-Agent, time-out, back-off, parallel limits and a time
 budget per source, so a source that hangs can't take the run past the workflow's 12 minutes. ECMWF's budget is large
 because a GitHub runner far from Europe gets about 0.8 MB/s: 300 s was 514 requests on 31 December 2026, and a new run
-needs about 500 fields. The three budgets (10.5 min) plus about 40 s of set-up stay inside the 12 minutes.
+needs about 500 fields. The sources are fetched at the same time (kjor.py), so it is the largest budget (7.5 min), not
+their sum, that has to fit inside the 12 minutes together with the model and the set-up.
 
 The transport underneath can be replaced. `Nett(transport=...)` serves recorded answers (opptak.py), and `brudd`
 breaks one source on purpose for the drill: {"nve-gts": "500" | "tidsavbrudd" | "soppel" | "tom"}, live or recorded.
@@ -17,8 +18,10 @@ from dataclasses import dataclass, field
 import requests
 
 UA = "snoboms (+https://github.com/MathiasUkkelberg/snoboms)"
-PARALLELT = {"nve-gts": 6, "ecmwf": 3, "varsom": 4}
-FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60}     # seconds per source and run, from its first request
+PARALLELT = {"nve-gts": 6, "ecmwf": 3, "varsom": 4, "regobs": 1, "nve-celler": 6}
+FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60, "regobs": 60, "nve-celler": 330}  # seconds per source and run, from its first request
+# The terrain cells ask the same host as nve-gts: one shared queue, so never more than 6 at NVE. Own budget and counters.
+SAMME_KO = {"nve-celler": "nve-gts"}
 KOBLE = 10                                               # seconds to connect
 PROV_IGJEN = (429, 500, 502, 503, 504)
 BRUDD = ("500", "tidsavbrudd", "soppel", "tom")
@@ -81,7 +84,9 @@ def _odelagt(art: str) -> Svar:
 
 
 class Nett:
-    def __init__(self, transport=None, brudd: dict[str, str] | None = None, sov=None, klokke=time.monotonic):
+    def __init__(self, transport=None, brudd: dict[str, str] | None = None, sov=None, klokke=time.monotonic,
+                 frist: dict[str, float] | None = None):
+        self.frist = FRIST | (frist or {})
         ukjent = {k: v for k, v in (brudd or {}).items() if k not in PARALLELT or v not in BRUDD}
         if ukjent:
             raise ValueError(f"unknown brudd: {ukjent}; sources {list(PARALLELT)}, kinds {list(BRUDD)}")
@@ -95,11 +100,12 @@ class Nett:
         self.byte = {k: 0 for k in PARALLELT}
         self._laas = threading.Lock()
         self._plass = {k: threading.BoundedSemaphore(n) for k, n in PARALLELT.items()}
+        self._plass |= {k: self._plass[v] for k, v in SAMME_KO.items()}
 
     def igjen(self, kilde: str) -> float:
         """Seconds left of the source's budget."""
         with self._laas:
-            slutt = self.slutt.setdefault(kilde, self.klokke() + FRIST[kilde])
+            slutt = self.slutt.setdefault(kilde, self.klokke() + self.frist[kilde])
         return slutt - self.klokke()
 
     def hent(self, kilde: str, metode: str, url: str, *, forsok: int = 3, timeout: float = 60, pause: float = 2.0,
@@ -113,7 +119,7 @@ class Nett:
                 with self._plass[kilde]:
                     rest = self.igjen(kilde)             # asked inside the queue: waiting for a turn costs time too
                     if rest <= 0:
-                        raise Feil(f"out of time ({FRIST[kilde]} s), last: {grunn}")
+                        raise Feil(f"out of time ({self.frist[kilde]:.0f} s), last: {grunn}")
                     if kilde in self.brudd:
                         svar = _odelagt(self.brudd[kilde])
                     else:

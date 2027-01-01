@@ -33,16 +33,22 @@ back into the answer's shape, **synthetic** = made up. Tests never call live sou
 ## pipeline/ (what an offline run reads instead of the network)
 
 The freeze of 31 December (NVE cells, ECMWF 00z run with a week of history), that run's ensemble spread and precipitation
-probabilities (recorded live the same day; the freeze had none), the recorded Varsom answers, and frozen copies of the two
+probabilities (recorded live the same day; the freeze had none), the recorded Varsom and Regobs answers, and frozen copies of the two
 place files (`merknad` removed). Places in both the freeze and the place files. Served by `pipeline/kilder/opptak.py` in the
-sources' own shapes. 09 UTC is not recorded, so offline ski hours are 12 UTC only. `nve.json.gz` keeps NVE's bad temperatures.
+sources' own shapes.
+
+Terrain cells: `celler.npz` and `celler-index.<versjon>.bin` are the 400 real cells nearest Oppdal, cut from
+`data-static/celler.npz` and the full index; `nve_celler.json.gz` their NVE series, recorded 1 January 2027 for the same
+dates (the day before the freeze's first is null). `lag.py --celler` rebuilds all three. 09 UTC is not recorded, so offline ski hours are 12 UTC only. `nve.json.gz` keeps NVE's bad temperatures. `regobs.json.gz` is
+`kilder/regobs/sok_14_dogn.json` packed (`lag.lag_regobs()` rebuilds it alone).
 
 ## web/normal/ (the pipeline on `pipeline/`, clock 2026-12-31T15:45:00Z; works as `SNOBOMS_DATA`)
 
     .venv/bin/python -m pipeline.kjor --ut tests/fixtures/web/normal --opptak tests/fixtures/pipeline --na 2026-12-31T15:45:00Z
 
-The real model and real sources, `meta.fixture = true`, so a publish build refuses it. Approved places only. No `obs.json`,
-`profil/` or `celler*` (Phase 2). Run the command again when the model, a source module or `pipeline/` changes:
+The real model and real sources, `meta.fixture = true`, so a publish build refuses it. Approved places only. No `profil/`
+yet (Phase 2b). `celler.json`, `celler/<date>.bin` and `celler-index.<versjon>.bin` hold the 400 cells around Oppdal; live
+data has no index there (the web's is in `web/public/terreng/`). Run the command again when the model, a source module or `pipeline/` changes:
 `tests/py/test_kilder_kjor.py` fails until the two agree.
 
 ## web/sikkerhet/ (synthetic)

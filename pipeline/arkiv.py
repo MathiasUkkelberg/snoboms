@@ -9,14 +9,16 @@ from pathlib import Path
 
 
 def lag_dag(kontrakt: int, kjort: str, modell: str, dager: list[str], rader: dict) -> dict:
-    """rader: {id: (StedPrognose, score per day, approved)}. A place that isn't approved is never `rangert`."""
+    """rader: {id: (StedPrognose, score per day, approved, summit wind in ski hours per day)}. A place that isn't approved
+    is never `rangert`."""
     steder = {}
-    for sted_id, (prognose, score, godkjent) in rader.items():
+    for sted_id, (prognose, score, godkjent, vind_topp) in rader.items():
         d = prognose["dager"]
         steder[sted_id] = {
             "hoyde": prognose["hoyde"],
             "score": score,
-            **{navn: [x[navn] for x in d] for navn in ("sjanse", "losSno", "nysno24", "sale", "temp", "vind", "sprik")},
+            **{navn: [x[navn] for x in d] for navn in ("sjanse", "losSno", "nysno24", "sale", "temp", "vind", "sprik", "sky")},
+            "vindTopp": vind_topp,
             "niva": [x["fare"]["niva"] for x in d],
             "rangert": [godkjent and x["rangering"]["rangert"] for x in d],
         }
@@ -32,5 +34,17 @@ def skriv(mappe: Path, dag: dict) -> Path | None:
     fil.parent.mkdir(parents=True, exist_ok=True)
     ny = fil.with_suffix(".ny")
     ny.write_text(json.dumps(dag, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+    ny.replace(fil)
+    return fil
+
+
+def skriv_celler(dagfil: Path, versjon: str, sjanser: bytes) -> Path | None:
+    """<date>.celler.<versjon>.bin beside the day's file: the chance bytes of the nine days after each other, cells in the
+    order of celler-index.<versjon>. None if it exists: never rewritten."""
+    fil = dagfil.with_name(f"{dagfil.stem}.celler.{versjon}.bin")
+    if fil.exists():
+        return None
+    ny = fil.with_suffix(".ny")
+    ny.write_bytes(sjanser)
     ny.replace(fil)
     return fil
