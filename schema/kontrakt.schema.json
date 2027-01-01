@@ -2143,6 +2143,13 @@
       "$ref": "#/definitions/Dato"
      }
     },
+    "mangler": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What ECMWF lacked in the run that wrote the file. 'vind:<dato>': no daily wind for that label (one of the seven up to today). 'krav': at least one required field. [] = nothing lacked. Not there = the file is older than this field."
+    },
     "steder": {
      "type": "object",
      "additionalProperties": {

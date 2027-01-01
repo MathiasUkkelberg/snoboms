@@ -238,6 +238,11 @@ export interface Treff {
 /** arkiv/<YYYY>/<dato>.json on branch `arkiv`, once a day from Phase 1. Arrays follow `dager`. Not read by the web. */
 export interface ArkivDag {
   kontrakt: number; kjort: Tid; modell: string; dager: Dato[];
+  /**
+   * What ECMWF lacked in the run that wrote the file. 'vind:<dato>': no daily wind for that label (one of the seven up to
+   * today). 'krav': at least one required field. [] = nothing lacked. Not there = the file is older than this field.
+   */
+  mangler?: string[];
   steder: Record<string, {
     hoyde: number; score: Tall[]; sjanse: Tall[]; losSno: Tall[]; nysno24: Tall[]; sale: Tall[]; temp: Tall[]; vind: Tall[];
     sprik: (Sprik | null)[]; niva: (Faregrad | null)[]; rangert: boolean[];

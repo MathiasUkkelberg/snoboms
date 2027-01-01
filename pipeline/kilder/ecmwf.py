@@ -7,7 +7,9 @@
 - At most 3 requests at once (nett.py). On 503: wait 2-4-8-16 s, then switch between S3 and data.ecmwf.int.
 - Fetch order, because the time budget (nett.py) can run out: required fields, then earlier days' wind (newest first; it
   sets the NVE/ECMWF ratio behind days 5-8), then 09 UTC (ski hours only). The status never hides a missing field: `feil`
-  says how many, also when `ok`. `Vaer.komplett` is False when required or earlier-wind fields are missing.
+  says how many, also when `ok`. `Vaer.mangler` says what was lost of what the archived record depends on (tapt).
+- S3 answers 503 SlowDown for single old objects, sometimes for minutes, and only S3 keeps them. Earlier wind still missing
+  at the end is asked for once more, with the full back-off, and what is missing after that is named in the log.
 - A label is NVE's: the 24 h ending 06 UTC on the date. Its wind is the four times 06, 12, 18 and 00 UTC inside it
   (half open). One of them missing = NaN, never a mean of the rest.
 """
@@ -158,6 +160,7 @@ class Klient:
         self.na = na or dt.datetime.now(UTC)
         self.vert = 0              # the host that answered last
         self.paa_rad = 0           # requests both hosts failed, in a row
+        self.taalmodig = False     # back off on S3 also after data.ecmwf.int said 404
         self.indekser: dict = {}
         self.laaser: dict = {}     # one per index, so three threads don't all fetch the same one
 
@@ -169,7 +172,8 @@ class Klient:
         grunn, ikke_funnet = "no answer", None
         for i in (self.vert, 1 - self.vert):
             try:            # after a 404 the other host is only a second opinion: one try, no waiting
-                r = self.nett.hent("ecmwf", "GET", f"{VERTER[i]}/{sti}", forsok=1 if ikke_funnet else 5, pause=2.0, timeout=90, **kw)
+                forsok = 1 if ikke_funnet and not self.taalmodig else 5
+                r = self.nett.hent("ecmwf", "GET", f"{VERTER[i]}/{sti}", forsok=forsok, pause=2.0, timeout=90, **kw)
             except Feil as e:
                 grunn = str(e)
                 continue
@@ -343,7 +347,7 @@ def behov(kjoring: dt.datetime, i_dag: dt.date) -> tuple[list, list]:
 
 def historikk(kjoring: dt.datetime, i_dag: dt.date) -> list:
     """The wind of the days before the run, newest first."""
-    start = utc_kl(i_dag - dt.timedelta(HISTORIE), 0)
+    start = utc_kl(i_dag - dt.timedelta(HISTORIE), 6)
     v, ut = kjoring - dt.timedelta(hours=6), []
     while v >= start:
         ut += [(tolvte(v), "oper", str(timer(v, tolvte(v))), n) for n in UVG]
@@ -365,6 +369,21 @@ def _mangler(lager: Lager, felt: list) -> list:
     return [f for f in felt if (f[1], f[2], f[3]) not in lager.les(f[0])]
 
 
+def tapt(lager: Lager | None, valgt: dt.datetime | None, i_dag: dt.date) -> list[str]:
+    """ArkivDag.mangler, sorted. "vind:<date>": one of the four times of that label (the seven up to today) lacks a wind
+    field. "krav": a required field is missing, or there is no run at all. Missing 09 UTC fields don't count: they
+    change neither chance nor score."""
+    ut = []
+    for d in (i_dag - dt.timedelta(q) for q in range(7)):
+        tider = [utc_kl(d - dt.timedelta(1), 6) + dt.timedelta(hours=6 * k) for k in range(4)]
+        if valgt is None or _mangler(lager, [(r, "oper", str(timer(v, r)), n) for v in tider
+                                             for r in [valgt if v >= valgt else tolvte(v)] for n in UVG]):
+            ut.append(f"vind:{d}")
+    if valgt is None or _mangler(lager, behov(valgt, i_dag)[0]):
+        ut.append("krav")
+    return sorted(ut)
+
+
 def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) -> int:
     """Fetches what is not cached: per file the index, then its Range requests, files in the order their first field
     comes in `felt`. Returns how many fields are still missing. nett.py lets 3 requests through at a time."""
@@ -377,6 +396,12 @@ def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) 
     def en(fil):
         (r, strom, filsteg), navnene = fil
         deler, ut = [], {}
+        if klient.taalmodig:    # the index first: a throttled one must cost one back-off, not one for each of its fields
+            try:
+                klient.indeks(r, strom, navnene[0][0])
+            except Feil:
+                feil.set()
+                return r, strom, ut
         for steg, navn in navnene:
             if stopp_ved_feil and feil.is_set():
                 return r, strom, ut
@@ -412,6 +437,15 @@ def _hent_mange(klient: Klient, lager: Lager, felt: list, stopp_ved_feil: bool) 
                 lager.endret.add(r)
                 hentet += 1
     return len(mangler) - hentet
+
+
+def _logg_borte(felt: list) -> None:
+    """One line naming the missing fields per run and step: the only record of which they were."""
+    grupper: dict = {}
+    for r, _, steg, navn in felt:
+        grupper.setdefault(f"{r:%d %H}z+{steg}", []).append(navn)
+    if grupper:
+        print("ecmwf missing: " + "; ".join(f"{k} {' '.join(v)}" for k, v in grupper.items()), flush=True)
 
 
 # ───────────────────────── The source ─────────────────────────
@@ -466,21 +500,25 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
     elif not fersk and not uviss:
         feil = "the newest complete run is more than 24 hours old"
 
-    komplett, hull = False, None
+    hull = None
     if valgt is not None:
         krav, ekstra = behov(valgt, i_dag)
         tidligere = set(historikk(valgt, i_dag))
         for del_ in ([f for f in ekstra if f in tidligere], [f for f in ekstra if f not in tidligere]):
             _hent_mange(klient, lager, del_, stopp_ved_feil=False)
+        igjen = _mangler(lager, [f for f in ekstra if f in tidligere])
+        if igjen and nett.igjen("ecmwf") > 0:      # last, so that it never takes time from the other fields
+            klient.taalmodig = True
+            _hent_mange(klient, lager, igjen, stopp_ved_feil=False)
         borte = _mangler(lager, ekstra)
+        _logg_borte(borte)
         gamle_borte = sum(f in tidligere for f in borte)
-        komplett = not gamle_borte and not _mangler(lager, krav)
         if borte:
             hull = (f"{len(borte)} of {len(ekstra)} optional fields missing ({gamle_borte} earlier wind, "
                     f"{len(borte) - gamle_borte} at 09 UTC)" + (", time budget used up" if nett.igjen("ecmwf") <= 0 else ""))
     lager.lagre()       # also after a run that was not completed: the next one goes on from here
     tider = _samle(lager, valgt, na, i_dag)
-    tider.komplett = komplett
+    tider.mangler = tapt(lager, valgt, i_dag)
 
     hentet = None
     if valgt is not None:
@@ -508,7 +546,7 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
 
 def _samle(lager: Lager, valgt: dt.datetime | None, na: dt.datetime, i_dag: dt.date) -> "Vaer":
     """One source per valid time: the chosen run from its start on, the newest earlier run before it."""
-    start = utc_kl(i_dag - dt.timedelta(HISTORIE), 0)
+    start = utc_kl(i_dag - dt.timedelta(HISTORIE), 6)
     grense = valgt if valgt is not None else start  # no run at all: nothing
     felt: dict = {}
     if valgt is not None:
@@ -530,7 +568,7 @@ def _samle(lager: Lager, valgt: dt.datetime | None, na: dt.datetime, i_dag: dt.d
 class Vaer:
     def __init__(self, kjoring: dt.datetime | None, felt: dict, enfo: dict):
         self.kjoring = kjoring
-        self.komplett = False               # set by hent()
+        self.mangler = ["krav"]             # set by hent(); never [] for data nobody has checked
         self.enfo = enfo
         self.tider = sorted(felt)
         self.plass = {t: i for i, t in enumerate(self.tider)}

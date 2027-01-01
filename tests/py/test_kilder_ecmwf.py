@@ -90,7 +90,7 @@ def test_a_cached_run_fetches_nothing_new_and_a_dead_source_keeps_its_stamp(tmp_
     _, st = ecmwf.hent(nett, tmp_path, NA, I_DAG)
     # the recording has no 09 UTC fields: ok, but never silent about it
     assert st == {"id": "ecmwf", "ok": True, "hentet": NA_TEKST, "utgitt": "2026-12-31T00:00:00Z",
-                  "feil": "78 of 330 optional fields missing (0 earlier wind, 78 at 09 UTC)"}
+                  "feil": "78 of 321 optional fields missing (0 earlier wind, 78 at 09 UTC)"}
     nett = Nett(opptak)
     _, st = ecmwf.hent(nett, tmp_path, NA + dt.timedelta(hours=1), I_DAG)
     # index look-ups only: the newer run, the cached one, and the 09 UTC steps the recording does not have
@@ -227,6 +227,88 @@ def test_a_short_s3_throttle_does_not_cost_the_old_wind(tmp_path, opptak):
     ecmwf.hent(Nett(Kastet(opptak, ganger=6)), tmp_path, NA, I_DAG)
     felt = ecmwf.Lager(tmp_path / "ecmwf").les(K27)
     assert sum(("oper", steg, navn) in felt for steg in ("0", "6") for navn in ecmwf.UVG) >= 16
+
+
+class Seig:
+    """The run of 27 December 12z, step 0: data.ecmwf.int no longer has it, and S3 answers SlowDown to the first `ganger`
+    requests for each byte range."""
+
+    def __init__(self, transport, ganger: float):
+        self.transport, self.ganger, self.kall = transport, ganger, {}
+
+    def __call__(self, metode, url, **kw):
+        if "/20261227/12z/" in url and url.endswith("-0h-oper-fc.grib2"):
+            if url.startswith(ecmwf.DATA):
+                return Svar(404)
+            nokkel = kw["headers"]["Range"]
+            self.kall[nokkel] = self.kall.get(nokkel, 0) + 1
+            if self.kall[nokkel] <= self.ganger:
+                return Svar(503)
+        return self.transport(metode, url, **kw)
+
+
+@pytest.mark.parametrize("ganger,hel", [(5, True), (float("inf"), False)])
+def test_earlier_wind_that_s3_slowed_down_is_asked_for_once_more_with_back_off(tmp_path, opptak, capsys, ganger, hel):
+    seig = Seig(opptak, ganger)
+    vaer, st = ecmwf.hent(Nett(seig), tmp_path, NA, I_DAG)
+    felt = ecmwf.Lager(tmp_path / "ecmwf").les(K27)
+    assert all(("oper", "0", navn) in felt for navn in ecmwf.UVG) is hel
+    assert st["ok"] and vaer.mangler == ([] if hel else ["vind:2026-12-28"]) and ("(0 earlier wind" in st["feil"]) is hel
+    assert max(seig.kall.values()) <= 10                        # two back-off sequences at the very most
+    assert ("ecmwf missing: 27 12z+0" in capsys.readouterr().out) is not hel
+
+
+class SeigIndeks:
+    """The same for the index of that file: SlowDown for the first `ganger` requests."""
+
+    def __init__(self, transport, ganger: float):
+        self.transport, self.ganger, self.kall = transport, ganger, 0
+
+    def __call__(self, metode, url, **kw):
+        if "/20261227/12z/" in url and url.endswith("-0h-oper-fc.index"):
+            if url.startswith(ecmwf.DATA):
+                return Svar(404)
+            self.kall += 1
+            if self.kall <= self.ganger:
+                return Svar(503)
+        return self.transport(metode, url, **kw)
+
+
+@pytest.mark.parametrize("ganger,hel", [(15, True), (float("inf"), False)])
+def test_a_throttled_index_gets_one_back_off_in_the_last_pass(tmp_path, opptak, ganger, hel):
+    seig = SeigIndeks(opptak, ganger)                           # the first pass asks 13 times: 5, then once per field
+    vaer, _ = ecmwf.hent(Nett(seig), tmp_path, NA, I_DAG)
+    felt = ecmwf.Lager(tmp_path / "ecmwf").les(K27)
+    assert all(("oper", "0", navn) in felt for navn in ecmwf.UVG) is hel and vaer.mangler == ([] if hel else ["vind:2026-12-28"])
+    if not hel:
+        assert seig.kall == 13 + 5                              # not 5 for each of the nine fields
+
+
+# ───────── What was lost ─────────
+
+def uten(tider):
+    """The recording without the 850 hPa wind at these valid times (before the 31 December 00z run)."""
+    o = Opptak(ROT / "pipeline")
+    for t in tider:
+        r = ecmwf.tolvte(t)
+        del o.ec[f"{r:%Y%m%d%H}", "oper"][str(ecmwf.timer(t, r)), "u850"]
+    return o
+
+
+@pytest.mark.parametrize("dag,kl,etikett", [(28, 0, "2026-12-28"), (28, 6, "2026-12-29"), (24, 6, "2026-12-25"), (30, 6, "2026-12-31")])
+def test_lost_wind_is_counted_on_the_06_to_06_label_it_belongs_to(tmp_path, dag, kl, etikett):
+    vaer, _ = ecmwf.hent(Nett(uten([dt.datetime(2026, 12, dag, kl, tzinfo=UTC)])), tmp_path, NA, I_DAG)
+    assert vaer.mangler == [f"vind:{etikett}"]
+
+
+def test_the_wind_history_starts_at_06_utc_seven_days_back():
+    tider = [r + dt.timedelta(hours=int(steg)) for r, _, steg, _ in ecmwf.historikk(K00, I_DAG)]
+    assert min(tider) == dt.datetime(2026, 12, 24, 6, tzinfo=UTC)
+
+
+def test_without_any_run_everything_counts_as_lost():
+    assert ecmwf.Vaer(None, {}, {}).mangler == ["krav"]
+    assert ecmwf.tapt(None, None, I_DAG) == ["krav"] + [f"vind:2026-12-{d}" for d in range(25, 32)]
 
 
 # ───────── Neighbours in one request ─────────
@@ -431,11 +513,11 @@ def test_when_time_runs_out_the_status_says_so_and_the_next_run_goes_on(tmp_path
     monkeypatch.setitem(nettmodul.FRIST, "ecmwf", sekunder)
     tregt = Tregt(opptak)
     vaer, st = ecmwf.hent(tregt.nett(), tmp_path, NA, I_DAG)
-    assert st["ok"] is ok and not vaer.komplett and st["feil"]
+    assert st["ok"] is ok and vaer.mangler and ("krav" in vaer.mangler) is not ok and st["feil"]
     if ok:
         assert "earlier wind" in st["feil"] and "(0 earlier" not in st["feil"] and "budget used up" in st["feil"]
     monkeypatch.setitem(nettmodul.FRIST, "ecmwf", 2000)
     neste = Tregt(opptak)
     vaer, st = ecmwf.hent(neste.nett(), tmp_path, NA, I_DAG)
-    assert st["ok"] and vaer.komplett and "(0 earlier wind" in st["feil"]
+    assert st["ok"] and vaer.mangler == [] and "(0 earlier wind" in st["feil"]
     assert len(neste.urler) < 140 - len(tregt.urler) + 40      # what the first run got is not fetched again

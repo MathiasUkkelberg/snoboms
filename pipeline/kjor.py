@@ -45,7 +45,7 @@ CACHE = ROT / ".cache" / "kilder"
 ARKIV = ROT / ".arkiv"
 OSLO, UTC = ZoneInfo("Europe/Oslo"), dt.timezone.utc
 KONTRAKT = 1
-SISTE_SJANSE = 15        # Oslo hour from which the archive no longer waits for complete ECMWF data
+SISTE_SJANSE = 15        # Oslo hour from which the archive is written whatever ECMWF data is lost
 # The fields of the contract (contracts.ts). Anything else in the place files, `merknad` first of all, stays out.
 FAKTA = ("id", "navn", "type", "omrade", "land", "lat", "lon", "status", "parkering", "omtale", "anlegg", "vinterstengt",
          "hensyn", "stengt", "kilder", "kontrollert")
@@ -295,8 +295,8 @@ def lag_treff(kjort: str, modell: dict) -> dict | None:
 
 
 def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: bool,
-         skann: dict | None = None) -> tuple[dict, dict, dict, bool, tuple[str, bytes] | None]:
-    """(files for --ut, ArkivDag, {source: status}, ECMWF data is complete, (versjon, cell chances) for the archive).
+         skann: dict | None = None) -> tuple[dict, dict, dict, tuple[str, bytes] | None]:
+    """(files for --ut, ArkivDag, {source: status}, (versjon, cell chances) for the archive).
     Raises Stopp. A value of the files is JSON, or bytes."""
     kjort = na.strftime("%Y-%m-%dT%H:%M:%SZ")
     i_dag = na.astimezone(OSLO).date()
@@ -353,8 +353,15 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
                 celle_arkiv = (skann["versjon"], skannet[1])
         except Exception as e:  # noqa: BLE001
             si_feil("terrain scan left out", e)
-    dag = arkiv.lag_dag(KONTRAKT, kjort, modell["versjon"], dager, rader)
-    return filer, dag, {s["id"]: s for s in meta["kilder"]}, vaer.komplett, celle_arkiv
+    mangler = vaer.mangler if vaer.kjoring is not None else ecmwf.tapt(None, None, i_dag)      # also after a crash
+    dag = arkiv.lag_dag(KONTRAKT, kjort, modell["versjon"], dager, mangler, rader)
+    return filer, dag, {s["id"]: s for s in meta["kilder"]}, celle_arkiv
+
+
+def taper_for_mye(mangler: list[str], i_dag: str) -> bool:
+    """Whether what ECMWF lacked changes the record enough that a run before SISTE_SJANSE leaves the day to a later one:
+    a required field, today's wind, or more than four of the seven days of wind."""
+    return "krav" in mangler or f"vind:{i_dag}" in mangler or sum(x.startswith("vind:") for x in mangler) > 4
 
 
 def skriv_ut(ut: Path, filer: dict) -> None:
@@ -424,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as e:  # noqa: BLE001
             si_feil("terrain scan left out, celler.npz is unreadable", e)
             skann = None
-        filer, dag, status, ec_komplett, celle_arkiv = kjor(nett, na, cache, steder, fixture=a.opptak is not None, skann=skann)
+        filer, dag, status, celle_arkiv = kjor(nett, na, cache, steder, fixture=a.opptak is not None, skann=skann)
         # The index is a static file of the web (terreng). A fixture set carries its own, small one.
         if a.opptak and "celler.json" in filer and (indeks := steder_mappe / f"celler-index.{skann['versjon']}.bin").exists():
             filer[indeks.name] = indeks.read_bytes()
@@ -440,10 +447,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{'OK  ' if s['ok'] else 'FAIL'} {s['id']}: hentet {s['hentet']}, utgitt {s['utgitt']}{': ' + s['feil'] if s['feil'] else ''}")
     print(f"published: {len(filer['steder.json'])} approved places, {len(filer['varsom.json']['regioner'])} regions")
     if arkiv_mappe:
+        tapt = f"ECMWF data is incomplete (lost {', '.join(dag['mangler'])})" if dag["mangler"] else None
         if not status["nve-gts"]["ok"]:
             print("archive: not written, NVE is not up to date (a later run can still write today's file)")
-        elif not ec_komplett and na.astimezone(OSLO).hour < SISTE_SJANSE:
-            print("archive: not written, ECMWF data is incomplete (a later run can still write today's file)")
+        elif taper_for_mye(dag["mangler"], dag["dager"][0]) and na.astimezone(OSLO).hour < SISTE_SJANSE:
+            print(f"archive: not written, {tapt} (a later run can still write today's file)")
         else:
             fil = arkiv.skriv(arkiv_mappe, dag)
             if fil and celle_arkiv:                  # only in the run that creates the day's file
@@ -451,7 +459,8 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"archive: cells to {arkiv.skriv_celler(fil, *celle_arkiv)}")
                 except OSError as e:
                     si_feil("archive: cells not written", e)
-            print(f"archive: {f'{len(dag['steder'])} places to {fil}' if fil else 'today already has a file'}")
+            print(f"archive: {f'{len(dag['steder'])} places to {fil}' if fil else 'today already has a file'}"
+                  + (f", {tapt}" if fil and tapt else ""))
     print(f"done in {time.monotonic() - start:.1f} s")
     return 0
 

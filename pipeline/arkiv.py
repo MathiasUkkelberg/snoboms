@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 
 
-def lag_dag(kontrakt: int, kjort: str, modell: str, dager: list[str], rader: dict) -> dict:
+def lag_dag(kontrakt: int, kjort: str, modell: str, dager: list[str], mangler: list[str], rader: dict) -> dict:
     """rader: {id: (StedPrognose, score per day, approved, summit wind in ski hours per day)}. A place that isn't approved
-    is never `rangert`."""
+    is never `rangert`. mangler: what ECMWF lacked (ecmwf.tapt), always written."""
     steder = {}
     for sted_id, (prognose, score, godkjent, vind_topp) in rader.items():
         d = prognose["dager"]
@@ -22,7 +22,7 @@ def lag_dag(kontrakt: int, kjort: str, modell: str, dager: list[str], rader: dic
             "niva": [x["fare"]["niva"] for x in d],
             "rangert": [godkjent and x["rangering"]["rangert"] for x in d],
         }
-    return {"kontrakt": kontrakt, "kjort": kjort, "modell": modell, "dager": dager, "steder": steder}
+    return {"kontrakt": kontrakt, "kjort": kjort, "modell": modell, "dager": dager, "mangler": mangler, "steder": steder}
 
 
 def skriv(mappe: Path, dag: dict) -> Path | None:

@@ -127,7 +127,7 @@ def test_the_morning_run_does_not_archive_incomplete_ecmwf_data_but_the_afternoo
 
     def hull(self, mappe):
         ekte(self, mappe)
-        del self.ec["2026123012", "oper"]["6", "u850"]                 # one field of yesterday's wind
+        del self.ec["2026123012", "oper"]["6", "u850"]                 # one field of today's wind
 
     morgen = ["--opptak", str(OPPTAK), "--na", "2026-12-31T07:40:00Z", "--arkiv", str(tmp_path / "arkiv")]
     with monkeypatch.context() as m:
@@ -140,6 +140,43 @@ def test_the_morning_run_does_not_archive_incomplete_ecmwf_data_but_the_afternoo
     (tmp_path / "arkiv" / "2026" / "2026-12-31.json").unlink()
     assert kjor.main(["--ut", str(tmp_path / "data"), *morgen]) == 0                   # complete: the morning run writes
     assert (tmp_path / "arkiv" / "2026" / "2026-12-31.json").exists()
+
+
+# One wind field per label of 25-31 December, each before the run of 31 December 00z.
+TAP = {d: (f"202612{d - 1}12", "0") for d in range(25, 32)}
+
+
+@pytest.mark.parametrize("felt,mangler,skrives", [
+    ([], [], True),
+    ([TAP[d] for d in (25, 26, 27, 28)], [f"vind:2026-12-{d}" for d in (25, 26, 27, 28)], True),
+    ([TAP[d] for d in (25, 26, 27, 28, 29)], [f"vind:2026-12-{d}" for d in (25, 26, 27, 28, 29)], False),
+    ([TAP[31]], ["vind:2026-12-31"], False),
+    ([("2026123100", "48")], ["krav"], False),
+], ids=["nothing", "four earlier", "five earlier", "today", "required"])
+def test_what_the_morning_archive_may_lack(tmp_path, monkeypatch, capsys, felt, mangler, skrives):
+    ekte = Opptak.__init__
+
+    def hull(self, mappe):
+        ekte(self, mappe)
+        for kjoring, steg in felt:
+            del self.ec[kjoring, "oper"][steg, "u850"]
+
+    monkeypatch.setattr(Opptak, "__init__", hull)
+    cache = ["--cache", str(tmp_path / "cache")]
+    assert kjoer(tmp_path / "data", *cache) == 0         # keeps the rest of a run that lacks a required field
+    capsys.readouterr()
+    for na, ventet in (("2026-12-31T07:40:00Z", skrives), (NA, True)):          # 08:40 and 16:45 in Norway
+        arkiv = tmp_path / na[11:13]
+        assert kjor.main(["--ut", str(tmp_path / "data"), "--opptak", str(OPPTAK), "--na", na, "--arkiv", str(arkiv), *cache]) == 0
+        ut = capsys.readouterr().out
+        fil = arkiv / "2026" / "2026-12-31.json"
+        assert fil.exists() is ventet, ut
+        assert ("archive: not written" in ut) is not ventet
+        assert all(x in ut.split("archive: ", 1)[1] for x in mangler)
+        if ventet:
+            dag = json.loads(fil.read_text(encoding="utf-8"))
+            assert dag["mangler"] == mangler
+            valider(dag, "ArkivDag")
 
 
 def test_without_label_plus_9_day_8_has_no_number(tmp_path, monkeypatch):
@@ -223,7 +260,9 @@ def test_a_source_that_also_crashes_on_its_cache_counts_as_never_fetched(tmp_pat
 
     for modul in (kjor.ecmwf, kjor.varsom, kjor.regobs):
         monkeypatch.setattr(modul, "hent", krasj)
-    assert kjoer(tmp_path / "data") == 0
+    assert kjoer(tmp_path / "data", "--arkiv", str(tmp_path / "arkiv")) == 0          # 16:45 in Norway
+    dag = json.loads((tmp_path / "arkiv" / "2026" / "2026-12-31.json").read_text(encoding="utf-8"))
+    assert dag["mangler"] == ["krav"] + [f"vind:2026-12-{d}" for d in range(25, 32)]
     st = {k["id"]: k for k in les(tmp_path / "data", "meta")["kilder"]}
     assert st["nve-gts"]["ok"] and all(not st[i]["ok"] and st[i]["hentet"] is None for i in ("ecmwf", "varsom", "regobs"))
     assert les(tmp_path / "data", "obs")["observasjoner"] == []
