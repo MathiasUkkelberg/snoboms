@@ -101,3 +101,13 @@ test('periods from the pipeline get English words', () => {
   expect(periode('2024/25 og 2025/26')).toBe('2024/25 and 2025/26');
   expect(periode('desember 2026')).toBe('December 2026');
 });
+
+test('a claim reads "Ikke avgjort" only once a hit rate that speaks to it is on the page', () => {
+  const pastander = (['varsler-fram', 'denne-vinteren', 'blatur'] as const).map((id) => ({ id, dom: 'ikke-testet' as const, tekst: { nb: id, en: null } }));
+  const rad = (dagerFrem: number, andelRett: number | null) => ({ dagerFrem, n: 60, andelRett, losSnoAvvikCm: null, losSnoDager: 0 });
+  const ord = (varsler: Parameters<typeof TreffDommer>[0]['varsler']) =>
+    [...tegn(h(TreffDommer, { pastander, varsler })).querySelectorAll('.tv-dom')].map((x) => x.textContent);
+  expect(ord([rad(0, null), rad(1, null)])).toEqual(['Ikke testet', 'Ikke testet', 'Ikke testet']);
+  expect(ord([rad(0, 64), rad(1, null)])).toEqual(['Ikke testet', 'Ikke avgjort', 'Ikke testet']);
+  expect(ord([rad(1, 58)])).toEqual(['Ikke avgjort', 'Ikke testet', 'Ikke testet']);
+});

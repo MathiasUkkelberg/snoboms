@@ -47,7 +47,11 @@ export function Sidedeler() {
 
       <Del id="modus" navn="Modus og filtre">
         <Prove navn="Modusvelger"><Modusvelger valgt={modus} velg={velgModus} iDag={I_DAG} /></Prove>
-        <Prove navn="I mars, med vårføre"><Modusvelger valgt="varfore" velg={() => {}} iDag="2027-03-01" /></Prove>
+        {(['lovende', 'bevist', 'ikke-testet'] as const).map((dom) => (
+          <Prove key={dom} navn={`I mars, vårføre med dommen ${dom}`}>
+            <Modusvelger valgt={dom === 'ikke-testet' ? 'pudder' : 'varfore'} velg={() => {}} iDag="2027-03-01" pastander={[{ id: 'varfore', dom, tekst: { nb: '', en: null } }]} />
+          </Prove>
+        ))}
         <Prove navn="Svaret i en annen modus">
           <Svar dato={I_DAG} iDag={I_DAG} modus="blatur" topp={{ sted: STED, dag: dag(0) as never, regionType: 'A' }} />
         </Prove>

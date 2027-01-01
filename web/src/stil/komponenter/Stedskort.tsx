@@ -36,10 +36,14 @@ export interface StedskortProps {
   helg?: boolean;
   /** When set, "Mer om stedet" is a link to the place page (#id) instead of opening inside the card. */
   side?: boolean;
+  /** The warnings are over 30 h old: no danger level anywhere on the card. Follows `varsom`, not `skjult`: old snow data never hides a fresh warning. */
+  foreldet?: boolean;
 }
 
 /** Why a place is not ranked, in words. */
-export function ikkeTekst(sted: Sted, dag: StedDag, r: IkkeRangert, iDag: Dato): string {
+export function ikkeTekst(sted: Sted, dag: StedDag, r: IkkeRangert, iDag: Dato, foreldet = false): string {
+  // The sentence would repeat the old level.
+  if (foreldet && r.hvorforIkke === 'faregrad') return t('liste.ikkeRangert');
   if (r.hvorforIkke === 'faregrad' && dag.fare.niva !== null) {
     const v = { n: dag.fare.niva, navn: t(`fare.niva.${dag.fare.niva}`), dag: dagNavn(dag.dato, iDag) };
     // A tendency is Varsom's preview, never to be called a danger level.
@@ -52,7 +56,9 @@ export function ikkeTekst(sted: Sted, dag: StedDag, r: IkkeRangert, iDag: Dato):
 /** The danger factor, in words. */
 export function nedTekst(dag: StedDag, r: Rangert): string | null {
   if (r.faktor === 1) return null;
+  if (dag.fare.status === 'utenfor-norge') return t('rang.sverige');
   if (r.faktor === 0.7) return t(dag.fare.status === 'tendens' ? 'rang.tendens3' : 'rang.faregrad3');
+  if (dag.fare.status === 'tendens') return t('rang.tendens');
   return t(dag.fare.status === 'varslet' ? 'rang.gammeltVarsel' : 'rang.utenFaregrad');
 }
 
@@ -166,22 +172,29 @@ interface InnholdProps {
   urangert: boolean;
   hentet: Tid | null;
   modus: Modus;
+  foreldet: boolean;
+}
+
+/** SAFETY rule 4: an unranked steep line has no percentage anywhere. */
+export function UrangertTall({ sted, sjanse }: { sted: Sted; sjanse: number | null }) {
+  if (sted.type === 'bratt') return <p class="sjanse-inne">{t('liste.ikkeRangert')}</p>;
+  return sjanse === null ? null : <p class="sjanse-inne">{t('kort.sjanseInne', { n: sjanse })}</p>;
 }
 
 /** What "Mer om stedet" holds. */
-function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet, modus }: InnholdProps) {
+function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet, modus, foreldet }: InnholdProps) {
   const grunner = forModus(dag.grunner, modus);
   return (
     <>
-      {modus === 'pudder' && urangert && dag.sjanse !== null && <p class="sjanse-inne">{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
+      {modus === 'pudder' && urangert && <UrangertTall sted={sted} sjanse={dag.sjanse} />}
       <Snoprofil data={data} iDag={iDag} valgt={dag.dato} storrelse="kort" />
       <Tegnforklaring />
       <p class="liten">{t('kort.hoyde', { m: hoyde })}</p>
       <Vaer dag={dag} />
       <h3>{t('kort.grunner')}</h3>
       {grunner.length > 0 ? <Grunner grunner={grunner} dato={dag.dato} /> : <p>{t('kort.ingenGrunner')}</p>}
-      <h3>{t('kort.varsel')}</h3>
-      <Varsel dag={varsomDag} />
+      {/* An old warning is not quoted: its level name and problems would read as today's. */}
+      {!foreldet && (<><h3>{t('kort.varsel')}</h3><Varsel dag={varsomDag} /></>)}
       <Parkering sted={sted} />
       <Hensyn sted={sted} />
       <Omtale sted={sted} />
@@ -192,7 +205,7 @@ function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet, mo
   );
 }
 
-export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null, modus = 'pudder', helg = false, side = false }: StedskortProps) {
+export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null, modus = 'pudder', helg = false, side = false, foreldet = varsom === 'skjul' }: StedskortProps) {
   const [apnet, settApnet] = useState(false);
   const dag = prognose.dager.find((d) => d.dato === dato);
   if (!dag) return null;
@@ -204,19 +217,19 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
   const gammel = skjult ? (hentet ?? true) : null;
   const fare = (
     <Farefelt
-      fare={dag.fare} vent={vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
-      gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
+      fare={dag.fare} vent={vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} gjelder={dato}
+      gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)} foreldet={foreldet}
     />
   );
   // Level 3 and "vent" come first in the card. Otherwise the badge has its fixed place under the name.
   const forst = vent !== null || (dag.fare.niva ?? 0) >= 3;
-  const ned = r.rangert && !skjult ? nedTekst(dag, r) : null;
+  const ned = r.rangert && !skjult && !foreldet ? nedTekst(dag, r) : null;
   const korte = sterkeste(dag.grunner, modus);
   const meta = stedMeta(sted);
 
   return (
     <article class={`kort${skjult ? ' er-gammel' : ''}${r.rangert ? '' : ' kort-urangert'}`} id={sted.id}>
-      {!r.rangert && <p class="kort-ikke">{ikkeTekst(sted, dag, r, iDag)}</p>}
+      {!r.rangert && <p class="kort-ikke">{ikkeTekst(sted, dag, r, iDag, foreldet)}</p>}
       {forst && fare}
       <header class="kort-hode">
         <div>
@@ -226,10 +239,13 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
         {r.rangert && (modus === 'pudder' ? <SjanseTall sjanse={dag.sjanse} gammel={gammel} /> : <Utprovd modus={modus} />)}
       </header>
       {!forst && fare}
-      {sted.type === 'bratt' && r.rangert && <Skredproblem dag={varsomDag} />}
+      {sted.type === 'bratt' && r.rangert && !foreldet && <Skredproblem dag={varsomDag} />}
       {ned && <p class="liten">{ned}</p>}
       {helg && r.rangert && <p class="liten">{t('helg.dag', { dag: ukedag(dato) })}</p>}
-      <Snoprofil data={data} iDag={iDag} valgt={dato} />
+      <div class="stripe-med-navn">
+        <p class="liten">{t('stripe.merke')}</p>
+        <Snoprofil data={data} iDag={iDag} valgt={dato} />
+      </div>
       {korte.length > 0 && <Grunner grunner={korte} dato={dato} />}
       {side ? (
         <>
@@ -242,7 +258,7 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
         <details onToggle={(e) => { if (e.currentTarget.open) settApnet(true); }}>
           <summary>{t('kort.mer')}</summary>
           <div class="kort-inne">
-            {apnet && <Innhold sted={sted} hoyde={prognose.hoyde} dag={dag} iDag={iDag} data={data} varsomDag={varsomDag} urangert={!r.rangert} hentet={hentet} modus={modus} />}
+            {apnet && <Innhold sted={sted} hoyde={prognose.hoyde} dag={dag} iDag={iDag} data={data} varsomDag={varsomDag} urangert={!r.rangert} hentet={hentet} modus={modus} foreldet={foreldet} />}
             {/* SAFETY rule 10: in every card, opened or not. */}
             <FastLinje />
           </div>

@@ -15,6 +15,8 @@ export interface NesteDagerProps {
   regioner: VarsomFil['regioner'];
   varsom: Ferskhet;
   skjult?: boolean;
+  /** The warnings are over 30 h old: no danger level. Follows `varsom` when not given. */
+  foreldet?: boolean;
 }
 
 /** The official danger for an area on a day. A region we don't have counts as "could not be fetched". */
@@ -46,7 +48,7 @@ function Nysnostripe({ omrade, iDag }: { omrade: Omrade; iDag: Dato }) {
   );
 }
 
-function OmradeKort({ o, iDag, regioner, varsom }: { o: Omrade } & Pick<NesteDagerProps, 'iDag' | 'regioner' | 'varsom'>) {
+function OmradeKort({ o, iDag, regioner, varsom, foreldet }: { o: Omrade } & Pick<NesteDagerProps, 'iDag' | 'regioner' | 'varsom' | 'foreldet'>) {
   const bd = o.besteDag !== null && o.besteDag >= iDag ? o.besteDag : null;
   const paBeste = bd === null ? null : omradeFare(o.region, bd, regioner);
   // A best day at level or tendency 4–5, or without a fetched warning, is not pointed out.
@@ -55,6 +57,9 @@ function OmradeKort({ o, iDag, regioner, varsom }: { o: Omrade } & Pick<NesteDag
   const dato = vises ? bd! : iDag;
   const navn = o.region === SVERIGE ? t('neste.sverige') : o.navn;
   // The official danger of a day, with that day's rule 5 sentence. Always through Farefelt, which also says when no warning is coming.
+  // SAFETY rule 3: today's badge stands in a 3-6 day outlook, so it says which days it does not cover.
+  const ingenSenere = dato === iDag && (omradeVent(o, iDag)?.dato ?? iDag) === iDag
+    && dagerIHorisonten(o, iDag).every((d) => d.dato === iDag || omradeFare(o.region, d.dato, regioner).fare.niva === null);
   const faredel = (d: Dato) => {
     const { fare, type, hentet } = omradeFare(o.region, d, regioner);
     return (
@@ -62,8 +67,9 @@ function OmradeKort({ o, iDag, regioner, varsom }: { o: Omrade } & Pick<NesteDag
         <p class="liten omrade-faredag">{`${t('fare.overskrift')} ${dagNavn(d, iDag)}`}</p>
         <Farefelt
           fare={fare} vent={omradeVentDag(o, d)} regionType={type} dagerFrem={dagerMellom(iDag, d)} dagNavn={dagNavn(d, iDag)}
-          gammeltFra={varsom === 'fersk' || o.region === SVERIGE ? null : (hentet ?? true)}
+          gammeltFra={varsom === 'fersk' || o.region === SVERIGE ? null : (hentet ?? true)} foreldet={foreldet}
         />
+        {d === iDag && <p class="liten omrade-senere">{t(ingenSenere ? 'neste.fareSenere' : 'neste.fareBareIDag')}</p>}
       </>
     );
   };
@@ -88,7 +94,7 @@ function OmradeKort({ o, iDag, regioner, varsom }: { o: Omrade } & Pick<NesteDag
   );
 }
 
-export function NesteDager({ omrader, iDag, regioner, varsom, skjult = false }: NesteDagerProps) {
+export function NesteDager({ omrader, iDag, regioner, varsom, skjult = false, foreldet = varsom === 'skjul' }: NesteDagerProps) {
   const ramme = (tekst: string) => (
     <section class="neste">
       <h2>{t('neste.overskrift')}</h2>
@@ -105,7 +111,7 @@ export function NesteDager({ omrader, iDag, regioner, varsom, skjult = false }: 
     <section class="neste">
       <h2>{t('neste.overskrift')}</h2>
       <p class="liten">{t('neste.forklaring')}</p>
-      <ul class="omrader">{liste.map((o) => <OmradeKort key={o.region} o={o} iDag={iDag} regioner={regioner} varsom={varsom} />)}</ul>
+      <ul class="omrader">{liste.map((o) => <OmradeKort key={o.region} o={o} iDag={iDag} regioner={regioner} varsom={varsom} foreldet={foreldet} />)}</ul>
       <FastLinje />
     </section>
   );

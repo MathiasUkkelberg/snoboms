@@ -1,5 +1,5 @@
 // Mode, filters and what to say when a filter leaves nothing. The URL and the filtering itself belong to the app.
-import type { Dato, Modus, StedType } from '../../contracts.ts';
+import type { Dato, Modus, StedType, Treff } from '../../contracts.ts';
 import { t, type Nokkel } from '../../i18n/index.ts';
 
 const MODUS: Record<Modus, { navn: Nokkel; om: Nokkel }> = {
@@ -10,10 +10,19 @@ const MODUS: Record<Modus, { navn: Nokkel; om: Nokkel }> = {
 };
 export const modusNavn = (modus: Modus): string => { const nokkel = MODUS[modus].navn; return t(nokkel); };
 
-/** Vårføre is hidden until 1 March, and again from September. */
-export function moduserFor(iDag: Dato): Modus[] {
+const varforeDom = (pastander: Treff['pastander']) => {
+  const dom = pastander.find((p) => p.id === 'varfore')?.dom;
+  return dom === 'bevist' || dom === 'lovende' ? dom : null;
+};
+
+/**
+ * Vårføre is there from 1 March to September, and only when the test of it came out `lovende` or `bevist`. With no verdicts
+ * at hand it is hidden.
+ */
+export function moduserFor(iDag: Dato, pastander: Treff['pastander'] = []): Modus[] {
   const maned = Number(iDag.slice(5, 7));
-  return maned >= 3 && maned <= 8 ? ['pudder', 'blatur', 'stormdag', 'varfore'] : ['pudder', 'blatur', 'stormdag'];
+  const var_ = maned >= 3 && maned <= 8 && varforeDom(pastander) !== null;
+  return var_ ? ['pudder', 'blatur', 'stormdag', 'varfore'] : ['pudder', 'blatur', 'stormdag'];
 }
 
 /** Where the percentage would have stood. A mode value is never a percentage. */
@@ -24,16 +33,18 @@ export const Utprovd = ({ modus }: { modus: Modus }) => (
 /** SAFETY: Stormdag must never sound like shelter from avalanches. The line is fixed and can't be closed. */
 export const StormdagLinje = () => <p class="stormdag-linje" data-tekst="modus.stormdag.fast">{t('modus.stormdag.fast')}</p>;
 
-export function Modusvelger({ valgt, velg, iDag, moduser = moduserFor(iDag) }: {
-  valgt: Modus; velg: (m: Modus) => void; iDag: Dato; moduser?: Modus[];
+export function Modusvelger({ valgt, velg, iDag, pastander = [], moduser = moduserFor(iDag, pastander) }: {
+  valgt: Modus; velg: (m: Modus) => void; iDag: Dato; pastander?: Treff['pastander']; moduser?: Modus[];
 }) {
   const nokkel = MODUS[valgt].om;
+  // Vårføre's own line says how far its test got, in the words "Treffer vi?" uses.
+  const dom = valgt === 'varfore' ? varforeDom(pastander) : null;
   return (
     <div class="modus">
       <div class="valgrad" role="group" aria-label={t('modus.velg')}>
         {moduser.map((m) => <button key={m} type="button" aria-pressed={m === valgt} onClick={() => velg(m)}>{modusNavn(m)}</button>)}
       </div>
-      <p class="liten">{t(nokkel)}{valgt !== 'pudder' && <> <strong>{t('modus.utprove')}.</strong></>}</p>
+      <p class="liten">{t(nokkel)}{valgt !== 'pudder' && <> <strong>{t(dom === 'bevist' ? 'treff.dom.bevist' : dom === 'lovende' ? 'treff.dom.lovende' : 'modus.utprove')}.</strong></>}</p>
       {valgt === 'stormdag' && <StormdagLinje />}
     </div>
   );

@@ -17,6 +17,7 @@
 .fm-tekst { flex: 1 1 8rem; min-width: 0; }
 .fm-tittel { font-weight: 800; font-size: 1.125rem; line-height: 1.2; }
 .fm-linje { font-size: var(--tekst-liten); color: var(--blekk-svak); }
+.fm-ikkelav { color: var(--blekk); font-weight: 700; }
 .fm-lenke { display: block; width: fit-content; min-height: 1.5rem; }
 .fm-gammel { color: var(--blekk); font-weight: 700; }
 .fm-rute {
@@ -24,6 +25,8 @@
   border: 2px solid var(--blekk); box-sizing: border-box; font-size: 1.75rem; line-height: 1; color: var(--eaws-svart);
 }
 .fm-rute b { font-weight: 800; }
+/* An old warning: grey, dashed, no level. */
+.fm-foreldet { background: var(--strek); color: var(--blekk); border-style: dashed; }
 .fm-niva-1 { background: var(--eaws-1); }
 .fm-niva-2 { background: var(--eaws-2); }
 .fm-niva-3 { background: var(--eaws-3); }
@@ -53,7 +56,8 @@
 .kort > * { min-width: 0; }
 .kort-hode { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
 .kort-hode > div { flex: 1 1 10rem; }
-.kort-hode h2 { font-size: var(--tittel); overflow-wrap: anywhere; }
+/* A place name is broken anywhere rather than hyphenated: with hyphens on (from .kort), WebKit lets a long name stick out. */
+.kort-hode h2 { font-size: var(--tittel); overflow-wrap: anywhere; hyphens: manual; -webkit-hyphens: manual; }
 .kort-hode .sjanse { margin-left: auto; }
 .kort-meta, .liten { font-size: var(--tekst-liten); color: var(--blekk-svak); }
 .kort-ikke { font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
@@ -96,7 +100,7 @@
 /* ── Day picker ── */
 .dagvelger { display: flex; overflow-x: auto; gap: 2px; padding: 4px 2px; scrollbar-width: thin; }
 .dagvelger button {
-  flex: 1 0 2.25rem; min-height: 3.25rem; display: grid; place-items: center; align-content: center; gap: 0;
+  flex: 1 1 0; min-width: 1.75rem; min-height: 3.25rem; display: grid; place-items: center; align-content: center; gap: 0;
   font: inherit; line-height: 1.1; background: var(--bunn); color: var(--blekk);
   border: 0; border-bottom: 3px solid var(--strek); cursor: pointer; padding: 0.25rem 0;
 }
@@ -155,7 +159,11 @@
 .side section:empty { display: none; }
 .side > section + section, .side > section + .beste { border-top: 2px solid var(--blekk); padding-top: 0.75rem; }
 .side header h2 { font-size: var(--tittel); }
+.omrade-senere { font-weight: 700; }
 .side h3 { font-size: var(--tekst-stor); }
+/* The pit's heading carries "Modellen ser ikke svake lag ..." on its second line (profil.sjakt): SAFETY rules 1 and 2. */
+.profil-full .sjakt h4 { white-space: pre-line; font-size: 1rem; font-stretch: 100%; margin-bottom: 0.6rem; }
+.profil-full .sjakt h4::first-line { font-size: var(--tekst-stor); }
 .side section section h3, .side .side-vaer h3 { margin-top: 0.5rem; }
 .side ul:not([class]) { margin: 0; padding-left: 1.1rem; }
 .side summary { cursor: pointer; font-weight: 700; color: var(--handling); min-height: 2.75rem; display: flex; align-items: center; }

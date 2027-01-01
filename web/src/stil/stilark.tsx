@@ -14,6 +14,7 @@ import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
 import { Del, Prove } from './stilark-del.tsx';
 import { Kartdeler } from './stilark-kart.tsx';
 import { Sidedeler } from './stilark-side.tsx';
+import { Om } from './komponenter/Om.tsx';
 import { Treffdeler } from './stilark-treff.tsx';
 import { Svar } from './komponenter/Svar.tsx';
 import { Fritekst, Sprakvelger } from './komponenter/Sprak.tsx';
@@ -88,6 +89,9 @@ function Komponenter({ tema }: { tema: Tema }) {
         <Prove navn="Sverige"><Farefelt fare={SVERIGE} vent={null} regionType={null} dagerFrem={0} /></Prove>
         <Prove navn="gammelt varsel"><Farefelt fare={varslet(2)} vent={null} regionType="A" dagerFrem={0} gammeltFra="2026-12-30T05:00:00Z" /></Prove>
         <Prove navn="gammelt varsel, ukjent tidspunkt"><Farefelt fare={varslet(2)} vent={null} regionType="A" dagerFrem={0} gammeltFra /></Prove>
+        {([['1', varslet(1)], ['3', varslet(3)], ['tendens 1', varslet(1, 'tendens')]] as const).map(([navn, fare]) => (
+          <Prove key={`f${navn}`} navn={`eldre enn 30 t, var ${navn}`}><Farefelt fare={fare} vent={null} regionType="A" dagerFrem={0} foreldet /></Prove>
+        ))}
       </Del>
 
       <Del id="vent" navn="Vent på skredvarselet">
@@ -158,6 +162,7 @@ function Komponenter({ tema }: { tema: Tema }) {
         {kort('bratt ved faregrad 3', sted('eks-6', 'Bratthammaren', 'bratt'), () => ({ fare: varslet(3), rangering: { rangert: false, hvorforIkke: 'faregrad' } }))}
         {kort('bratt uten varsel', sted('eks-7', 'Bratthammaren', 'bratt'), () => ({ fare: uten('ikke-vurdert'), rangering: { rangert: false, hvorforIkke: 'bratt-uten-varsel' } }))}
         {kort('varselet mangler', snota, () => ({ fare: uten('mangler'), rangering: { rangert: false, hvorforIkke: 'mangler-varsel' } }), region('A', []))}
+        {kort('bratt, ikke rangert under tendens 2: ingen prosent', sted('eks-11', 'Bratthammaren', 'bratt'), () => ({ fare: varslet(2, 'tendens'), rangering: { rangert: false, hvorforIkke: 'bratt-uten-varsel' } }))}
         {kort('stengt', sted('eks-8', 'Reinhøa', 'tur', { stengt: [{ fra: '12-01', til: '06-15', grunn: { nb: 'Eksempeltekst: stengt for villrein.', en: null }, url: 'https://www.miljodirektoratet.no/' }] }), () => ({ rangering: { rangert: false, hvorforIkke: 'stengt' } }))}
         {kort('mangler data', snota, () => ({ sjanse: null, losSno: null, sale: null, nysno24: null, nysno72: null, nysnoDag: null, temp: null, vind: null, vindFra: null, sky: null, sprik: null, grunner: [], modus: { pudder: null, blatur: null, stormdag: null, varfore: null }, rangering: { rangert: false, hvorforIkke: 'mangler-data' } }))}
         {kort('eldre enn 30 t', snota, () => ({}), region('A'), { skjult: true, varsom: 'skjul', hentet: '2026-12-29T05:00:00Z' })}
@@ -208,6 +213,7 @@ const Alt = ({ tema }: { tema: Tema }) => (
     <Komponenter tema={tema} />
     <Sidedeler />
     <Treffdeler />
+    <Del id="om" navn="Om og sikkerhet"><Prove navn="Hele siden under overskriften"><Om /></Prove></Del>
     <Del id="data" navn="Fra datamappa"><Data /></Del>
   </>
 );

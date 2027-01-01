@@ -46,14 +46,13 @@ test('reasons claim only what they carry', () => {
   // LOSSNO: the loose snow now and the day the last big snowfall began are two facts, never "6 cm siden lørdag". No past
   // tense: on a forecast day the snowfall can lie ahead of today.
   expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6, siden: '2026-12-30' }, DAG))
-    .toBe('6 cm løssnø. Siste skikkelige snøfall: fra onsdag');
+    .toBe('6 cm løssnø. Siste skikkelige snøfall: fra 30. desember');
   expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6, siden: '2026-12-24' }, DAG))
     .toBe('6 cm løssnø. Siste skikkelige snøfall: fra 24. desember');
   expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6 }, DAG)).toBe('6 cm løssnø');
-  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', siden: '2026-12-30' }, DAG)).toBe('Løssnø på bakken. Siste skikkelige snøfall: fra onsdag');
+  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', siden: '2026-12-30' }, DAG)).toBe('Løssnø på bakken. Siste skikkelige snøfall: fra 30. desember');
   expect(grunnTekst({ kode: 'VINDSKADE', retning: 'mot', tall: 9.4, vindFra: 'V', siden: '2026-12-30' }, DAG))
-    .toBe('Vindpakket: 9 m/s i snitt fra vest onsdag');
-  // More than six days back a weekday would point at the wrong day, so the date is written.
+    .toBe('Vindpakket: 9 m/s i snitt fra vest 30. desember');
   expect(grunnTekst({ kode: 'REGN', retning: 'mot', tall: 5, siden: '2026-12-24' }, DAG)).toBe('5 mm regn på snøen 24. desember');
   expect(grunnTekst({ kode: 'TYNT_DEKKE', retning: 'mot', tall: 0 }, DAG)).toBe('Ingen snø på bakken');
   expect(grunnTekst({ kode: 'STERK_KULDE', retning: 'mot', tall: -18.4 }, DAG)).toBe('Bitende kaldt: −18 °C');

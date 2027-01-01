@@ -1,0 +1,13 @@
+/* "Om og sikkerhet". Text to read: flat, ruled between the parts like "Treffer vi?", nothing boxed but the emergency number. */
+.om, .om section { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; overflow-wrap: anywhere; }
+.om { gap: 2rem; }
+.om section { gap: 0.6rem; border-top: 2px solid var(--blekk); padding-top: 1rem; }
+.om h2 { font-size: var(--tittel); }
+.om-kort { font-size: var(--tekst-stor); }
+.om ul { margin: 0; padding-left: 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.om-nod { border-block: 3px solid var(--blekk); padding: 0.5rem 0; font-size: var(--tekst-stor); font-weight: 800; }
+.om ul.om-kilder { list-style: none; padding: 0; gap: 0.75rem; font-size: var(--tekst-liten, 0.875rem); }
+.om-kilder li { border-top: 1px solid var(--strek); padding-top: 0.5rem; }
+.om-lenke { display: inline-block; min-height: 1.5rem; padding-block: 0.25rem; }
+.om-kilder .om-lenke { margin-right: 1rem; }
+.om-kilder .om-lenke:first-of-type { display: block; width: fit-content; max-width: 100%; margin-right: 0; }

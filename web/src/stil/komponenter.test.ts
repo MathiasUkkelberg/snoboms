@@ -74,7 +74,8 @@ test('a level of unknown age says it may be out of date', () => {
   expect(linje(uten('mangler'), true)).toBeNull();
   expect(linje(varslet(2), null)).toBeNull();
   const region = { id: 9000, navn: 'R', type: 'A' as const, hentet: null, dager: [VARSEL] };
-  expect(kort({ fare: varslet(2) }, { region, varsom: 'skjul' }).querySelector('.fm-gammel')).not.toBeNull();
+  // trinn() calls an unknown age 'skjul': the level is then not shown at all.
+  expect(kort({ fare: varslet(2) }, { region, varsom: 'skjul' }).querySelector('[data-fare="foreldet"]')).not.toBeNull();
   expect(kort({ fare: varslet(2) }, { region }).querySelector('.fm-gammel')).toBeNull();
 });
 
@@ -174,7 +175,8 @@ test('old data puts no number on a place that must not have one', () => {
   const ikke = { rangering: { rangert: false, hvorforIkke: 'faregrad' } } as Partial<StedDag>;
   const fire = kort({ fare: varslet(4), ...ikke }, { skjult: true, varsom: 'skjul' });
   expect(fire.querySelector('.kort-hode .sjanse')).toBeNull();
-  expect(fire.querySelector('.kort-ikke')!.textContent).toBe('Ikke i dag: faregrad 4 Stor.');
+  // Over 30 h the old level is not repeated (SAFETY rule 6).
+  expect(fire.querySelector('.kort-ikke')!.textContent).toBe('Ikke rangert');
   const bratt = kort({ fare: varslet(2) }, { skjult: true, varsom: 'skjul', sted: sted('b', 'Bratt', 'bratt') });
   expect(bratt.querySelector('.kort-hode .sjanse')).toBeNull();
   expect(bratt.querySelector('.kort-ikke')).not.toBeNull();

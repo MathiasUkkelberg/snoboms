@@ -1,6 +1,6 @@
 // A reason code becomes a sentence. It claims only what the Grunn carries.
 import type { Dato, Grunn, Modus } from '../contracts.ts';
-import { dagerMellom, datoNavn, finnes, t, tall, ukedag, type Nokkel } from './index.ts';
+import { dagerMellom, datoNavn, finnes, t, tall, type Nokkel } from './index.ts';
 
 /**
  * Units and dates follow pipeline/modell/grunner.py. For VINDSKADE, REGN, MILDVAER and SKARE `siden` is the day it happened, which
@@ -18,8 +18,8 @@ export function grunnTekst(g: Grunn, dato: Dato): string {
   const nokkel = (valgt ? `${base}.${valgt.join('.')}` : base) as Nokkel;
   const tekst = t(nokkel, {
     tall: g.tall === undefined ? '' : tall(g.tall),
-    // A weekday only says which day when it is at most six days before the ski day.
-    siden: !sidenOk ? '' : dagerMellom(g.siden!, dato) <= 6 ? ukedag(g.siden!) : datoNavn(g.siden!),
+    // Always the date: beside a row of days ahead, a bare weekday can be read as the coming one.
+    siden: !sidenOk ? '' : datoNavn(g.siden!),
     retning: g.vindFra === undefined ? '' : t(`retning.${g.vindFra}`),
   });
   // Stormdag's reasons against are about the forest's height, not the card's: without saying so, "God såle" and "Tynt med

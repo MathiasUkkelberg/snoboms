@@ -3,7 +3,7 @@
 import { h, render, type VNode } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, test } from 'vitest';
-import type { Fare, StedPrognose } from '../contracts.ts';
+import type { Fare, StedPrognose, Treff } from '../contracts.ts';
 import { sterkeste } from '../i18n/grunn.ts';
 import { t } from '../i18n/index.ts';
 import { omradeFakta, omradeVent, omradeVentDag, retningTekst } from '../i18n/omrade.ts';
@@ -15,6 +15,8 @@ import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
 import { BesteDag, Stedsside } from './komponenter/Stedsside.tsx';
 import { Svar } from './komponenter/Svar.tsx';
 import { Modusvelger, moduserFor } from './komponenter/Valg.tsx';
+
+type Dom = Treff['pastander'][number]['dom'];
 
 function tegn<P>(v: VNode<P>): HTMLElement {
   const e = document.createElement('div');
@@ -76,8 +78,18 @@ test('a mode reason never explains the Pudder chance', () => {
 test('modes: the Stormdag line word for word, Vårføre only from March, no percentage outside Pudder', () => {
   expect(t('modus.stormdag.fast')).toBe('Mindre vind under tregrensa, ikke mindre skredfare. Sjekk varselet og hva som ligger over deg.');
   expect(tegn(h(Modusvelger, { valgt: 'stormdag', velg: () => {}, iDag: I_DAG })).textContent).toContain(t('modus.stormdag.fast'));
-  expect(moduserFor('2027-02-28')).not.toContain('varfore');
-  expect(moduserFor('2027-03-01')).toContain('varfore');
+  const dom = (d: Dom) => [{ id: 'varfore', dom: d, tekst: { nb: 'x', en: null } }];
+  for (const d of ['lovende', 'bevist'] as const) {
+    expect(moduserFor('2027-02-28', dom(d))).not.toContain('varfore');
+    expect(moduserFor('2027-03-01', dom(d))).toContain('varfore');
+  }
+  for (const d of ['ikke-testet', 'ikke-stottet'] as const) expect(moduserFor('2027-03-01', dom(d))).not.toContain('varfore');
+  expect(moduserFor('2027-03-01')).not.toContain('varfore');
+  const linje = (d: Dom) => tegn(h(Modusvelger, { valgt: 'varfore', velg: () => {}, iDag: '2027-03-01', pastander: dom(d) })).textContent;
+  expect(linje('lovende')).toContain('Lovende, ikke bevist.');
+  expect(linje('lovende')).toContain('Vårføre');
+  expect(linje('bevist')).toContain('Holder i testene.');
+  expect(linje('bevist')).not.toContain('Under utprøving');
   for (const modus of ['blatur', 'stormdag'] as const) {
     const felles = { sted: sted('a', 'A'), prognose: prognose(), dato: I_DAG, iDag: I_DAG, region: region(varslet(2)), varsom: 'fersk' as const, modus };
     for (const e of [tegn(h(Stedskort, felles)), tegn(h(Stedsside, { ...felles, profil: null, observasjoner: [] }))]) {
@@ -190,4 +202,26 @@ test('rain on snow in the forest is said in Stormdag, first on card and answer, 
   expect(foran(storm[0]!, 'h2')).toBe(true);
   expect(foran(storm[2]!, 'h1')).toBe(true);
   for (const e of vis('pudder')) expect(e.querySelector('.vent')).toBeNull();
+});
+
+test('not assessed says it is not low, and a tendency is never called "no published level"', () => {
+  const kort = (fare: Fare) => tegn(h(Stedskort, { sted: sted('a', 'A'), prognose: prognose({}, fare), dato: I_DAG, iDag: I_DAG, region: region(fare), varsom: 'fersk' }));
+  expect(kort(uten('ikke-vurdert')).querySelector('.fm-ikkelav')!.textContent).toBe(t('fare.ikkeLav'));
+  expect(kort(varslet(2)).querySelector('.fm-ikkelav')).toBeNull();
+  const tendens = { ...varslet(2), status: 'tendens' } as Fare;
+  const p = prognose({}, tendens);
+  p.dager = p.dager.map((d) => ({ ...d, rangering: { rangert: true, faktor: 0.9 } }) as typeof d);
+  const e = tegn(h(Stedskort, { sted: sted('a', 'A'), prognose: p, dato: I_DAG, iDag: I_DAG, region: region(tendens), varsom: 'fersk' }));
+  expect(e.textContent).toContain(t('rang.tendens'));
+  expect(e.textContent).not.toContain(t('rang.utenFaregrad'));
+});
+
+test('the caveat stands under the name, but after the danger at level 3 and with "vent"', () => {
+  const rekke = (fare: Fare) => {
+    const e = tegn(h(Stedsside, { sted: sted('a', 'A'), prognose: prognose({}, fare), dato: I_DAG, iDag: I_DAG, region: region(fare), varsom: 'fersk',
+      profil: null, observasjoner: [], forbehold: h('p', { class: 'forbehold' }, 'x') }));
+    return [...e.querySelectorAll('header, .forbehold, .side-fare')].map((x) => x.className || x.tagName);
+  };
+  expect(rekke(varslet(2))).toEqual(['HEADER', 'forbehold', 'side-fare']);
+  expect(rekke(varslet(3))).toEqual(['HEADER', 'side-fare', 'forbehold']);
 });

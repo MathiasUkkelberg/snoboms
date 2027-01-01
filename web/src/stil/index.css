@@ -2,4 +2,5 @@
 @import './base.css';
 @import './komponenter.css';
 @import './komponenter/treff.css';
+@import './komponenter/om.css';
 @import '../snoprofil/snoprofil.css';

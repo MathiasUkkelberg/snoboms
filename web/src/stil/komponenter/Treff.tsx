@@ -252,14 +252,20 @@ const EMNE: Partial<Record<string, Nokkel>> = {
   'vind-i-hoyden': 'treff.emne.vind', blatur: 'modus.blatur', stormdag: 'modus.stormdag', varfore: 'modus.varfore',
 };
 
-export function TreffDommer({ pastander }: { pastander: Treff['pastander'] }) {
+/** The claims a hit rate on this page speaks to. With a number showing, "not tested" would be wrong: it is not decided. */
+const harTreffandel = (id: string, varsler: Treff['varsler']) =>
+  (id === 'varsler-fram' && varsler.some((v) => v.dagerFrem > 0 && v.andelRett !== null))
+  || (id === 'denne-vinteren' && varsler.some((v) => v.dagerFrem === 0 && v.andelRett !== null));
+
+export function TreffDommer({ pastander, varsler = [] }: { pastander: Treff['pastander']; varsler?: Treff['varsler'] }) {
   return (
     <section class="tv-del">
       <h2>{t('treff.dommer.overskrift')}</h2>
       {pastander.length === 0 ? <p class="tv-tom">{t('treff.dommer.tom')}</p> : (
         <ul class="tv-liste">
           {pastander.map((p) => {
-            const navn = EMNE[p.id], nokkel = DOM[p.dom];
+            const navn = EMNE[p.id];
+            const nokkel = p.dom === 'ikke-testet' && harTreffandel(p.id, varsler) ? 'treff.dom.ikkeAvgjort' : DOM[p.dom];
             return (
               <li key={p.id} class="tv-rad tv-pastand" data-dom={p.dom}>
                 {navn && <h3>{t(navn)}</h3>}
@@ -296,7 +302,7 @@ export function TrefferVi({ treff }: { treff: Treff }) {
       <TreffDagerFrem varsler={treff.varsler} />
       <TreffBom bom={treff.bom} varsler={treff.varsler} />
       <TreffRegioner regioner={treff.regioner} />
-      <TreffDommer pastander={treff.pastander} />
+      <TreffDommer pastander={treff.pastander} varsler={treff.varsler} />
       <TreffUkjent />
     </div>
   );

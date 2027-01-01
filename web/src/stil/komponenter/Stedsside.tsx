@@ -1,6 +1,6 @@
 // The place page (#<id>), in the order of spec WP15: danger, chance and reasons, snow profile, weather, best day, observations,
 // drive and parking, considerations, links, rule 10. The app owns the route, the back button and the focus.
-import { Fragment } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import {
   rangeringNa, ventFor, type Dato, type Ferskhet, type Modus, type Observasjon, type Profil, type Sted, type StedPrognose, type Tid,
 } from '../../contracts.ts';
@@ -10,7 +10,7 @@ import { FullProfil } from '../../snoprofil/FullProfil.tsx';
 import { Farefelt } from './Faremerke.tsx';
 import { Dagvelger, FastLinje, Grunner, SjanseTall } from './Smatt.tsx';
 import {
-  Hensyn, ikkeTekst, Kildeliste, nedTekst, Omtale, Parkering, Skredproblem, stedMeta, Vaer, type Region,
+  Hensyn, ikkeTekst, Kildeliste, nedTekst, Omtale, Parkering, Skredproblem, stedMeta, UrangertTall, Vaer, type Region,
 } from './Stedskort.tsx';
 import { StormdagLinje, Utprovd } from './Valg.tsx';
 import { Varsel } from './Varsel.tsx';
@@ -21,10 +21,12 @@ const storForbokstav = (s: string): string => s.charAt(0).toUpperCase() + s.slic
 export interface BesteDagProps {
   sted: Sted; prognose: StedPrognose; iDag: Dato; region: Region | null; varsom: Ferskhet; skjult?: boolean;
   velg?: (d: Dato) => void;
+  /** The warnings are over 30 h old: no danger level. Follows `varsom` when not given. */
+  foreldet?: boolean;
 }
 
 /** The best day is shown only when rangeringNa() ranks it, and never without that day's danger beside it. */
-export function BesteDag({ sted, prognose, iDag, region, varsom, skjult = false, velg }: BesteDagProps) {
+export function BesteDag({ sted, prognose, iDag, region, varsom, skjult = false, velg, foreldet = varsom === 'skjul' }: BesteDagProps) {
   const dato = prognose.besteDag;
   if (dato === undefined) return null;
   const ramme = (tekst: string) => (
@@ -46,8 +48,8 @@ export function BesteDag({ sted, prognose, iDag, region, varsom, skjult = false,
         <SjanseTall sjanse={dag.sjanse} />
       </div>
       <Farefelt
-        fare={dag.fare} vent={ventFor(dag, 'pudder')} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} dagNavn={navn}
-        gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
+        fare={dag.fare} vent={ventFor(dag, 'pudder')} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} dagNavn={navn} gjelder={dato}
+        gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)} foreldet={foreldet}
       />
       {velg && <button type="button" class="knapp" onClick={() => velg(dato)}>{t('beste.vis', { dag: navn })}</button>}
     </section>
@@ -124,19 +126,27 @@ export interface StedssideProps {
   observasjoner: Observasjon[] | null | undefined;              // obs.json; null = could not be fetched
   velg?: (d: Dato) => void;                                     // shows the day picker and "Vis <dag>"
   tilbake?: () => void;
+  /** What is not proven yet. It stands under the name, so it can't push the name off the first screen; at level 3 and up,
+   *  and with "vent", it stands after the danger instead. */
+  forbehold?: ComponentChildren;
+  /** The warnings are over 30 h old: no danger level anywhere on the page. Follows `varsom` when not given. */
+  foreldet?: boolean;
 }
 
 export function Stedsside({
-  sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null, modus = 'pudder', profil, observasjoner, velg, tilbake,
+  sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null, modus = 'pudder', profil, observasjoner, velg, tilbake, forbehold,
+  foreldet = varsom === 'skjul',
 }: StedssideProps) {
   const dag = prognose.dager.find((d) => d.dato === dato);
   if (!dag) return null;
   const r = rangeringNa(sted.type, dag, varsom);
   const varsomDag = region?.dager.find((d) => d.dato === dato) ?? null;
   const grunner = forModus(dag.grunner, modus);
-  const ned = r.rangert && !skjult ? nedTekst(dag, r) : null;
+  const ned = r.rangert && !skjult && !foreldet ? nedTekst(dag, r) : null;
   const dager = prognose.dager.map((d) => d.dato).filter((d) => d >= iDag);
   const navn = dagNavn(dato, iDag);
+  // Nothing of ours stands between the name and a level 3, or the "vent" sentence.
+  const alvor = ventFor(dag, modus) !== null || (dag.fare.niva ?? 0) >= 3;
   return (
     <article class={`side${skjult ? ' er-gammel' : ''}`} aria-labelledby="side-navn">
       {tilbake && <button type="button" class="knapp side-tilbake" onClick={tilbake}>{t('side.tilbake')}</button>}
@@ -144,24 +154,27 @@ export function Stedsside({
         <h2 id="side-navn" tabIndex={-1}>{sted.navn}</h2>
         <p class="kort-meta">{stedMeta(sted)}</p>
       </header>
+      {!alvor && forbehold}
       {velg && <Dagvelger dager={dager} valgt={dato} iDag={iDag} velg={velg} />}
 
       <section class="side-fare">
         <h3 class="bare-skjermleser">{t('fare.overskrift')}</h3>
-        {!r.rangert && <p class="kort-ikke">{ikkeTekst(sted, dag, r, iDag)}</p>}
+        {!r.rangert && <p class="kort-ikke">{ikkeTekst(sted, dag, r, iDag, foreldet)}</p>}
         <Farefelt
-          fare={dag.fare} vent={ventFor(dag, modus)} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
-          gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
+          fare={dag.fare} vent={ventFor(dag, modus)} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} gjelder={dato}
+          gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)} foreldet={foreldet}
         />
-        {sted.type === 'bratt' && r.rangert && <Skredproblem dag={varsomDag} />}
-        {varselTekst(varsomDag).v && (
-          <details>
+        {sted.type === 'bratt' && r.rangert && !foreldet && <Skredproblem dag={varsomDag} />}
+        {!foreldet && varselTekst(varsomDag).v && (
+          // SAFETY rule 2: open at level 3 and up. Keyed, so another day starts from its own state.
+          <details key={dato} open={(dag.fare.niva ?? 0) >= 3}>
             <summary>{t('side.heleVarselet')}</summary>
             <Varsel dag={varsomDag} />
           </details>
         )}
         {modus === 'stormdag' && <StormdagLinje />}
       </section>
+      {alvor && forbehold}
 
       <section class="side-sjanse">
         <div class="beste-hode">
@@ -170,7 +183,7 @@ export function Stedsside({
             : r.rangert ? <SjanseTall sjanse={dag.sjanse} gammel={skjult ? (hentet ?? true) : null} />
             : null}
         </div>
-        {modus === 'pudder' && !r.rangert && dag.sjanse !== null && <p class="sjanse-inne">{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
+        {modus === 'pudder' && !r.rangert && <UrangertTall sted={sted} sjanse={dag.sjanse} />}
         {ned && <p class="liten">{ned}</p>}
         {grunner.length > 0 ? <Grunner grunner={grunner} dato={dato} /> : <p>{t('kort.ingenGrunner')}</p>}
       </section>
@@ -183,7 +196,7 @@ export function Stedsside({
 
       <section class="side-vaer"><Vaer dag={dag} /></section>
       {modus === 'pudder' && (
-        <BesteDag sted={sted} prognose={prognose} iDag={iDag} region={region} varsom={varsom} skjult={skjult} velg={velg} />
+        <BesteDag sted={sted} prognose={prognose} iDag={iDag} region={region} varsom={varsom} skjult={skjult} velg={velg} foreldet={foreldet} />
       )}
       <Observasjoner observasjoner={observasjoner} stedId={sted.id} />
       <Reise sted={sted} />

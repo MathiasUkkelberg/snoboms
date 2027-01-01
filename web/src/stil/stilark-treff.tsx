@@ -2,7 +2,7 @@
 // hits, misses and the extra verdicts are made up to show the states: they are examples, not results.
 import TREFF_FIL from '../../../tests/fixtures/web/normal/treff.json';
 import type { Treff } from '../contracts.ts';
-import { TrefferVi, TreffBom, TreffDagerFrem } from './komponenter/Treff.tsx';
+import { TrefferVi, TreffBom, TreffDagerFrem, TreffDommer } from './komponenter/Treff.tsx';
 import { Del, Prove } from './stilark-del.tsx';
 
 const FIL = TREFF_FIL as unknown as Treff;
@@ -21,7 +21,7 @@ const FULL: Treff = {
     { dato: '2027-02-02', varsletDato: '2027-02-01', sted: 'Eksempelregion', sagt: 71, fore: 2, forklaring: null, lenke: LENKE },
   ],
   pastander: [
-    ...FIL.pastander,
+    ...FIL.pastander.filter((p) => p.id !== 'le-side' && p.id !== 'blatur'),
     { id: 'le-side', dom: 'ikke-stottet', tekst: { nb: 'Eksempeltekst for en påstand som ikke holdt.', en: 'Example text for a claim that did not hold.' } },
     { id: 'blatur', dom: 'ikke-testet', tekst: { nb: 'Eksempeltekst for en påstand ingen har målt.', en: null } },
   ],
@@ -37,6 +37,7 @@ export function Treffdeler() {
       <Prove navn="Blandet: 49/50 vurderinger, 6/7 dager"><TreffDagerFrem varsler={BLANDET} /></Prove>
       <Prove navn="Under 50 vurderinger på alle dager"><TreffDagerFrem varsler={[rad(0, 12, null, null, 3), rad(1, 9, null, null, 3)]} /></Prove>
       <Prove navn="Sjekket, men ingen klare bommer"><TreffBom bom={[]} varsler={BLANDET} /></Prove>
+      <Prove navn="Treffandel vist, dommen ennå ikke felt (oppdiktet)"><TreffDommer pastander={FIL.pastander} varsler={FULL.varsler} /></Prove>
       <Prove navn="Alt tomt"><TrefferVi treff={{ ...FIL, bakprove: [], regioner: [], varsler: [], bom: [], pastander: [] }} /></Prove>
     </Del>
   );

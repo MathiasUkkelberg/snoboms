@@ -3,16 +3,19 @@ import { Fragment } from 'preact';
 import type { Dato, Fare, Modus, StedType, Tid } from '../../contracts.ts';
 import { dagNavn, t, tidspunkt } from '../../i18n/index.ts';
 import { dempet, SNOGRENSER, snotrinn } from '../skala.ts';
-import { Rute, tittel } from './Faremerke.tsx';
+import { erForeldet, Rute, tittel } from './Faremerke.tsx';
 import { Bryter, Klokke, Melding } from './Smatt.tsx';
 import './kart.css';
 
 /** The official level of a region, always on the map beside the colours. Official colours only through Rute. */
-export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, gammel = false, velg }: {
+export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, gammel = false, velg, foreldet = false }: {
   region: number; navn: string; fare: Fare; dato: Dato; iDag: Dato; visNavn?: boolean; gammel?: boolean; velg?: () => void;
+  /** Data over 30 h old: no level, no colour. */
+  foreldet?: boolean;
 }) {
-  const niva = fare.status === 'varslet' || fare.status === 'tendens' ? fare.niva : null;
-  const linjer = [
+  const ute = erForeldet(fare, foreldet);
+  const niva = !ute && (fare.status === 'varslet' || fare.status === 'tendens') ? fare.niva : null;
+  const linjer = ute ? [t('kart.merke.gammelt')] : [
     fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null,
     niva !== null && niva >= 4 ? t('kart.merke.ikke', { dag: dagNavn(dato, iDag) }) : null,
     fare.status === 'ikke-vurdert' || fare.status === 'utenfor-norge' ? t('fare.ikkeVurdert') : null,
@@ -23,12 +26,12 @@ export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, g
   const synlig = [niva ?? (fare.status === 'mangler' ? '!' : null), visNavn ? navn : null, ...linjer].filter((x) => x !== null).join(' ');
   const felles = {
     class: `faremerke fm-liten${gammel ? ' fm-liten-gammel' : ''}`,
-    'data-fare': fare.status, 'data-region': region, 'data-niva': niva ?? undefined,
-    'aria-label': `${synlig}${synlig && '. '}${visNavn ? '' : `${navn}: `}${tittel(fare)}`,
+    'data-fare': ute ? 'foreldet' : fare.status, 'data-region': region, 'data-niva': niva ?? undefined,
+    'aria-label': `${synlig}${synlig && '. '}${visNavn ? '' : `${navn}: `}${tittel(fare, foreldet)}`,
   };
   const innhold = (
     <>
-      <Rute fare={fare} />{' '}
+      <Rute fare={fare} foreldet={foreldet} />{' '}
       {(visNavn || linjer.length > 0) && (
         <span class="fm-liten-tekst">
           {visNavn && <span>{navn}</span>}
@@ -45,7 +48,8 @@ export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, g
 export interface Stripemerke { region: number; navn: string; fare: Fare }
 
 /** One group per status and level. Highest level first, a published level before a tendency, then "could not be fetched". */
-function gruppe(fare: Fare): { nokkel: string; rang: number } {
+function gruppe(fare: Fare, foreldet: boolean): { nokkel: string; rang: number } {
+  if (erForeldet(fare, foreldet)) return { nokkel: 'foreldet', rang: 6 };
   if (fare.status === 'varslet' || fare.status === 'tendens') {
     return { nokkel: `${fare.status}-${fare.niva}`, rang: fare.niva * 10 + (fare.status === 'varslet' ? 1 : 0) };
   }
@@ -55,13 +59,13 @@ function gruppe(fare: Fare): { nokkel: string; rang: number } {
 }
 
 /** The badges along the top of the map: one per status with the region names in it (spec §4). Touches go through. */
-export function Regionstripe({ merker, dato, iDag, gammel = false }: {
-  merker: Stripemerke[]; dato: Dato; iDag: Dato; gammel?: boolean;
+export function Regionstripe({ merker, dato, iDag, gammel = false, foreldet = false }: {
+  merker: Stripemerke[]; dato: Dato; iDag: Dato; gammel?: boolean; foreldet?: boolean;
 }) {
   if (merker.length === 0) return null;
   const grupper = new Map<string, { rang: number; i: Stripemerke[] }>();
   for (const m of merker) {
-    const { nokkel, rang } = gruppe(m.fare);
+    const { nokkel, rang } = gruppe(m.fare, foreldet);
     const g = grupper.get(nokkel) ?? { rang, i: [] };
     g.i.push(m);
     grupper.set(nokkel, g);
@@ -71,9 +75,10 @@ export function Regionstripe({ merker, dato, iDag, gammel = false }: {
       {gammel && <li class="fm-gruppe fm-gruppe-gammel"><strong>{t('kart.merke.gammelt')}</strong></li>}{' '}
       {[...grupper].sort(([, a], [, b]) => b.rang - a.rang).map(([nokkel, { i }]) => {
         const fare = i[0]!.fare;
-        const niva = fare.status === 'varslet' || fare.status === 'tendens' ? fare.niva : null;
-        const tendens = fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null;
-        const resten = [
+        const ute = nokkel === 'foreldet';
+        const niva = !ute && (fare.status === 'varslet' || fare.status === 'tendens') ? fare.niva : null;
+        const tendens = !ute && fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null;
+        const resten = ute ? t('kart.merke.gammelt') : [
           niva !== null && niva >= 4 ? t('kart.merke.ikke', { dag: dagNavn(dato, iDag) }) : null,
           niva === null ? t(nokkel === 'mangler' ? 'fare.mangler' : 'fare.ikkeVurdert') : null,
         ].filter((x) => x !== null).join(' · ');
@@ -81,8 +86,8 @@ export function Regionstripe({ merker, dato, iDag, gammel = false }: {
         const navn = i.map((m, nr) => (
           <Fragment key={m.region}>
             <span
-              class="fm-navn" data-region={m.region} data-fare={m.fare.status}
-              data-niva={m.fare.status === 'varslet' || m.fare.status === 'tendens' ? m.fare.niva : undefined}
+              class="fm-navn" data-region={m.region} data-fare={ute ? 'foreldet' : m.fare.status}
+              data-niva={!ute && (m.fare.status === 'varslet' || m.fare.status === 'tendens') ? m.fare.niva : undefined}
             >{m.navn}</span>
             {m.fare.status === 'utenfor-norge' && <span class="bare-skjermleser">{` (${t('fare.sverige')})`}</span>}
             {nr < i.length - 1 ? ',' : ''}
@@ -91,10 +96,10 @@ export function Regionstripe({ merker, dato, iDag, gammel = false }: {
         return (
           <Fragment key={nokkel}>
             <li class="faremerke fm-gruppe" data-gruppe={nokkel}>
-              <Rute fare={fare} />
+              <Rute fare={fare} foreldet={foreldet} />
               <span class="fm-gruppe-tekst">
                 {/* A screen reader hears the status once: "Faregrad 2 Moderat:" or "Tendens 2 Moderat:". */}
-                {fare.status === 'varslet' && <span class="bare-skjermleser">{`${tittel(fare)}: `}</span>}
+                {!ute && fare.status === 'varslet' && <span class="bare-skjermleser">{`${tittel(fare)}: `}</span>}
                 {etiketter && (
                   <>
                     <strong>

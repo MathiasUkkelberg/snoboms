@@ -23,6 +23,8 @@ export interface RutepanelProps {
   alt: Ferskhet;
   /** Set when the warnings are old, as for Farefelt. */
   gammeltFra?: Tid | true | null;
+  /** The warnings are over 30 h old: no danger level. When not given: `alt` is 'skjul' and the warnings are old too. */
+  foreldet?: boolean;
   /** From the index: metres, the aspect bits and VILLREIN. */
   hoyde: number;
   retn: number;
@@ -62,6 +64,7 @@ function useMer() {
 export function Rutepanel(p: RutepanelProps) {
   const { ref, mer, mal } = useMer();
   const fare = p.fare ?? UKJENT;
+  const foreldet = p.foreldet ?? (p.alt === 'skjul' && p.gammeltFra != null);
   const sjanse = celleSjanse(p.sjanseByte);
   const vis = celleVisning(p.sjanseByte, p.fare, p.alt) !== 'ingen';
   const dag = dagNavn(p.dato, p.iDag);
@@ -74,10 +77,10 @@ export function Rutepanel(p: RutepanelProps) {
       <div class="rp-rull" ref={ref} onScroll={mal}>
         <div class="rp-topp">
           <div class="rp-fare">
-            {fare.niva !== null && fare.niva >= 4 && (
+            {!foreldet && fare.niva !== null && fare.niva >= 4 && (
               <p class="kort-ikke">{t(fare.status === 'tendens' ? 'ikke.tendens' : 'ikke.faregrad', { dag, n: fare.niva, navn: t(`fare.niva.${fare.niva}`) })}</p>
             )}
-            <Farefelt fare={fare} vent={null} regionType={p.regionType} dagerFrem={dagerMellom(p.iDag, p.dato)} gammeltFra={p.gammeltFra ?? null} />
+            <Farefelt fare={fare} vent={null} regionType={p.regionType} dagerFrem={dagerMellom(p.iDag, p.dato)} gjelder={p.dato} gammeltFra={p.gammeltFra ?? null} foreldet={foreldet} />
           </div>
           <button type="button" class="rp-lukk" onClick={p.lukk}>{t('kart.lukk')}</button>
         </div>
