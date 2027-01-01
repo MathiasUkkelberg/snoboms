@@ -9,3 +9,4 @@
 .rad { display: flex; gap: 1.5rem; align-items: flex-start; }
 /* Sunlight on a screen, roughly: washed-out contrast and lifted blacks. */
 .sol { filter: contrast(0.55) brightness(1.3); }
+.stilark-rad { display: flex; flex-wrap: wrap; gap: 0.5rem 0.25rem; align-items: flex-start; }

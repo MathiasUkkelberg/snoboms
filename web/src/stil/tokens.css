@@ -32,6 +32,13 @@
   --sno-vind-tegn: #27394d;
   --sno-skare: #d4dbe2;
   --sno-skare-tegn: #27394d;
+  /* The map's snow steps and the holes of the `dempet` pattern. Same values as stil/skala.ts. */
+  --kart-1: #8d9db1;
+  --kart-2: #6d93c4;
+  --kart-3: #3d78bd;
+  --kart-4: #175596;
+  --kart-5: #06295a;
+  --kart-hull: #ffffff;
   /* Stale data (SAFETY rule 6). A pale straw, clearly not the official yellow. */
   --gul: #f7e7a1;
   --gul-blekk: #1f1a00;
@@ -59,6 +66,12 @@
     --sno-vind-tegn: #dbe6f0;
     --sno-skare: #2b3643;
     --sno-skare-tegn: #dbe6f0;
+    --kart-1: #5b6675;
+    --kart-2: #56799f;
+    --kart-3: #5a9be0;
+    --kart-4: #94c6f6;
+    --kart-5: #e3f2ff;
+    --kart-hull: #0c1116;
     --gul: #e9d27a;
     --gul-blekk: #1f1a00;
     --skravur: #8a949e;
@@ -84,6 +97,12 @@
   --sno-vind-tegn: #dbe6f0;
   --sno-skare: #2b3643;
   --sno-skare-tegn: #dbe6f0;
+  --kart-1: #5b6675;
+  --kart-2: #56799f;
+  --kart-3: #5a9be0;
+  --kart-4: #94c6f6;
+  --kart-5: #e3f2ff;
+  --kart-hull: #0c1116;
   --gul: #e9d27a;
   --gul-blekk: #1f1a00;
   --skravur: #8a949e;

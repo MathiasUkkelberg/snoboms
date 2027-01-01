@@ -17,7 +17,7 @@ export function dag(i: number, over: Partial<StedDag> = {}): StedDag {
   return {
     dato: DAGER[i]!, fare: varslet(2), vent: null, losSno: 18, sale: 95, nysno24: 6, nysno72: 21, nysnoDag: 2,
     temp: -7, vind: 4, vindFra: 270, sky: 40, sprik: 'enig',
-    grunner: [{ kode: 'NYSNO', retning: 'for', tall: 21, siden: '2026-12-29' }, { kode: 'VINDSKADE', retning: 'mot', tall: 9, siden: '2026-12-30', vindFra: 'V' }],
+    grunner: [{ kode: 'NYSNO', retning: 'for', tall: 21 }, { kode: 'VINDSKADE', retning: 'mot', tall: 9, siden: '2026-12-30', vindFra: 'V' }],
     sjanse: 72, modus: { pudder: 72, blatur: null, stormdag: null, varfore: null }, rangering: { rangert: true, faktor: 1 },
     ...over,
   } as StedDag;

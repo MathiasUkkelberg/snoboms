@@ -115,6 +115,12 @@
 .bryter[aria-checked='true'] .bryter-spor { background: var(--handling); border-color: var(--handling); }
 .bryter[aria-checked='true'] .bryter-spor span { background: var(--handling-blekk); transform: translateX(1.25rem); }
 
+/* ── List or map ── */
+.visvelger { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--blekk); margin: 0.5rem 0; }
+.visvelger button { min-height: 2.75rem; font: inherit; font-weight: 800; background: var(--bunn); color: var(--blekk); border: 0; cursor: pointer; }
+.visvelger button[aria-pressed='true'] { background: var(--handling); color: var(--handling-blekk); text-decoration: underline; text-underline-offset: 0.25em; }
+@media (min-width: 1000px) { .visvelger { display: none; } }
+
 /* ── Legal line ── */
 .fast-linje { font-size: var(--tekst-liten); border-top: 1px solid var(--strek); padding-top: 0.6rem; }
 .nodnummer { font-size: var(--tekst-liten); margin-top: 0.25rem; }

@@ -6,7 +6,7 @@ import { dagNavn, kjoretid, osloDato, t, tall } from './index.ts';
 import nb from './nb.json';
 
 const KODER: GrunnKode[] = [
-  'NYSNO', 'KALDT_TORT', 'GOD_SALE', 'SOL', 'LITE_VIND', 'I_SKOGEN', 'TINE_FRYSE', 'VINDSKADE', 'SKARE', 'REGN', 'MILDVAER',
+  'NYSNO', 'LOSSNO', 'KALDT_TORT', 'GOD_SALE', 'SOL', 'LITE_VIND', 'I_SKOGEN', 'TINE_FRYSE', 'VINDSKADE', 'SKARE', 'REGN', 'MILDVAER',
   'TYNT_DEKKE', 'LITE_LOSSNO', 'DARLIG_SIKT', 'STERK_KULDE', 'SPRIK',
 ];
 const DAG = '2027-01-02';
@@ -42,13 +42,30 @@ test('every reason code is a sentence with any mix of numbers', () => {
 });
 
 test('reasons claim only what they carry', () => {
-  expect(grunnTekst({ kode: 'NYSNO', retning: 'for', tall: 28, siden: '2026-12-30' }, DAG)).toBe('28 cm nysnø siden onsdag');
+  expect(grunnTekst({ kode: 'NYSNO', retning: 'for', tall: 28 }, DAG)).toBe('28 cm nysnø på tre døgn');
+  // LOSSNO: the loose snow now and the day the last big snowfall began are two facts, never "6 cm siden lørdag". No past
+  // tense: on a forecast day the snowfall can lie ahead of today.
+  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6, siden: '2026-12-30' }, DAG))
+    .toBe('6 cm løssnø. Siste skikkelige snøfall: fra onsdag');
+  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6, siden: '2026-12-24' }, DAG))
+    .toBe('6 cm løssnø. Siste skikkelige snøfall: fra 24. desember');
+  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', tall: 6 }, DAG)).toBe('6 cm løssnø');
+  expect(grunnTekst({ kode: 'LOSSNO', retning: 'for', siden: '2026-12-30' }, DAG)).toBe('Løssnø på bakken. Siste skikkelige snøfall: fra onsdag');
   expect(grunnTekst({ kode: 'VINDSKADE', retning: 'mot', tall: 9.4, vindFra: 'V', siden: '2026-12-30' }, DAG))
     .toBe('Vindpakket: 9 m/s i snitt fra vest onsdag');
   // More than six days back a weekday would point at the wrong day, so the date is written.
   expect(grunnTekst({ kode: 'REGN', retning: 'mot', tall: 5, siden: '2026-12-24' }, DAG)).toBe('5 mm regn på snøen 24. desember');
   expect(grunnTekst({ kode: 'TYNT_DEKKE', retning: 'mot', tall: 0 }, DAG)).toBe('Ingen snø på bakken');
   expect(grunnTekst({ kode: 'STERK_KULDE', retning: 'mot', tall: -18.4 }, DAG)).toBe('Bitende kaldt: −18 °C');
+});
+
+test('the fixed texts of the map are word for word (spec §4, SAFETY rule 9)', () => {
+  expect(t('kart.vent')).toBe('Mye nysnø, vind eller regn på snø: vent på skredvarselet.');
+  expect(t('kart.tegn.dempet')).toBe('Faregrad 3, eller mye nysnø, vind eller regn på snø');
+  expect(t('kart.villrein')).toBe('Villreinområde. Hold god avstand til dyrene, og følg reglene for området.');
+  expect(t('kart.ettTall')).toBe('Ett tall for hele kilometerruta.');
+  expect(t('kart.tegn.pudder')).toBe('Terrenget viser Pudder.');
+  expect(Object.values(nb).filter((v) => /anbefal|gå hit|denne skråningen/i.test(v))).toEqual([]);
 });
 
 test('strongest reason for and against', () => {

@@ -9,17 +9,19 @@ import { fraPrognose } from '../snoprofil/fraPrognose.ts';
 import { Snoprofil } from '../snoprofil/Snoprofil.tsx';
 import { Tegnforklaring } from '../snoprofil/Tegnforklaring.tsx';
 import { Farefelt } from './komponenter/Faremerke.tsx';
-import { BratteBryter, Dagvelger, FastLinje, Grunner, Melding, SjanseTall } from './komponenter/Smatt.tsx';
+import { BratteBryter, Dagvelger, FastLinje, Grunner, Melding, SjanseTall, Visvelger, type Vis } from './komponenter/Smatt.tsx';
 import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
+import { Kartdeler } from './stilark-kart.tsx';
 import { Svar } from './komponenter/Svar.tsx';
 import { DAGER, dag, I_DAG, prognose, PROFILER, sted, SVERIGE, uten, VARSEL, varslet } from './eksempler.ts';
+import type { Tema } from './skala.ts';
 import './index.css';
 import './stilark.css';
 
 const sporsmal = new URLSearchParams(location.search);
 const bare = sporsmal.get('bare');
 
-function Del({ id, navn, children }: { id: string; navn: string; children: ComponentChildren }) {
+export function Del({ id, navn, children }: { id: string; navn: string; children: ComponentChildren }) {
   if (bare && !bare.split(',').includes(id)) return null;
   return (
     <section class="del" id={id}>
@@ -28,7 +30,7 @@ function Del({ id, navn, children }: { id: string; navn: string; children: Compo
     </section>
   );
 }
-const Prove = ({ navn, children }: { navn: string; children: ComponentChildren }) => (
+export const Prove = ({ navn, children }: { navn: string; children: ComponentChildren }) => (
   <div class="prove">
     <p class="prove-navn">{navn}</p>
     {children}
@@ -37,11 +39,11 @@ const Prove = ({ navn, children }: { navn: string; children: ComponentChildren }
 
 const NIVAER: Faregrad[] = [1, 2, 3, 4, 5];
 const KODER: GrunnKode[] = [
-  'NYSNO', 'KALDT_TORT', 'GOD_SALE', 'SOL', 'LITE_VIND', 'I_SKOGEN', 'TINE_FRYSE', 'VINDSKADE', 'SKARE', 'REGN', 'MILDVAER',
+  'NYSNO', 'LOSSNO', 'KALDT_TORT', 'GOD_SALE', 'SOL', 'LITE_VIND', 'I_SKOGEN', 'TINE_FRYSE', 'VINDSKADE', 'SKARE', 'REGN', 'MILDVAER',
   'TYNT_DEKKE', 'LITE_LOSSNO', 'DARLIG_SIKT', 'STERK_KULDE', 'SPRIK',
 ];
 const MED_TALL: Partial<Record<GrunnKode, Omit<Grunn, 'kode' | 'retning'>>> = {
-  NYSNO: { tall: 28, siden: '2026-12-29' }, KALDT_TORT: { tall: -8 }, GOD_SALE: { tall: 110 }, LITE_VIND: { tall: 3 },
+  NYSNO: { tall: 28 }, LOSSNO: { tall: 6, siden: '2026-12-27' }, KALDT_TORT: { tall: -8 }, GOD_SALE: { tall: 110 }, LITE_VIND: { tall: 3 },
   VINDSKADE: { tall: 9, vindFra: 'V', siden: '2026-12-30' }, SKARE: { siden: '2026-12-29' }, REGN: { tall: 9, siden: '2026-12-30' },
   MILDVAER: { tall: 3 }, TYNT_DEKKE: { tall: 20 }, LITE_LOSSNO: { tall: 3 }, STERK_KULDE: { tall: -22 },
 };
@@ -57,7 +59,8 @@ const kort = (navn: string, s: Sted, over: Parameters<typeof prognose>[1], r: Re
   </Prove>
 );
 
-function Komponenter() {
+function Komponenter({ tema }: { tema: Tema }) {
+  const [vis, settVis] = useState<Vis>('liste');
   const [valgt, velg] = useState(DAGER[2]!);
   const [pa, settPa] = useState(false);
   return (
@@ -113,8 +116,8 @@ function Komponenter() {
       </Del>
 
       <Del id="grunner" navn="Grunner">
-        <Prove navn="med tall"><Grunner dato={I_DAG} grunner={KODER.map((kode, i) => ({ kode, retning: i < 7 ? 'for' : 'mot', ...MED_TALL[kode] }))} /></Prove>
-        <Prove navn="uten tall"><Grunner dato={I_DAG} grunner={KODER.map((kode, i) => ({ kode, retning: i < 7 ? 'for' : 'mot' }))} /></Prove>
+        <Prove navn="med tall"><Grunner dato={I_DAG} grunner={KODER.map((kode, i) => ({ kode, retning: i < 8 ? 'for' : 'mot', ...MED_TALL[kode] }))} /></Prove>
+        <Prove navn="uten tall"><Grunner dato={I_DAG} grunner={KODER.map((kode, i) => ({ kode, retning: i < 8 ? 'for' : 'mot' }))} /></Prove>
         <Prove navn="null cm"><Grunner dato={I_DAG} grunner={[{ kode: 'TYNT_DEKKE', retning: 'mot', tall: 0 }, { kode: 'LITE_LOSSNO', retning: 'mot', tall: 0 }]} /></Prove>
       </Del>
 
@@ -127,6 +130,12 @@ function Komponenter() {
         <Prove navn="lastefeil / blandet"><Melding slag="lasting" /><Melding slag="blandet" /></Prove>
         <Prove navn="regel 10"><FastLinje /><p class="nodnummer" data-tekst="sikkerhet.nodnummer">{t('sikkerhet.nodnummer')}</p></Prove>
       </Del>
+
+      <Del id="vis" navn="Liste eller kart (skjult fra 1000 px)">
+        <Prove navn="Liste | Kart"><Visvelger vis={vis} velg={settVis} /></Prove>
+      </Del>
+
+      <Kartdeler tema={tema} />
 
       <Del id="svar" navn="Svaret på forsiden">
         {[87, 77, 76, 55, 31].map((sjanse) => (
@@ -203,23 +212,39 @@ function Data() {
   );
 }
 
-const Alt = () => (
+const Alt = ({ tema }: { tema: Tema }) => (
   <>
-    <Komponenter />
+    <Komponenter tema={tema} />
     <Del id="data" navn="Fra datamappa"><Data /></Del>
   </>
 );
 
+const SYN = {
+  prot: '0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0',
+  deut: '0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0',
+  trit: '1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0',
+};
+
 function Stilark() {
   const tema = sporsmal.get('tema') ?? 'begge';
+  const syn = sporsmal.get('syn');
   return (
-    <main class={`stilark${sporsmal.has('sol') ? ' sol' : ''}`}>
+    <main class={`stilark${sporsmal.has('sol') ? ' sol' : ''}`} style={syn && syn in SYN ? { filter: `url(#syn-${syn})` } : undefined}>
       <nav class="stilark-valg">
         <a href="?tema=begge">begge</a> <a href="?tema=lys">lys</a> <a href="?tema=morkt">mørk</a> <a href="?tema=lys&sol=1">i sola</a>
+        {['prot', 'deut', 'trit'].map((s) => <a key={s} href={`?tema=lys&syn=${s}`}>{s}</a>)}
       </nav>
+      {/* Colour blindness as the browser draws it: Machado et al. 2009, on linear RGB. */}
+      <svg width="0" height="0" aria-hidden="true">
+        {Object.entries(SYN).map(([navn, m]) => (
+          <filter key={navn} id={`syn-${navn}`} color-interpolation-filters="linearRGB">
+            <feColorMatrix type="matrix" values={m} />
+          </filter>
+        ))}
+      </svg>
       <div class={`stilark-kolonner${tema === 'begge' ? ' to' : ''}`}>
         {(tema === 'begge' ? ['lys', 'morkt'] : [tema]).map((x) => (
-          <div key={x} data-tema={x} class="stilark-tema"><Alt /></div>
+          <div key={x} data-tema={x} class="stilark-tema"><Alt tema={x === 'morkt' ? 'mork' : 'lys'} /></div>
         ))}
       </div>
     </main>

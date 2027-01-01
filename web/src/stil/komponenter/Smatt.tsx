@@ -1,4 +1,5 @@
-// Small pieces: chance number, reasons, day picker, notice, steep switch, legal line.
+// Small pieces: chance number, reasons, day picker, notice, switches, list or map, legal line.
+import type { ComponentChildren } from 'preact';
 import type { Dato, Grunn, Sjanse, Tid } from '../../contracts.ts';
 import { grunnTekst } from '../../i18n/grunn.ts';
 import { dagNavn, datoTall, t, tidspunkt, ukedagKort } from '../../i18n/index.ts';
@@ -49,7 +50,7 @@ export function Dagvelger({ dager, valgt, iDag, velg }: { dager: Dato[]; valgt: 
   );
 }
 
-const Klokke = () => (
+export const Klokke = () => (
   <svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="9.5" /><path d="M12 6.5V12l4 2.5" />
   </svg>
@@ -74,12 +75,28 @@ export function Melding({ slag, hentet }: MeldingProps) {
   );
 }
 
-export function BratteBryter({ antall, pa, endre }: { antall: number; pa: boolean; endre: (pa: boolean) => void }) {
+export function Bryter({ pa, endre, children }: { pa: boolean; endre: (pa: boolean) => void; children: ComponentChildren }) {
   return (
     <button type="button" class="bryter" role="switch" aria-checked={pa} onClick={() => endre(!pa)}>
       <span class="bryter-spor" aria-hidden="true"><span /></span>
-      {t('bryter.bratte', { n: antall })}
+      {children}
     </button>
+  );
+}
+
+export const BratteBryter = ({ antall, pa, endre }: { antall: number; pa: boolean; endre: (pa: boolean) => void }) => (
+  <Bryter pa={pa} endre={endre}>{t('bryter.bratte', { n: antall })}</Bryter>
+);
+
+export type Vis = 'liste' | 'kart';
+/** "Liste | Kart" on a phone. Hidden from 1000 px, where the two stand side by side. */
+export function Visvelger({ vis, velg }: { vis: Vis; velg: (v: Vis) => void }) {
+  return (
+    <div class="visvelger" role="group" aria-label={t('vis.velg')}>
+      {(['liste', 'kart'] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={v === vis} onClick={() => velg(v)}>{t(`vis.${v}`)}</button>
+      ))}
+    </div>
   );
 }
 

@@ -17,7 +17,7 @@ export interface FarefeltProps {
 
 const KJENT = ['varslet', 'tendens', 'ikke-vurdert', 'utenfor-norge', 'mangler'];
 
-function Rute({ fare }: { fare: Fare }) {
+export function Rute({ fare }: { fare: Fare }) {
   if (fare.status === 'varslet') {
     return <span class={`fm-rute fm-niva-${fare.niva}`} aria-hidden="true"><b>{fare.niva}</b></span>;
   }
@@ -31,7 +31,7 @@ function Rute({ fare }: { fare: Fare }) {
   return <span class="fm-rute fm-mangler" aria-hidden="true"><b>!</b></span>;
 }
 
-function tittel(fare: Fare): string {
+export function tittel(fare: Fare): string {
   if (fare.status === 'varslet') return `${t('fare.faregrad', { n: fare.niva })} ${t(`fare.niva.${fare.niva}`)}`;
   if (fare.status === 'tendens') return `${t('fare.tendens', { n: fare.niva })} ${t(`fare.niva.${fare.niva}`)}`;
   if (fare.status === 'ikke-vurdert') return t('fare.ikkeVurdert');

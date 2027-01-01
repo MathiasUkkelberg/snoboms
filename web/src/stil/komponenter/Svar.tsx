@@ -1,6 +1,7 @@
 // The front page sentence. The danger stands in the same block, always, and first when it is level 3 or "vent".
 import type { Dato, HvorforIkke, Sjanse, Sted, StedDag, Tid } from '../../contracts.ts';
 import { dagerMellom, dagNavn, t, type Nokkel } from '../../i18n/index.ts';
+import { SNOGRENSER } from '../skala.ts';
 import { Farefelt, type RegionType } from './Faremerke.tsx';
 import { SjanseTall } from './Smatt.tsx';
 
@@ -8,9 +9,10 @@ const STED = '\u0001';
 
 /** What the words mean. "Best" starts at 77: the calibration step at 74,7 % must not turn "Kanskje bra" into "Best" by rounding. */
 export function svarNokkel(sjanse: Sjanse): 'svar.best' | 'svar.kanskje' | 'svar.ingenting' | 'svar.daarlig' {
-  if (sjanse >= 77) return 'svar.best';
-  if (sjanse >= 60) return 'svar.kanskje';
-  return sjanse >= 53 ? 'svar.ingenting' : 'svar.daarlig';
+  const [, vanlig, kanskje, best] = SNOGRENSER;                       // the same limits as the map's colours
+  if (sjanse >= best) return 'svar.best';
+  if (sjanse >= kanskje) return 'svar.kanskje';
+  return sjanse >= vanlig ? 'svar.ingenting' : 'svar.daarlig';
 }
 
 export type SvarProps = { dato: Dato; iDag: Dato } & (

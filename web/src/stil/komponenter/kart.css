@@ -1,0 +1,55 @@
+/* Map pieces. Loaded with the map chunk, not with the list. Ruled and flat, like the cards. */
+.rutepanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.5rem var(--mellom) 1rem; border-top: 3px solid var(--blekk); background: var(--bunn); color: var(--blekk); overflow-wrap: anywhere; }
+.rp-lukk { justify-self: end; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.75rem; font: inherit; font-weight: 700; color: var(--handling); background: none; border: 0; cursor: pointer; }
+.rp-vent { border: 3px solid var(--blekk); padding: 0.6rem; }
+.rp-sno { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.rp-sno h3 { font-size: var(--tekst-stor); }
+.rp-sno h3::first-letter { text-transform: uppercase; }
+.rp-villrein { font-weight: 700; border-left: 4px solid var(--blekk); padding-left: 0.6rem; }
+.rp-sted { justify-self: start; min-height: 2.75rem; padding: 0; text-align: left; font: inherit; font-weight: 700; color: var(--handling); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+/* ── Region badge ── */
+.fm-liten { display: inline-flex; flex-wrap: nowrap; gap: 0.35rem; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; box-sizing: border-box; padding: 0.25rem; margin: 0; background: var(--bunn); color: var(--blekk); border: 1px solid var(--blekk); font: inherit; text-align: left; }
+button.fm-liten { cursor: pointer; }
+.fm-liten .fm-rute { width: 1.75rem; height: 1.75rem; font-size: 1.125rem; }
+.fm-liten .fm-niva-5:not(.fm-tendens) b { padding: 0 0.2rem; }
+.fm-liten .fm-tendens { border-bottom-width: 0.4rem; }
+.fm-liten-tekst { display: grid; font-size: 0.75rem; line-height: 1.15; max-width: 7.5rem; }
+.fm-liten-gammel { border: 3px dashed var(--blekk); }
+
+/* ── Place symbols ── */
+.sym { position: relative; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; background: none; border: 0; color: var(--blekk); font: inherit; }
+button.sym { cursor: pointer; }
+.sym svg { width: 1.9rem; height: 1.9rem; overflow: visible; }
+.sym-glorie { fill: none; stroke: var(--bunn); stroke-width: 7; stroke-linejoin: round; }
+.sym-form { stroke: var(--blekk); stroke-width: 2.2; stroke-linejoin: round; }
+.sym-trinn-1 .sym-form { fill: var(--kart-1); }
+.sym-trinn-2 .sym-form { fill: var(--kart-2); }
+.sym-trinn-3 .sym-form { fill: var(--kart-3); }
+.sym-trinn-4 .sym-form { fill: var(--kart-4); }
+.sym-trinn-5 .sym-form { fill: var(--kart-5); }
+.sym-urangert .sym-form { fill: var(--bunn); stroke-dasharray: 4 3; }
+.sym-valgt svg { width: 2.4rem; height: 2.4rem; }
+.sym-valgt .sym-glorie { stroke: var(--handling); stroke-width: 10; }
+.sym-tall { position: absolute; top: 100%; margin-top: -0.35rem; padding: 0 0.2rem; font-size: 0.75rem; font-weight: 800; line-height: 1.2; white-space: nowrap; background: var(--bunn); }
+
+/* ── Legend ── */
+.karttegn { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; overflow-wrap: anywhere; }
+.karttegn h3 { font-size: var(--tekst-stor); }
+.karttegn h4 { font-size: var(--tekst); }
+.karttegn ul { list-style: none; margin: 0; padding: 0; }
+.kt-trinn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; font-size: 0.75rem; line-height: 1.2; }
+.kt-trinn .kt-rute { display: block; width: 100%; margin-bottom: 0.2rem; }
+.kt-rute { flex: none; width: 2.25rem; height: 1.5rem; }
+.kt-ingen { background: var(--bunn-2); border: 1px solid var(--strek); box-sizing: border-box; }
+.kt-liste { display: grid; gap: 0.4rem; font-size: var(--tekst-liten); }
+.kt-liste li { display: flex; gap: 0.6rem; align-items: center; }
+.kt-liste .fm-liten { min-width: 2.25rem; min-height: 0; padding: 0; border: 0; }
+.kt-liste .sym { width: 2.25rem; height: 2.25rem; }
+.kt-pudder { font-weight: 800; }
+
+/* ── Layers and notices ── */
+.lagvelger { border: 0; border-top: 1px solid var(--strek); margin: 0; padding: 0.5rem 0; min-width: 0; }
+.lagvelger legend { font-weight: 800; padding: 0; }
+.lag-forklaring { border-left: 4px solid var(--blekk); padding-left: 0.6rem; margin-top: 0.5rem; }
+.kart-melding { font-weight: 700; padding: 0.75rem var(--mellom); background: var(--bunn-2); color: var(--blekk); }
