@@ -72,10 +72,24 @@ async function sjekk(nettleser) {
       if (!k.ok) merk.push(`source ${id} failed in this run: ${k.feil}`);
     }
 
+    // The pipeline may leave out the areas or a profile rather than stop the run: then it shows here.
+    if (fase >= 2.5) {
+      const hent = async (fil) => {
+        const r = await side.request.get(new URL(`data/${fil}`, url).href);
+        return r.ok() ? r.json().catch(() => null) : null;
+      };
+      const omrader = await hent('omrader.json');
+      krev(omrader?.kjort === meta.kjort && omrader.omrader.length > 0, 'data/omrader.json is missing, empty or from another run');
+      for (const { id } of d.steder) {
+        const profil = await hent(`profil/${id}.json`);
+        if (!krev(profil?.kjort === meta.kjort && profil.dager.length > 0, `data/profil/${id}.json is missing, empty or from another run`)) break;
+      }
+    }
+
     const onske = new URL(side.url()).searchParams.get('dag');
     const { dager, valgt, iDag } = dagValg(d.prognose.dager, na, onske);
-    lik(await side.locator('.dagvelger button .dv-tall').allTextContents(), dager.map((x) => String(Number(x.slice(8)))), 'days in the picker');
-    lik(await side.locator('.dagvelger button[aria-pressed="true"] .dv-tall').textContent(), String(Number(valgt.slice(8))), 'chosen day');
+    lik(await side.locator('.forside .dagvelger button .dv-tall').allTextContents(), dager.map((x) => String(Number(x.slice(8)))), 'days in the picker');
+    lik(await side.locator('.forside .dagvelger button[aria-pressed="true"] .dv-tall').textContent(), String(Number(valgt.slice(8))), 'chosen day');
 
     const l = lister(d, valgt, na);
     const s = svar(d, valgt, na);

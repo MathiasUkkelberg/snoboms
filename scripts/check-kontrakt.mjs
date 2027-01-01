@@ -20,7 +20,7 @@ const ajv = new Ajv({ allErrors: true, strict: false });
 ajv.addSchema(schema, 'k');
 const TYPER = { meta: 'Meta', prognose: 'Prognose', varsom: 'VarsomFil', obs: 'ObsFil', treff: 'Treff', celler: 'CellerMeta', omrader: 'OmraderFil', profil: 'Profil', steder: 'Sted' };
 /** What a pipeline run must write. A missing treff.json would otherwise pass unnoticed. */
-const UTDATA = ['meta.json', 'steder.json', 'prognose.json', 'varsom.json', 'treff.json', 'obs.json'];
+const UTDATA = ['meta.json', 'steder.json', 'prognose.json', 'varsom.json', 'treff.json', 'obs.json', 'omrader.json'];
 // A file of places is a list. contracts.ts has no root type for it, so it is read as Sted[].
 ajv.addSchema({ type: 'array', items: { $ref: 'k#/definitions/Sted' } }, 'stedliste');
 const validator = (type) => (type === 'Sted' ? ajv.getSchema('stedliste') : ajv.getSchema(`k#/definitions/${type}`));
@@ -157,6 +157,25 @@ function sjekkArkivCeller(full, dager) {
   if (i > -1) feil.push(`${navn}: byte ${i} is ${bytes[i]}, not a chance`);
 }
 
+/** omrader.json and profil/: the same run as the rest, and each profile is the place its file name says. */
+function sjekkTilleggene(mappe, navn) {
+  const finnes = (f) => existsSync(join(mappe, f));
+  if (!finnes('meta.json')) return;
+  const filer = [...(finnes('omrader.json') ? ['omrader.json'] : []), ...(finnes('profil') ? alleFiler(join(mappe, 'profil')).map((f) => `profil/${f}`) : [])];
+  for (const fil of filer) {
+    testet++;
+    try {
+      const innhold = les(join(mappe, fil));
+      const { kjort } = les(join(mappe, 'meta.json'));
+      if (innhold.kjort !== kjort) feil.push(`${navn}/${fil}: kjort ${innhold.kjort}, but meta.json says ${kjort}`);
+      if (fil.startsWith('profil/') && `profil/${innhold.id}.json` !== fil) feil.push(`${navn}/${fil}: holds the profile of "${innhold.id}"`);
+      if (fil.startsWith('profil/') && innhold.dager?.length !== 15) feil.push(`${navn}/${fil}: ${innhold.dager?.length} days, not 6 back, today and 8 ahead`);
+    } catch (e) {
+      feil.push(`${navn}/${fil}: ${e.message}`);
+    }
+  }
+}
+
 /** Validates every contract file under `mappe`. Returns the number of JSON files. */
 function sjekkMappe(mappe, navn) {
   if (!existsSync(mappe) || !statSync(mappe).isDirectory()) {
@@ -183,6 +202,7 @@ function sjekkMappe(mappe, navn) {
     }
   }
   sjekkCeller(mappe, navn);
+  sjekkTilleggene(mappe, navn);
   if (antall === 0) feil.push(`${navn}: no JSON files`);
   return antall;
 }
@@ -240,11 +260,20 @@ if (data || arkiv) {
   if (data) {
     sjekkMappe(data, 'data');
     for (const fil of UTDATA) if (!existsSync(join(data, fil))) feil.push(`data/${fil} is missing`);
+    // A pipeline run writes one snow profile per published place.
+    try {
+      for (const { id } of les(join(data, 'steder.json'))) {
+        testet++;
+        if (!existsSync(join(data, 'profil', `${id}.json`))) feil.push(`data/profil/${id}.json is missing`);
+      }
+    } catch (e) {
+      feil.push(`data/steder.json: ${e.message}`);
+    }
   }
   if (arkiv) sjekkArkiv(arkiv);
 } else {
   const fix = join(rot, 'tests/fixtures');
-  for (const fil of ['celler.json', 'obs.json']) {
+  for (const fil of ['celler.json', 'obs.json', 'omrader.json']) {
     if (!existsSync(join(fix, 'web/normal', fil))) feil.push(`web/normal/${fil} is missing, so nothing tests that format`);
   }
   for (const m of ['web/normal', 'web/sikkerhet', 'web/rart']) {

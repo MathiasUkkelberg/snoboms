@@ -2,7 +2,7 @@
 // page.route (test data can never be built into dist/), and the clock is fixed. Every test also fails if the page asks
 // another host for anything, asks for a data file the contract doesn't have, or logs an error.
 import { test as base, expect, type Page, type TestInfo } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Datasett, MetaData } from '../../scripts/lib/forventet.ts';
 import { navneunntak, samleTekst, sjekkTekster, type Tillatt } from '../../scripts/lib/ord.ts';
@@ -38,36 +38,50 @@ export function kunMobil(info: TestInfo): void {
 
 export const lesFil = <T>(sti: string): T => JSON.parse(readFileSync(`${FIXTURER}${sti}`, 'utf8')) as T;
 
+export interface OmradeData {
+  region: number; navn: string; antall: number; retning: string | null; besteDag: string | null;
+  dager: { dato: string; sjanse: number | null; nysno: number | null; vind: number | null; temp: number | null; regn: boolean | null; sprik: string | null }[];
+}
+export interface ProfilData { id: string; kjort: string; dager: { dato: string; prognose: boolean; lag: { type: string; cm: number }[] | null; spenn: number[] | null }[] }
+/** A data set with the files of Phase 2b beside it: the areas and the snow profiles. A set without them serves them empty. */
+export type Sett = Datasett & { omrader?: { kjort: string; omrader: OmradeData[] }; profiler?: Record<string, ProfilData> };
+
 /** A fixture set, freshly read, so a test may change it. */
-export function les(sett: string): Datasett {
+export function les(sett: string): Sett {
   const les1 = <T>(navn: string) => lesFil<T>(`${sett}/${navn}.json`);
-  return {
+  const ut: Sett = {
     meta: les1('meta'), steder: les1('steder'), prognose: les1('prognose'), varsom: les1('varsom'), treff: les1('treff'),
   };
+  if (existsSync(`${FIXTURER}${sett}/omrader.json`)) ut.omrader = les1('omrader');
+  if (existsSync(`${FIXTURER}${sett}/profil`)) {
+    ut.profiler = Object.fromEntries(readdirSync(`${FIXTURER}${sett}/profil`)
+      .map((f) => [f.replace(/\.json$/, ''), les1<ProfilData>(`profil/${f.replace(/\.json$/, '')}`)]));
+  }
+  return ut;
 }
 export const alderMeta = (navn: string): MetaData => lesFil<MetaData>(`sikkerhet/alder/${navn}.json`);
 
 /** Each region's fetch time follows meta's, as it does in real output. */
-export function medMeta(d: Datasett, meta: MetaData): Datasett {
+export function medMeta(d: Sett, meta: MetaData): Sett {
   const hentet = meta.kilder.find((k) => k.id === 'varsom')?.hentet ?? null;
   return { ...d, meta, varsom: { ...d.varsom, regioner: d.varsom.regioner.map((r) => ({ ...r, hentet })) } };
 }
 
 /** As if every source had been asked an hour before `na`: for tests of days and dates, where age is not the point. */
-export function hentetFor(d: Datasett, na: string): Datasett {
+export function hentetFor(d: Sett, na: string): Sett {
   const hentet = new Date(Date.parse(na) - 3_600_000).toISOString().replace('.000Z', 'Z');
   return medMeta(d, { ...d.meta, kilder: d.meta.kilder.map((k) => ({ ...k, hentet })) });
 }
 
 /** Only these places. */
-export function bare(d: Datasett, ...ider: string[]): Datasett {
+export function bare(d: Sett, ...ider: string[]): Sett {
   const steder = d.steder.filter((s) => ider.includes(s.id));
   if (steder.length !== ider.length) throw new Error(`not all of ${ider.join(', ')} are in the fixtures`);
   return { ...d, steder, prognose: { ...d.prognose, steder: Object.fromEntries(ider.map((id) => [id, d.prognose.steder[id]!])) } };
 }
 
 /** The same data, moved n days: every date and time, so New Year, 29 February and clock changes can be tried. */
-export function flytt(d: Datasett, n: number): Datasett {
+export function flytt(d: Sett, n: number): Sett {
   const ms = n * 86_400_000;
   const gaa = (v: unknown): unknown => {
     if (typeof v === 'string') {
@@ -79,7 +93,7 @@ export function flytt(d: Datasett, n: number): Datasett {
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, gaa(x)]));
     return v;
   };
-  return gaa(d) as Datasett;
+  return gaa(d) as Sett;
 }
 export const dagerFra = (fra: string, til: string): number => Math.round((Date.parse(`${til}T12:00:00Z`) - Date.parse(`${fra}T12:00:00Z`)) / 86_400_000);
 
@@ -98,10 +112,10 @@ export function ensartet(sjanse: number): Skann {
   return { ...s, dag: () => new Uint8Array(2 * s.antall).fill(sjanse, 0, s.antall) };
 }
 
-export interface Server { data: Datasett; svikt: null | 'nett' | '500' | 'soppel' | 'mangler'; kall: string[]; skann: Skann | null }
+export interface Server { data: Sett; svikt: null | 'nett' | '500' | 'soppel' | 'mangler'; kall: string[]; skann: Skann | null }
 
 /** Answers /snoboms/data/* from `data` and `skann`. Change `server.data`, `.skann` or `.svikt` between loads. */
-export async function server(page: Page, vakt: Vakt, data: Datasett): Promise<Server> {
+export async function server(page: Page, vakt: Vakt, data: Sett): Promise<Server> {
   const s: Server = { data, svikt: null, kall: [], skann: skannet() };
   // The recorded cells have their own small index; dist/ only holds the full one.
   const indeks = `celler-index.${s.skann!.versjon}.bin`;
@@ -112,7 +126,9 @@ export async function server(page: Page, vakt: Vakt, data: Datasett): Promise<Se
     s.kall.push(navn);
     const nokkel = /^(meta|steder|prognose|varsom|treff)\.json$/.exec(navn)?.[1] as keyof Datasett | undefined;
     const celledag = /^celler\/(\d{4}-\d{2}-\d{2})\.bin$/.exec(navn)?.[1];
-    if (!nokkel && !celledag && navn !== 'celler.json' && navn !== 'obs.json') {
+    const profilId = /^profil\/([^/]+)\.json$/.exec(navn)?.[1];
+    const sted = profilId === undefined ? undefined : s.data.steder.find?.((x) => x.id === decodeURIComponent(profilId));
+    if (!nokkel && !celledag && !sted && !['celler.json', 'obs.json', 'omrader.json'].includes(navn)) {
       vakt.ukjente.push(navn);
       return rute.fulfill({ status: 404, body: '' });
     }
@@ -124,6 +140,9 @@ export async function server(page: Page, vakt: Vakt, data: Datasett): Promise<Se
     if (nokkel) return json(s.data[nokkel]);
     const { kjort, kilder } = s.data.meta;
     if (navn === 'obs.json') return json({ ...lesFil<object>('normal/obs.json'), kjort });
+    // The same run as the rest: moved or aged data keep their areas and profiles, and a set without them has empty ones.
+    if (navn === 'omrader.json') return json({ omrader: s.data.omrader?.omrader ?? [], kjort });
+    if (sted) return json({ id: sted.id, dager: s.data.profiler?.[sted.id]?.dager ?? [], kjort });
     const { skann } = s;
     const dager = s.data.prognose.dager;
     if (!skann || (celledag && !dager.includes(celledag))) return rute.fulfill({ status: 404, body: '' });
@@ -161,7 +180,7 @@ export async function fargede(side: Page): Promise<{ antall: number; punkter: { 
 }
 
 /** Opens the front page with these data at this time. */
-export async function vis(page: Page, vakt: Vakt, data: Datasett, na: string, sti = './'): Promise<Server> {
+export async function vis(page: Page, vakt: Vakt, data: Sett, na: string, sti = './'): Promise<Server> {
   const s = await server(page, vakt, data);
   await page.clock.install({ time: new Date(na) });
   await page.goto(sti);
@@ -171,20 +190,48 @@ export async function vis(page: Page, vakt: Vakt, data: Datasett, na: string, st
   return s;
 }
 
+/** The front page's buttons for single days: "Helga" stands first when there is a weekend ahead. */
+export const dagknapper = (page: Page) => page.locator('.forside .dagvelger button:not(.dv-helg)');
+
+/** `dager`: the days the picker holds, in its order. The button must carry the date's own number. */
 export const velgDag = async (page: Page, dager: string[], dato: string): Promise<void> => {
-  await page.locator('.dagvelger button').nth(dager.indexOf(dato)).click();
-  await expect(page.locator('.dagvelger button').nth(dager.indexOf(dato))).toHaveAttribute('aria-pressed', 'true');
+  const knapp = dagknapper(page).nth(dager.indexOf(dato));
+  await expect(knapp.locator('.dv-tall')).toHaveText(String(Number(dato.slice(8))));
+  await knapp.click();
+  await expect(knapp).toHaveAttribute('aria-pressed', 'true');
 };
 
 export async function visBratte(page: Page): Promise<void> {
-  const bryter = page.getByRole('switch', { name: /^Vis bratte turer/ });
+  const bryter = page.getByRole('switch', { name: /^(Vis bratte turer|Show steep lines)/ });
   if (await bryter.count() && await bryter.getAttribute('aria-checked') !== 'true') await bryter.click();
 }
 
-/** Opens every card and waits until its long part is built: Varsom's texts only exist then. */
-export async function apneAlle(page: Page): Promise<void> {
-  await page.$$eval('article.kort details', (alle) => alle.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
-  await expect.poll(() => page.$$eval('article.kort details', (alle) => alle.filter((d) => !d.querySelector('.kort-inne h3')).length)).toBe(0);
+/** WebKit refuses more than 100 history.replaceState() in 10 s, which no reader does and a loop over every place does. */
+const roligere = async (page: Page): Promise<void> => {
+  if (page.context().browser()?.browserType().name() === 'webkit') await page.waitForTimeout(110);
+};
+/** Opens a place page the way a link does, and waits until its own files are in. */
+export async function apneSide(page: Page, sted: { id: string; navn: string }): Promise<void> {
+  await roligere(page);
+  await page.evaluate((id) => { location.hash = id; }, sted.id);
+  await expect(page.locator('#side-navn')).toHaveText(sted.navn);
+  await expect(page.locator('.stedet .profil-melding[role="status"]')).toHaveCount(0);
+  await expect(page.locator('.stedet .obs')).not.toContainText(/Henter observasjonene|Fetching observations/);
+}
+export async function lukkSide(page: Page): Promise<void> {
+  await roligere(page);
+  await page.locator('.side-tilbake').click();
+  await expect(page.locator('.stedet')).toHaveCount(0);
+  await expect(page.locator('.forside')).toBeVisible();
+}
+/** Every one of these place pages in turn. Fails on an empty list, so it can't pass by looking at nothing. */
+export async function sider(page: Page, steder: { id: string; navn: string }[], sjekk: (sted: { id: string; navn: string }) => Promise<void>): Promise<void> {
+  expect(steder.length, 'no place pages to look at').toBeGreaterThan(0);
+  for (const sted of steder) {
+    await apneSide(page, sted);
+    await sjekk(sted);
+    await lukkSide(page);
+  }
 }
 
 /** SAFETY rule 1 on what is on the page now. Official texts may only be quoted exactly as in varsom.json. */
@@ -233,6 +280,31 @@ export function kort(page: Page, del: '#lista' | 'urangert' | 'bratte'): Promise
       ned: t(':scope > p.liten'), skredproblem: k.querySelector(':scope > .skredproblem') !== null,
     };
   }));
+}
+/** The top of a place page: the danger and what stands with it. */
+export function lesSide(page: Page) {
+  return page.$eval('.stedet article.side', (k) => {
+    const t = (v: string) => k.querySelector(v)?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+    const fare = k.querySelector('.side-fare > .farefelt')!;
+    const deler = Array.from(k.children).map((x) => x.className);
+    return {
+      navn: t('#side-navn'), dag: t('.dagvelger [aria-pressed="true"] .dv-tall'),
+      tittel: (fare.querySelector('.fm-tittel')?.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/^Snøskredfare: /, ''),
+      fareStatus: fare.getAttribute('data-fare') ?? '',
+      rute: fare.querySelector('.fm-rute')?.getAttribute('class') ?? '',
+      ruteTekst: fare.querySelector('.fm-rute')?.textContent?.trim() ?? '',
+      vent: fare.querySelector('.vent strong')?.textContent?.trim() ?? null,
+      ventEtter: fare.querySelector('.vent span')?.textContent?.trim() ?? null,
+      fareTekst: fare.textContent?.replace(/\s+/g, ' ') ?? '',
+      ikke: t('.side-fare .kort-ikke'),
+      sjanse: t('.side-sjanse .sjanse-tall'),
+      skredproblem: k.querySelector('.side-fare .skredproblem') !== null,
+      fareForSjanse: deler.indexOf('side-fare') >= 0 && deler.indexOf('side-fare') < deler.indexOf('side-sjanse'),
+      // Anything of the snow that stands before the danger.
+      forFaren: deler.slice(0, deler.indexOf('side-fare')).filter((c) => /side-sjanse|beste|vaer|profil/.test(c)),
+      regel10: k.querySelector(':scope > [data-tekst="sikkerhet.fast"]') !== null,
+    };
+  });
 }
 export const ider = (liste: ({ id: string } | { sted: { id: string } })[]): string[] =>
   liste.map((x) => ('sted' in x ? x.sted.id : x.id));

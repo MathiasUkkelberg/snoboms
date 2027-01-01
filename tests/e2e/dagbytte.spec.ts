@@ -2,17 +2,17 @@
 // two clock changes. "Today" is the date in Oslo, never the first day in the data.
 import type { Page } from '@playwright/test';
 import { dagNavn, dagValg, svar, type Datasett } from '../../scripts/lib/forventet.ts';
-import { dagerFra, expect, flytt, hentetFor, kunMobil, les, ordtest, test, velgDag, vis } from './hjelp.ts';
+import { dagerFra, dagknapper, expect, flytt, hentetFor, kunMobil, les, lukkSide, ordtest, test, velgDag, vis } from './hjelp.ts';
 
 // The clock for the saved `normal` set, which was fetched at 15:45Z: after 15:00 in Norway.
 const NA = '2026-12-31T16:00:00Z';
-const valgtKnapp = (page: Page) => page.locator('.dagvelger button[aria-pressed="true"]');
+const valgtKnapp = (page: Page) => page.locator('.forside .dagvelger button[aria-pressed="true"]');
 const dagTall = (dato: string) => String(Number(dato.slice(8)));
 
 /** The picker shows exactly these days with this one chosen, and the sentence speaks of it. */
 async function sjekkDag(page: Page, d: Datasett, na: Date, onske: string | null = null): Promise<void> {
   const { iDag, dager, valgt } = dagValg(d.prognose.dager, na, onske);
-  await expect(page.locator('.dagvelger button .dv-tall')).toHaveText(dager.map(dagTall));
+  await expect(page.locator('.forside .dagvelger button .dv-tall')).toHaveText(dager.map(dagTall));
   await expect(valgtKnapp(page).locator('.dv-tall')).toHaveText(dagTall(valgt));
   const s = svar(d, valgt, na);
   if (s) await expect(page.locator('h1')).toHaveText(s.tekst);
@@ -41,7 +41,7 @@ test('the picker changes the day, the URL and the numbers, and a shared link kee
   const na = new Date(NA);
   await vis(page, vakt, d, NA);
   await sjekkDag(page, d, na);
-  await expect(page.locator('.dagvelger button')).toHaveCount(9);
+  await expect(dagknapper(page)).toHaveCount(9);
   for (const dato of [d.prognose.dager[3]!, d.prognose.dager[8]!, d.prognose.dager[1]!]) {
     await velgDag(page, d.prognose.dager, dato);
     await expect(page).toHaveURL(new RegExp(`\\?dag=${dato}`));
@@ -69,6 +69,12 @@ test('a tampered URL gives the default day and no trouble', async ({ page, vakt 
     let dialog = false;
     page.once('dialog', (x) => { dialog = true; void x.dismiss(); });
     await page.goto(`./${sti}`);
+    // A hash that names a place opens its page: the front page is behind it.
+    const id = new URL(page.url()).hash.slice(1);
+    if (d.steder.some((x) => x.id === id)) {
+      await expect(page.locator('#side-navn'), sti).toBeVisible();
+      await lukkSide(page);
+    }
     await expect(page.locator('.forside'), sti).toBeVisible();
     const onske = new URL(page.url()).searchParams.get('dag');
     await sjekkDag(page, d, new Date(NA), onske);
@@ -81,8 +87,8 @@ test('New Year: at 00:35 in Norway, 31 December is gone', async ({ page, vakt })
   const d = les('rart/nyttaar');
   const na = '2026-12-31T23:35:00Z';
   await vis(page, vakt, d, na, './?dag=2026-12-31');
-  await expect(page.locator('.dagvelger button')).toHaveCount(8);
-  await expect(page.locator('.dagvelger button').first()).toHaveAccessibleName('I dag 1');
+  await expect(dagknapper(page)).toHaveCount(8);
+  await expect(dagknapper(page).first()).toHaveAccessibleName('I dag 1');
   await sjekkDag(page, d, new Date(na), '2026-12-31');
 });
 
@@ -90,9 +96,9 @@ test('a tab left open over midnight drops yesterday', async ({ page, vakt }, inf
   kunMobil(info);
   const d = hentetFor(les('normal'), '2026-12-31T22:58:00Z');
   await vis(page, vakt, d, '2026-12-31T22:58:00Z');
-  await expect(page.locator('.dagvelger button')).toHaveCount(9);
+  await expect(dagknapper(page)).toHaveCount(9);
   await page.clock.fastForward('03:00');
-  await expect(page.locator('.dagvelger button')).toHaveCount(8);
+  await expect(dagknapper(page)).toHaveCount(8);
   await sjekkDag(page, d, new Date('2026-12-31T23:01:00Z'));
 });
 

@@ -16,6 +16,33 @@ mkdirSync(ut, { recursive: true });
 
 const json = (sti) => JSON.parse(readFileSync(join(rot, 'tests/fixtures/web', sti), 'utf8'));
 const les = (sett) => Object.fromEntries(['meta', 'steder', 'prognose', 'varsom', 'treff'].map((n) => [`${n}.json`, json(`${sett}/${n}.json`)]));
+/** The normal set with the areas, the observations and every place's snow profile, as a pipeline run writes them. */
+const normal2b = () => {
+  const d = les('normal');
+  return {
+    ...d, 'omrader.json': json('normal/omrader.json'), 'obs.json': json('normal/obs.json'),
+    ...Object.fromEntries(d['steder.json'].map((s) => [`profil/${s.id}.json`, json(`normal/profil/${s.id}.json`)])),
+  };
+};
+const modus = (navn) => async (side) => {
+  await side.locator('.forside .modus button', { hasText: navn }).click();
+  await side.locator('.forside .modus').evaluate((e) => e.scrollIntoView());
+};
+const sideKlar = async (side) => {
+  await side.locator('.stedet .profil-full').waitFor();
+  await side.waitForTimeout(500);
+};
+const varselet = async (side) => {
+  await sideKlar(side);
+  await side.locator('.side-fare summary').click();
+};
+const neste = async (side) => {
+  await side.locator('.neste .omrade').first().waitFor();
+  await side.locator('.neste').evaluate((e) => e.scrollIntoView());
+};
+const helga = async (side) => {
+  await side.locator('.forside .dagvelger .dv-helg').click();
+};
 /** Only these places. */
 const bare = (d, ...ider) => {
   d['steder.json'] = d['steder.json'].filter((s) => ider.includes(s.id));
@@ -63,6 +90,7 @@ const paaKart = async (side) => {
 };
 /** A tap on the wild reindeer cell in Romsdal that the review used, from a map opened on Storhesten (zoom 9). */
 const reinsdyr = async (side) => {
+  await side.locator('.side-tilbake').click();
   await paaKart(side);
   const symbol = side.locator('.kart .maplibregl-marker button[aria-pressed="true"]');
   const piksel = (lon, lat) => [(lon + 180) / 360 * 512 * 2 ** 9, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 512 * 2 ** 9];
@@ -130,20 +158,24 @@ const BILDER = live
     ]
   : [
       { navn: 'forside', data: () => les('normal'), na: NORMAL, ...ALLE },
-      { navn: 'forside-hele', data: () => les('normal'), na: NORMAL, ...TELEFON, hele: true },
+      { navn: 'forside-hele', data: normal2b, na: NORMAL, ...TELEFON, hele: true },
+      { navn: 'neste-dager', data: normal2b, na: NORMAL, gjor: neste, ...ALLE },
+      { navn: 'stedsside', data: normal2b, na: NORMAL, sti: '#kyrkjetaket', gjor: sideKlar, ...ALLE },
+      { navn: 'stedsside-hele', data: normal2b, na: NORMAL, sti: '#kyrkjetaket', gjor: sideKlar, ...TELEFONER, hele: true },
+      { navn: 'stedsside-varsel', data: normal2b, na: NORMAL, sti: '#kyrkjetaket', gjor: varselet, ...TELEFON, hele: true },
+      { navn: 'modus-blatur', data: normal2b, na: NORMAL, gjor: modus('Blåtur'), ...TELEFON },
+      { navn: 'modus-stormdag', data: normal2b, na: NORMAL, gjor: modus('Stormdag'), ...TELEFON },
+      { navn: 'helga', data: normal2b, na: NORMAL, gjor: helga, ...TELEFON, hele: true },
+      { navn: 'filter-tomt', data: normal2b, na: NORMAL, sti: '?kjoretid=1&type=heis', ...TELEFON },
+      { navn: 'engelsk', data: normal2b, na: NORMAL, sti: '?lang=en', ...TELEFON, hele: true },
+      { navn: 'engelsk-stedsside', data: normal2b, na: NORMAL, sti: '?lang=en#kyrkjetaket', gjor: sideKlar, ...TELEFON, hele: true },
+      { navn: 'stedsside-31t', data: normal2b, na: '2027-01-01T22:45:00Z', sti: '#kyrkjetaket', gjor: sideKlar, ...TELEFON, hele: true },
       { navn: 'faregrad-3', data: () => syntetisk('varslet-3-tur'), na: SYNT, ...ALLE },
       { navn: 'vent-nysno-og-vind', data: () => syntetisk('vent-nysno-og-vind-tur', 'b-region-tur', 'sverige-tur'), na: SYNT, ...TELEFON, hele: true },
       { navn: 'faregrad-4-og-mangler', data: () => syntetisk('ikke-vurdert-tur', 'varslet-4-tur', 'mangler-tur'), na: SYNT, ...TELEFON, hele: true },
       { navn: 'bratte', data: () => les('normal'), na: NORMAL, ...ALLE, gjor: bratte },
       { navn: 'gamle-data-13t', data: () => les('normal'), na: '2027-01-01T04:45:00Z', ...ALLE },
       { navn: 'skjult-31t', data: () => les('normal'), na: '2027-01-01T22:45:00Z', ...TELEFON },
-      {
-        navn: 'kort-apnet', data: () => les('normal'), na: NORMAL, ...TELEFON, hele: true,
-        gjor: async (side) => {
-          await side.locator('#lista article summary').first().click();
-          await side.locator('#lista article .kort-inne h3').first().waitFor();
-        },
-      },
       { navn: 'ingen-data', data: () => ({}), na: NORMAL, ...TELEFON },
       { navn: 'kart-syntetisk', data: medKart(), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...ALLE },
       { navn: 'kart-faregrader-syntetisk', data: medKart(FARER), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
@@ -167,12 +199,12 @@ try {
     for (const [bredde, hoyde] of b.storrelser) {
       for (const tema of b.temaer) {
         const kontekst = await nettleser.newContext({
-          locale: 'nb-NO', timezoneId: 'Europe/Oslo', viewport: { width: bredde, height: hoyde }, colorScheme: tema,
+          locale: 'nb-NO', timezoneId: 'Europe/Oslo', viewport: { width: bredde, height: hoyde }, colorScheme: tema, serviceWorkers: 'block',
         });
         const side = await kontekst.newPage();
         if (!live) await side.clock.install({ time: new Date(b.na) });
         await side.goto(`${t.url}${b.sti ?? ''}`, { waitUntil: 'networkidle' });
-        await side.locator(b.navn === 'ingen-data' ? '.feil' : '.forside').waitFor();
+        await side.locator(b.navn === 'ingen-data' ? '.feil' : b.sti?.includes('#') ? '.stedet' : '.forside').waitFor();
         await b.gjor?.(side);
         await side.screenshot({ path: join(ut, `${b.navn}-${bredde}-${tema === 'light' ? 'lys' : 'mork'}.png`), fullPage: b.hele ?? false });
         antall++;

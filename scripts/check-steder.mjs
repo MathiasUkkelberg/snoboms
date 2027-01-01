@@ -10,7 +10,15 @@ import { SCHEMAFIL } from './schema.mjs';
 const rot = fileURLToPath(new URL('..', import.meta.url));
 const i = process.argv.indexOf('--mappe');
 const mappe = i > -1 ? resolve(process.argv[i + 1]) : join(rot, 'data-static');
-const BAR = { turOgHeis: 12, regioner: 4 };
+// Phase 1: 12 tours and lifts in 4 regions. From phase 2.5 (2b, spec phase-2 §7): at least 80 approved places, 45 of them tours
+// or lift-served, and 3 in each of the areas below. 80–99 passes and says how far it is to PHASES' 100.
+const fase = Number(process.env.SNOBOMS_FASE ?? JSON.parse(readFileSync(join(rot, 'scripts/porter.json'), 'utf8')).fase);
+const BAR = fase >= 2.5 ? { turOgHeis: 45, regioner: 4, godkjent: 80, iHvertOmrade: 3, mal: 100 } : { turOgHeis: 12, regioner: 4 };
+/** Varsom's regions by number; Sweden is its own area. */
+const OMRADER = {
+  Trollheimen: 3022, Romsdal: 3023, Sunnmøre: 3024, Jotunheimen: 3028, Helgeland: 3018, 'Nord-Trøndelag': 3019,
+  'Sør-Trøndelag': 3020, 'Nord-Gudbrandsdalen': 3025, Sverige: null,
+};
 const UTEN_BROYTING = 'Vi har ikke funnet bekreftet brøyting.';
 
 const feil = [];
@@ -89,10 +97,21 @@ testet++;
 if (vist.length < BAR.turOgHeis || omrader.size < BAR.regioner) {
   feil.push(`the bar is ${BAR.turOgHeis} approved tur and heis places in ${BAR.regioner} regions, here ${vist.length} in ${omrader.size}`);
 }
+const godkjente = fakta.filter((f) => f.status === 'godkjent');
+if (BAR.godkjent) {
+  testet++;
+  if (godkjente.length < BAR.godkjent) feil.push(`the bar is ${BAR.godkjent} approved places, here ${godkjente.length}`);
+  for (const [navn, region] of Object.entries(OMRADER)) {
+    testet++;
+    const n = godkjente.filter((f) => (region === null ? f.land === 'SE' : rader.get(f.id)?.varsomRegion === region)).length;
+    if (n < BAR.iHvertOmrade) feil.push(`${navn}: ${n} approved places, the spread asks for ${BAR.iHvertOmrade}`);
+  }
+}
 
 console.log(`TESTET: ${testet}`);
 if (feil.length) {
   console.error(feil.slice(0, 60).join('\n'));
   process.exit(1);
 }
-console.log(`${fakta.length} places, ${fakta.filter((f) => f.status === 'godkjent').length} approved, ${vist.length} tur/heis in ${omrader.size} regions`);
+console.log(`${fakta.length} places, ${godkjente.length} approved, ${vist.length} tur/heis in ${omrader.size} regions`);
+if (BAR.mal && godkjente.length < BAR.mal) console.log(`${BAR.mal} not met: ${godkjente.length}`);

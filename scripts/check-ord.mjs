@@ -30,8 +30,14 @@ function strenger(verdi, hvor, nokkel = null, felt) {
 const nb = les('web/src/i18n/nb.json');
 if (nb['sikkerhet.fast'] !== FAST) feil.push('nb.json: sikkerhet.fast is not the SAFETY rule 10 line');
 if (nb['sikkerhet.nodnummer'] !== NODNUMMER) feil.push('nb.json: sikkerhet.nodnummer is not the line with 112');
+// Spec phase-2 §4: the site shows snow, it doesn't suggest where to go. Interface texts only: a source may use these words.
+const RAAD = ['anbefal', 'gå hit', 'recommend', 'go here'];
 for (const fil of finn('web/src/i18n').filter((f) => f.endsWith('.json'))) {
-  for (const [nokkel, verdi] of Object.entries(les(fil))) strenger(verdi, `${fil} ${nokkel}`, nokkel);
+  for (const [nokkel, verdi] of Object.entries(les(fil))) {
+    strenger(verdi, `${fil} ${nokkel}`, nokkel);
+    const funn = RAAD.filter((ord) => String(verdi).toLowerCase().includes(ord));
+    if (funn.length) feil.push(`${fil} ${nokkel}: ${funn.join(', ')} in "${String(verdi).slice(0, 80)}"`);
+  }
 }
 // Place texts and published data. varsom.json is the official text itself and is only quoted.
 const data = [...finn('data-static'), ...finn('dist/data')].filter((f) => f.endsWith('.json') && !f.endsWith('/varsom.json'));

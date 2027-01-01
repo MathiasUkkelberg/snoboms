@@ -2,7 +2,7 @@
 // axe finds nothing serious, and without data it says so.
 import AxeBuilder from '@axe-core/playwright';
 import { FAST, NODLINJE, NODNUMMER, OSM_LENKE } from '../../scripts/lib/forventet.ts';
-import { apneAlle, expect, les, ordtest, overflyt, server, test, velgDag, vis, visBratte } from './hjelp.ts';
+import { apneSide, expect, les, ordtest, overflyt, server, test, velgDag, vis, visBratte } from './hjelp.ts';
 
 const NA = '2026-12-31T15:45:00Z';
 
@@ -33,7 +33,6 @@ test('nothing sticks out, also with everything opened and text at 200 %', async 
   const data = les('normal');
   await vis(page, vakt, data, NA);
   await visBratte(page);
-  await apneAlle(page);
   expect(await overflyt(page)).toBeLessThanOrEqual(0);
   await ordtest(page, data);
   // 200 % text on a narrow phone.
@@ -43,6 +42,23 @@ test('nothing sticks out, also with everything opened and text at 200 %', async 
   expect(await overflyt(page)).toBeLessThanOrEqual(0);
 });
 
+test('nothing sticks out on a place page, also with the warning unfolded and text at 200 %', async ({ page, vakt }) => {
+  const data = les('normal');
+  await vis(page, vakt, data, NA);
+  await apneSide(page, data.steder.find((x) => x.type === 'tur')!);
+  if (await page.locator('.side-fare summary').count()) await page.locator('.side-fare summary').click();
+  expect(await overflyt(page)).toBeLessThanOrEqual(0);
+  await ordtest(page, data);
+  await page.addStyleTag({ content: 'html{font-size:200%}' });
+  for (const [width, height] of [[375, 667], [320, 640]] as const) {
+    await page.setViewportSize({ width, height });
+    const ute = await page.evaluate(() => Array.from(document.querySelectorAll('.stedet *'))
+      .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && !e.closest('.dagvelger, .sp, svg'))
+      .slice(0, 3).map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class')} in .${e.parentElement?.getAttribute('class')}`));
+    expect(await overflyt(page), `${width} px, 200 % text: ${ute.join(', ')}`).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const tema of ['light', 'dark'] as const) {
   test(`no serious accessibility problems, ${tema}`, async ({ page, vakt }) => {
     await page.emulateMedia({ colorScheme: tema });
@@ -50,11 +66,15 @@ for (const tema of ['light', 'dark'] as const) {
     await vis(page, vakt, data, NA);
     await visBratte(page);
     await velgDag(page, data.prognose.dager, data.prognose.dager[2]!);
-    await page.locator('article.kort summary').first().click();
-    await expect(page.locator('article.kort .kort-inne h3').first()).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);
+    const alvorlige = async () => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`);
+    };
+    expect(await alvorlige()).toEqual([]);
+    await apneSide(page, data.steder.find((x) => x.type === 'tur')!);
+    if (await page.locator('.side-fare summary').count()) await page.locator('.side-fare summary').click();
+    expect(await alvorlige(), 'the place page').toEqual([]);
   });
 }
 

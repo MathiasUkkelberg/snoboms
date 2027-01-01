@@ -18,6 +18,11 @@ async function apne(side: Page, vakt: Vakt, data: Datasett, endre?: (s: Server) 
   endre?.(s);
   await side.clock.install({ time: new Date(na) });
   await side.goto(sti);
+  // A link with #<id> opens that place's page. Closing it leaves the front page with the place chosen.
+  if (sti.includes('#')) {
+    await expect(side.locator('#side-navn')).toBeVisible();
+    await side.locator('.side-tilbake').click();
+  }
   await expect(side.locator('.forside')).toBeVisible();
   return s;
 }

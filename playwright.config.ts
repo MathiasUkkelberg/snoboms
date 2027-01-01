@@ -18,7 +18,9 @@ export default defineConfig({
   retries: 0,
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
-  use: { baseURL: url, locale: 'nb-NO', timezoneId: 'Europe/Oslo' },
+  // With the service worker on, WebKit answers from it and page.route never sees the request, so the fixtures would be
+  // passed by. frakoblet.spec.ts is the one that switches it on, against a server of its own.
+  use: { baseURL: url, locale: 'nb-NO', timezoneId: 'Europe/Oslo', serviceWorkers: 'block' },
   projects: nettlesere.flatMap((n) =>
     storrelser.map((v) => ({ name: `${n.navn}-${v.width}x${v.height}`, use: { ...n.enhet, viewport: v } })),
   ),

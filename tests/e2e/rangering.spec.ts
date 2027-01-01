@@ -1,6 +1,6 @@
 // The order of the list and the words of the front page sentence, against an independent copy of the rules.
 import { lister, svar, type Datasett } from '../../scripts/lib/forventet.ts';
-import { bare, expect, ider, kort, kunMobil, les, ordtest, overflyt, test, velgDag, vis, visBratte } from './hjelp.ts';
+import { bare, expect, ider, kort, kunMobil, les, lukkSide, ordtest, overflyt, sider, test, velgDag, vis, visBratte } from './hjelp.ts';
 
 const NA = '2026-12-31T12:00:00Z';
 
@@ -78,7 +78,10 @@ test('ties go to loose snow, then the name in Norwegian order, and names with æ
 
   await page.locator('h1 a').click();
   await expect(page).toHaveURL(/#dyp$/);
-  await expect(page.locator('article[id="dyp"] h2')).toBeInViewport();
+  await expect(page.locator('#side-navn')).toHaveText('Ålhøa');
+  await expect(page.locator('#side-navn')).toBeInViewport();
+  await lukkSide(page);
+  await expect(page.locator('article[id="dyp"] h2')).toBeVisible();
 });
 
 test('long names with æøå fit a narrow screen', async ({ page, vakt }) => {
@@ -89,6 +92,9 @@ test('long names with æøå fit a narrow screen', async ({ page, vakt }) => {
   expect(await overflyt(page)).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await overflyt(page)).toBeLessThanOrEqual(0);
+  await sider(page, d.steder, async (sted) => {
+    expect(await overflyt(page), `${sted.id}: the page of a long name`).toBeLessThanOrEqual(0);
+  });
 });
 
 test('a single place, 3 m of snow, no snow, bad snow everywhere and all missing', async ({ page, vakt }, info) => {
@@ -113,6 +119,11 @@ test('a single place, 3 m of snow, no snow, bad snow everywhere and all missing'
     if (sett === 'ingen-sno') await expect(page.locator('h1'), sett).toContainText('Ingen av turene ser bra ut');
     expect(await overflyt(page), sett).toBeLessThanOrEqual(0);
     await ordtest(page, s.data);
+    await sider(page, s.data.steder, async () => {
+      expect(await page.locator('main .stedet').innerText(), `${sett}: place page`).not.toMatch(/NaN|undefined|\bnull\b|Infinity|\[object/);
+      expect(await overflyt(page), `${sett}: place page`).toBeLessThanOrEqual(0);
+      await ordtest(page, s.data);
+    });
   }
 });
 

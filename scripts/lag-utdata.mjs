@@ -17,10 +17,13 @@ const r = spawnSync(py, ['-m', 'pipeline.kjor', '--ut', data, '--arkiv', arkiv, 
   { cwd: rot, env: miljo, encoding: 'utf8', timeout: 120_000 });
 
 const filer = [data, arkiv].filter((m) => existsSync(m)).flatMap((m) => alleFiler(m));
-// The pipeline leaves out the cells, with one line, when anything about them fails. Offline that must not pass.
+// The pipeline leaves out the cells, the areas or the profiles, with one line, when anything about them fails. Offline that
+// must not pass.
 const mangler = [
   ['celler.json', filer.includes('celler.json')],
   ['obs.json', filer.includes('obs.json')],
+  ['omrader.json', filer.includes('omrader.json')],
+  ['profil/', filer.some((f) => f.startsWith('profil/'))],
   ['the archived cells', filer.some((f) => /\.celler\.[0-9a-f]{8}\.bin$/.test(f))],
 ].filter(([, finnes]) => !finnes).map(([navn]) => navn);
 

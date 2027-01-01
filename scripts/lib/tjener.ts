@@ -14,8 +14,15 @@ const PAKKES = ['.html', '.js', '.mjs', '.css', '.json', '.svg'];
 
 export interface Tjener { url: string; sendt: { sti: string; byte: number }[]; lukk: () => Promise<void> }
 
+export interface TjenerValg {
+  /** A port to take again, so a server that was "gone" can come back at the same address. */
+  port?: number;
+  /** Path under /snoboms/ → content to send instead of the file in dist/. */
+  overstyr?: Record<string, string>;
+}
+
 /** `data`: file name under data/ → content (bytes are sent as they are). With null, data/ is read from dist/ like everything else. */
-export async function tjener(dist: string, data: Record<string, unknown> | null): Promise<Tjener> {
+export async function tjener(dist: string, data: Record<string, unknown> | null, valg: TjenerValg = {}): Promise<Tjener> {
   const rot = resolve(dist);
   const sendt: Tjener['sendt'] = [];
   const s: Server = createServer((req, res) => {
@@ -34,13 +41,15 @@ export async function tjener(dist: string, data: Record<string, unknown> | null)
       if (innhold instanceof Uint8Array) return svar(200, TYPER['.bin']!, Buffer.from(innhold), false);
       return svar(200, TYPER['.json']!, Buffer.from(JSON.stringify(innhold)), true);
     }
+    const egen = valg.overstyr?.[navn];
+    if (egen !== undefined) return svar(200, TYPER[extname(navn)]!, Buffer.from(egen), true);
     const fil = resolve(rot, navn);
     if (!fil.startsWith(rot + sep) || !existsSync(fil) || !statSync(fil).isFile()) return svar(404, 'text/plain', Buffer.from('no such file'), false);
     const type = TYPER[extname(fil)];
     if (!type) { createReadStream(fil).pipe(res); return; }
     svar(200, type, readFileSync(fil), PAKKES.includes(extname(fil)));
   });
-  await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  await new Promise<void>((ok) => s.listen(valg.port ?? 0, '127.0.0.1', ok));
   const adresse = s.address();
   if (adresse === null || typeof adresse === 'string') throw new Error('no port');
   return {

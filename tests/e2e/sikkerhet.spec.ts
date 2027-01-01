@@ -5,7 +5,8 @@ import {
   B_REGION, dagNavn, FAST, lister, merkeTittel, SVERIGE, VENT_TEKST, type Datasett, type Rad,
 } from '../../scripts/lib/forventet.ts';
 import {
-  alderMeta, apneAlle, bare, expect, ider, kort, kunMobil, les, medMeta, ordtest, test, velgDag, vis, visBratte, type Kort,
+  alderMeta, apneSide, bare, expect, ider, kort, kunMobil, les, lesSide, medMeta, ordtest, sider, test, velgDag, vis, visBratte, type Kort,
+  type OmradeData, type Sett,
 } from './hjelp.ts';
 
 // 12:00Z is 13:00 in Norway: today is the chosen day.
@@ -69,6 +70,38 @@ function sjekkKort(k: Kort, r: Rad, d: Datasett, iDag: string): void {
   }
 }
 
+/** The place page says the same about the danger as the card does, and nothing about the snow stands before it. */
+function sjekkStedside(k: Awaited<ReturnType<typeof lesSide>>, r: Rad, d: Datasett, dato: string): void {
+  const hvor = `page of ${r.sted.id} ${dato}`;
+  const { fare, vent } = r.dag;
+  const region = d.varsom.regioner.find((x) => x.id === r.sted.varsomRegion);
+  expect(k.dag, hvor).toBe(String(Number(dato.slice(8))));
+  expect(k.tittel, hvor).toBe(merkeTittel(fare, vent));
+  expect(k.fareStatus, hvor).toBe(fare.status);
+  if (fare.status === 'varslet' || fare.status === 'tendens') {
+    expect(k.rute, hvor).toContain(`fm-niva-${fare.niva}`);
+    expect(k.ruteTekst, hvor).toBe(String(fare.niva));
+  } else {
+    expect(k.rute, hvor).not.toMatch(/fm-niva/);
+    expect(k.rute, hvor).toContain(fare.status === 'mangler' ? 'fm-mangler' : 'fm-skravert');
+    expect(k.fareTekst, hvor).not.toMatch(/Faregrad \d|Liten|Moderat|Betydelig/);
+  }
+  if (fare.status === 'ikke-vurdert' && region?.type === 'B') expect(k.fareTekst, hvor).toContain(B_REGION);
+  expect(k.vent, hvor).toBe(vent ? VENT_TEKST[vent] : null);
+  if (vent && fare.status === 'utenfor-norge') expect(k.ventEtter, hvor).toBe(SVERIGE);
+  expect(k.fareForSjanse, `${hvor}: the danger stands before the chance`).toBe(true);
+  expect(k.forFaren, `${hvor}: snow before the danger`).toEqual([]);
+  expect(k.regel10, `${hvor}: rule 10`).toBe(true);
+  if (r.rang.rangert) {
+    expect(k.sjanse, hvor).toBe(`${r.dag.sjanse}%`);
+    expect(k.ikke, hvor).toBeNull();
+    if (r.sted.type === 'bratt') expect(k.skredproblem, `${hvor}: the avalanche problem, without opening`).toBe(true);
+  } else {
+    expect(k.sjanse, `${hvor}: no chance number for an unranked place`).toBeNull();
+    expect(k.ikke, hvor).toMatch(/^(Ikke |Bratte linjer rangeres ikke )/);
+  }
+}
+
 /** All three lists on screen for one day, in order, card by card. Collects the table cells seen. */
 async function sjekkSide(page: Parameters<typeof kort>[0], d: Datasett, dato: string, na: Date, celler: Set<string>): Promise<void> {
   const l = lister(d, dato, na);
@@ -93,33 +126,59 @@ test('every cell of the ranking table, on every day of the set', async ({ page, 
     await sjekkSide(page, d, dato, new Date(NA), celler);
   }
   expect(CELLER.filter((c) => !celler.has(c)), 'cells of the table that were never on screen').toEqual([]);
-  await apneAlle(page);
   await ordtest(page, d);
   // Rule 10 in every card.
   expect(await page.$$eval('article.kort', (alle) => alle.filter((k) => !k.querySelector('[data-tekst="sikkerhet.fast"]')).length)).toBe(0);
 });
 
-test('the warning in an opened card is the published one for that region and day', async ({ page, vakt }, info) => {
+test('every place page carries the same danger as the ranking table', async ({ page, vakt }, info) => {
   kunMobil(info);
+  test.setTimeout(240_000);
+  const d = les('sikkerhet');
+  await vis(page, vakt, d, NA);
+  const celler = new Set<string>();
+  // A day with warnings and one beyond them.
+  for (const dato of [d.prognose.dager[0]!, d.prognose.dager[5]!]) {
+    await velgDag(page, d.prognose.dager, dato);
+    const l = lister(d, dato, new Date(NA));
+    const rader = [l.turer, l.bratte].flatMap((g) => [...g.rangert, ...g.urangert]);
+    await sider(page, rader.map((r) => r.sted), async (sted) => {
+      const r = rader.find((x) => x.sted.id === sted.id)!;
+      sjekkStedside(await lesSide(page), r, d, dato);
+      celler.add(celle(r));
+    });
+    await apneSide(page, rader[0]!.sted);
+    await ordtest(page, d);
+    await page.locator('.side-tilbake').click();
+  }
+  expect(CELLER.filter((c) => !celler.has(c)), 'cells of the table that never had a page on screen').toEqual([]);
+});
+
+test('the warning on a place page is the published one for that region and day', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  test.setTimeout(180_000);
   const d = les('normal');
   await vis(page, vakt, d, '2026-12-31T16:00:00Z');
-  await visBratte(page);
   let varsler = 0;
   for (const dato of d.prognose.dager.slice(0, 3)) {
     await velgDag(page, d.prognose.dager, dato);
-    await apneAlle(page);
-    for (const sted of d.steder) {
-      const nb = d.varsom.regioner.find((r) => r.id === sted.varsomRegion)?.dager.find((x) => x.dato === dato)?.nb as
+    await sider(page, d.steder, async (sted) => {
+      const region = d.steder.find((x) => x.id === sted.id)!.varsomRegion;
+      const nb = d.varsom.regioner.find((r) => r.id === region)?.dager.find((x) => x.dato === dato)?.nb as
         { hovedbudskap: string; problemer: { type: string }[] } | null | undefined;
-      const k = page.locator(`article[id="${sted.id}"]`);
-      if (!nb) await expect(k.locator('.varsel-ingen')).toHaveCount(1);
+      const side = page.locator('.stedet article.side');
+      await expect(side.locator('[data-tekst="sikkerhet.fast"]').last()).toHaveText(FAST);
+      // Without a published text there is nothing to unfold: the badge says what we know.
+      if (!nb) await expect(side.locator('.side-fare details')).toHaveCount(0);
       else {
-        expect((await k.locator('.varsel-hoved').textContent())?.trim(), `${sted.id} ${dato}`).toBe(nb.hovedbudskap.trim());
-        await expect(k.locator('.varsel .problem')).toHaveCount(nb.problemer.length);
+        await side.locator('.side-fare summary').click();
+        await expect(side.locator('.side-fare .varsel-hoved')).toBeVisible();
+        expect((await side.locator('.varsel-hoved').textContent())?.trim(), `${sted.id} ${dato}`).toBe(nb.hovedbudskap.trim());
+        await expect(side.locator('.varsel .problem')).toHaveCount(nb.problemer.length);
+        await ordtest(page, d);
         varsler++;
       }
-    }
-    await ordtest(page, d);
+    });
   }
   expect(varsler, 'warnings compared').toBeGreaterThan(0);
 });
@@ -198,8 +257,17 @@ test('the front page sentence never stands without its danger', async ({ page, v
       await expect(page.locator('section.svar .sjanse'), sak.navn).toHaveCount(0);
     }
     await expect(page.locator('footer [data-tekst="sikkerhet.fast"]'), sak.navn).toHaveText(FAST);
-    await apneAlle(page);
     await ordtest(page, d);
+    // The same danger on the place's own page.
+    const sted = d.steder.find((x) => x.id === sak.id)!;
+    await apneSide(page, sted);
+    const side = await lesSide(page);
+    const dag = d.prognose.steder[sak.id]!.dager[0]!;
+    expect(side.tittel, sak.navn).toBe(merkeTittel(dag.fare, dag.vent));
+    expect(side.vent, sak.navn).toBe(dag.vent ? VENT_TEKST[dag.vent] : null);
+    if (sak.ingen) expect(side.sjanse, sak.navn).toBeNull();
+    await ordtest(page, d);
+    await page.locator('.side-tilbake').click();
   }
 });
 
@@ -238,4 +306,67 @@ test('an old warning never lifts a place', async ({ page, vakt }, info) => {
   const en = (await kort(page, '#lista')).find((k) => k.id === 'varslet-1-tur')!;
   expect(en.ned).toBe('Varselet er gammelt, derfor litt ned på lista.');
   expect(en.fareTekst).toContain('Kan være utdatert.');
+});
+
+// ── Days ahead: nothing is pointed out without its danger (spec phase-2 §6) ──
+
+/** The synthetic set with these places, and one area per region with the best day on `dato`. */
+function medOmrader(d: Sett, ider: string[], dato: string | null): Sett {
+  const omrader: OmradeData[] = ider.map((id) => {
+    const sted = d.steder.find((x) => x.id === id)!;
+    return {
+      region: sted.varsomRegion ?? 9001, navn: `Område ${id}`, antall: 3, retning: 'likt', besteDag: dato,
+      dager: d.prognose.dager.map((x) => ({ dato: x, sjanse: 70, nysno: 5, vind: 3, temp: -6, regn: false, sprik: 'enig' })),
+    };
+  });
+  for (const id of ider) Object.assign(d.prognose.steder[id]!, { besteDag: dato });
+  return { ...d, omrader: { kjort: d.meta.kjort, omrader } };
+}
+
+test('a best day is never pointed out at level 4–5 or without a warning, and always stands with its danger', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  test.setTimeout(120_000);
+  const saker = ['varslet-1-tur', 'varslet-3-tur', 'varslet-4-tur', 'varslet-5-tur', 'tendens-4-tur', 'mangler-tur', 'ikke-vurdert-tur', 'sverige-tur'];
+  const dager = les('sikkerhet').prognose.dager;
+  const dato = dager[1]!;
+  const d = medOmrader(les('sikkerhet'), saker, dato);
+  await vis(page, vakt, d, NA);
+  await expect(page.locator('.neste .omrade')).toHaveCount(saker.length);
+  const na = new Date(NA);
+  const rader = lister(d, dato, na).turer;
+  for (const id of saker) {
+    const sted = d.steder.find((x) => x.id === id)!;
+    const region = sted.varsomRegion ?? 9001;
+    const fare = d.prognose.steder[id]!.dager.find((x) => x.dato === dato)!.fare;
+    const omrade = page.locator(`.neste .omrade[data-region="${region}"]`);
+    const pekes = fare.status !== 'mangler' && (fare.niva ?? 0) < 4;
+    await expect(omrade.locator('.beste-dag'), `${id}: area`).toHaveCount(pekes ? 1 : 0);
+    // Never without a badge: for the day it points to, else for today.
+    const vist = pekes ? fare : d.prognose.steder[id]!.dager[0]!.fare;
+    await expect(omrade.locator('.farefelt .fm-tittel').first(), `${id}: area`).toContainText(merkeTittel(vist, null));
+    // The place page shows a best day only if the ranking ranks it.
+    await apneSide(page, sted);
+    const beste = page.locator('.stedet .beste');
+    const rangert = rader.rangert.some((r) => r.sted.id === id);
+    await expect(beste, `${id}: page`).toHaveCount(rangert ? 1 : 0);
+    if (rangert) await expect(beste.locator('.farefelt .fm-tittel'), `${id}: page`).toContainText(merkeTittel(fare, null));
+    await page.locator('.side-tilbake').click();
+  }
+  await ordtest(page, d);
+});
+
+test('rule 5 in an area stands before anything about its snow', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const dager = les('sikkerhet').prognose.dager;
+  const d = medOmrader(les('sikkerhet'), ['varslet-2-tur'], dager[1]!);
+  d.omrader!.omrader[0]!.dager[1]!.nysno = 40;
+  await vis(page, vakt, d, NA);
+  const omrade = page.locator('.neste .omrade');
+  await expect(omrade.locator('.vent strong').first()).toHaveText(VENT_TEKST['mye-nysno']!);
+  const forst = await omrade.evaluate((e) => {
+    const barn = Array.from(e.children);
+    return barn.findIndex((x) => x.classList.contains('farefelt')) < barn.findIndex((x) => x.classList.contains('omrade-retning'));
+  });
+  expect(forst).toBe(true);
+  await ordtest(page, d);
 });

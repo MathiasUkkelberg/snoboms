@@ -11,7 +11,11 @@ import { farget, les } from './hjelp.ts';
 
 const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
 const NA = '2026-12-31T16:00:00Z';
-const filer = (d: Datasett): Record<string, unknown> => Object.fromEntries(Object.entries(d).map(([k, v]) => [`${k}.json`, v]));
+const DATAFILER = ['meta', 'steder', 'prognose', 'varsom', 'treff', 'omrader'] as const;
+const filer = (d: Datasett): Record<string, unknown> => Object.fromEntries(DATAFILER.flatMap((k) => {
+  const v = (d as unknown as Record<string, unknown>)[k];
+  return v ? [[`${k}.json`, v]] : [];
+}));
 
 /** Slow 4G: 1.6 Mbit/s down, 750 kbit/s up, 150 ms round trip. Only Chromium can slow the network down. */
 async function treg(page: Page): Promise<void> {
@@ -22,8 +26,9 @@ async function treg(page: Page): Promise<void> {
 
 test('@liste readable within 2 s on slow 4G, at most 250 kB', async ({ page, browserName }, info) => {
   test.skip(!info.project.name.endsWith('-390x844'), 'a phone budget');
+  // With the areas, as on the site: the front page fetches them too.
   const d = alleSteder(les('normal'));
-  const t = await tjener(DIST, Object.fromEntries(Object.entries(d).map(([k, v]) => [`${k}.json`, v])));
+  const t = await tjener(DIST, filer(d));
   try {
     // WebKit still counts the bytes.
     if (browserName === 'chromium') await treg(page);
@@ -35,7 +40,7 @@ test('@liste readable within 2 s on slow 4G, at most 250 kB', async ({ page, bro
     await page.waitForLoadState('networkidle');
     const byte = t.sendt.reduce((sum, x) => sum + x.byte, 0);
     console.log(`${info.project.name}: ${d.steder.length} places, list after ${sekunder.toFixed(2)} s, ${(byte / 1000).toFixed(0)} kB in ${t.sendt.length} requests`);
-    for (const navn of ['meta', 'steder', 'prognose', 'varsom', 'treff']) expect(t.sendt.map((x) => x.sti)).toContain(`/snoboms/data/${navn}.json`);
+    for (const navn of DATAFILER) expect(t.sendt.map((x) => x.sti)).toContain(`/snoboms/data/${navn}.json`);
     expect(byte, 'first load, bytes over the wire').toBeLessThanOrEqual(250_000);
     if (browserName === 'chromium') expect(sekunder, 'seconds until the list can be read').toBeLessThanOrEqual(2);
   } finally {

@@ -27,7 +27,7 @@ const rapporter = join(rot, '.check/rapport');
 rmSync(rapporter, { recursive: true, force: true });
 mkdirSync(rapporter, { recursive: true });
 
-const miljo = { ...process.env, NO_COLOR: '1' };
+const miljo = { ...process.env, NO_COLOR: '1', SNOBOMS_FASE: String(fase) };
 for (const k of ['FORCE_COLOR', 'SNOBOMS_TEST', 'SNOBOMS_UT', 'SNOBOMS_DATA', 'SNOBOMS_BRUDD']) delete miljo[k];
 
 const kjor = (kommando, ekstra = {}) =>

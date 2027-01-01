@@ -1,6 +1,6 @@
 // Dark theme: really dark, readable, and the official danger still tells levels apart. Plus the keyboard.
 import AxeBuilder from '@axe-core/playwright';
-import { apneAlle, expect, kunMobil, les, test, vis, visBratte } from './hjelp.ts';
+import { apneSide, dagknapper, expect, kunMobil, les, test, vis, visBratte } from './hjelp.ts';
 
 const NA = '2026-12-31T16:00:00Z';
 
@@ -29,12 +29,20 @@ for (const tema of ['light', 'dark'] as const) {
     kunMobil(info);
     test.setTimeout(90_000);
     await page.emulateMedia({ colorScheme: tema });
-    await vis(page, vakt, les('sikkerhet'), NA);
+    const d = les('sikkerhet');
+    await vis(page, vakt, d, NA);
     await visBratte(page);
-    await apneAlle(page);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.help} (${v.nodes.length}, e.g. ${v.nodes[0]?.target.join(' ')})`)).toEqual([]);
+    const alvorlige = async () => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.id}: ${v.help} (${v.nodes.length}, e.g. ${v.nodes[0]?.target.join(' ')})`);
+    };
+    expect(await alvorlige()).toEqual([]);
+    for (const sak of ['varslet-1-bratt', 'varslet-3-tur', 'varslet-4-tur', 'tendens-5-tur', 'b-region-tur', 'sverige-tur', 'mangler-tur', 'vent-mye-nysno-tur']) {
+      await apneSide(page, d.steder.find((x) => x.id === sak)!);
+      expect(await alvorlige(), `page of ${sak}`).toEqual([]);
+      await page.locator('.side-tilbake').click();
+    }
     // Unassessed is never green: its square is the neutral hatching.
     for (const flate of await page.$$eval('.fm-skravert', (alle) => alle.map((e) => `${getComputedStyle(e).backgroundImage} ${getComputedStyle(e).backgroundColor}`))) {
       for (const [, r, g, b] of flate.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)) {
@@ -55,7 +63,7 @@ test('the keyboard reaches the list, the days, the switch and the cards', async 
     await page.keyboard.press('Enter');
     await expect(page.locator('#lista')).toBeFocused();
   }
-  const dag = page.locator('.dagvelger button').nth(2);
+  const dag = dagknapper(page).nth(2);
   await dag.focus();
   await page.keyboard.press('Enter');
   await expect(dag).toHaveAttribute('aria-pressed', 'true');
@@ -63,9 +71,12 @@ test('the keyboard reaches the list, the days, the switch and the cards', async 
   await bryter.focus();
   await page.keyboard.press('Space');
   await expect(bryter).toHaveAttribute('aria-checked', 'true');
-  const mer = page.locator('article.kort summary').first();
+  const mer = page.locator('article.kort a.kort-mer').first();
   await mer.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('article.kort details').first()).toHaveAttribute('open', '');
-  await expect(page.locator('article.kort .kort-inne h3').first()).toBeVisible();
+  await expect(page.locator('#side-navn')).toBeFocused();
+  // Closing puts the focus back where it came from.
+  await page.locator('.side-tilbake').focus();
+  await page.keyboard.press('Enter');
+  await expect(mer).toBeFocused();
 });

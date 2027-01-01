@@ -133,6 +133,19 @@ jobs:
           for f in meta steder prognose varsom treff; do krev "data/$f.json"; done
           # A scheduled run may build an older commit, from before obs.json existed.
           if [ -f pipeline/kilder/regobs.py ]; then krev data/obs.json; fi
+          # The areas and the snow profiles may be left out by the pipeline, which never stops a run for them. Whatever it
+          # wrote must be in the build, and what it left out is said here.
+          if [ -f pipeline/modell/omrader.py ]; then
+            if [ -f data/omrader.json ]; then krev data/omrader.json; else echo "::warning::no omrader.json in this run"; fi
+            if [ -d data/profil ]; then
+              for f in data/profil/*.json; do krev "$f"; done
+              for id in $(node -p 'JSON.parse(require("fs").readFileSync("data/steder.json")).map((s) => s.id).join(" ")'); do
+                krev "data/profil/$id.json"
+              done
+            else
+              echo "::warning::no snow profiles in this run"
+            fi
+          fi
           # The terrain scan may be left out. If it is there, it is there whole.
           if [ -f data/celler.json ]; then
             filer=$(node -p 'const m = JSON.parse(require("fs").readFileSync("data/celler.json"));

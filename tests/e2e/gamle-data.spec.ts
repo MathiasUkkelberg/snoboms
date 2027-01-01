@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { lister, NODLINJE, NODNUMMER, samletTrinn, svar, trinnFor, type Datasett } from '../../scripts/lib/forventet.ts';
 import {
-  alderMeta, apneAlle, expect, ider, kort, kunMobil, les, medMeta, ordtest, server, test, velgDag, vis, visBratte,
+  alderMeta, apneSide, dagknapper, expect, ider, kort, kunMobil, les, lesSide, medMeta, ordtest, server, test, velgDag, vis, visBratte,
 } from './hjelp.ts';
 
 // The alder/ files are made for 12:00Z. The `normal` set was fetched at 15:45Z, so it is read at 16:00Z.
@@ -11,6 +11,36 @@ const NA = '2026-12-31T12:00:00Z';
 const NA_NORMAL = '2026-12-31T16:00:00Z';
 /** The page's own notice. The map, beside the list on a wide screen, has one of its own. */
 const melding = (page: Page) => page.locator('.melding:not(.kart .melding)');
+
+/** SAFETY rule 6 on a place page: the notice, greyed and dated numbers, no best day, and an old warning says so. */
+async function sjekkSideAlder(page: Page, d: Datasett, na: Date, id: string): Promise<void> {
+  const samlet = samletTrinn(d.meta, na);
+  const varsom = trinnFor(d.meta, 'varsom', na);
+  const sted = d.steder.find((x) => x.id === id)!;
+  await apneSide(page, sted);
+  const side = page.locator('.stedet');
+  if (samlet === 'fersk') await expect(side.locator('.melding')).toHaveCount(0);
+  else await expect(side.locator('.melding')).toContainText(samlet === 'gammel' ? /^Gamle data, sist hentet/ : /Dataene er for gamle|Vi har ikke fått hentet ferske data/);
+  const les_ = await lesSide(page);
+  const fare = d.prognose.steder[id]!.dager.find((x) => x.dato === d.prognose.dager[0])!.fare;
+  const niva = ['varslet', 'tendens'].includes(fare.status);
+  const hentet = d.varsom.regioner.find((r) => r.id === sted.varsomRegion)?.hentet;
+  expect(les_.fareTekst.includes('Kan være utdatert.'), `${id}: the badge on the page`).toBe(varsom !== 'fersk' && (!!hentet || niva));
+  if (samlet === 'skjul') {
+    for (const tall of await side.locator('.sjanse').allInnerTexts()) expect(tall).toContain('Gammelt tall');
+    await expect(side.locator('article.side')).toHaveClass(/er-gammel/);
+    for (const tekst of await side.locator('.beste p').allInnerTexts()) expect(tekst).toBe('Dataene er for gamle til å peke ut en dag.');
+    await expect(side.locator('.beste .sjanse')).toHaveCount(0);
+    // A last known value written into a sentence is greyed like the others (the weather figures are the measure).
+    const graa = await side.locator('.verdier dd').first().evaluate((e) => getComputedStyle(e).color);
+    for (const p of await side.locator('.side-sjanse p', { hasText: '%' }).all()) {
+      const { farge, tekst } = await p.evaluate((e) => ({ farge: getComputedStyle(e).color, tekst: e.textContent ?? '' }));
+      if (!tekst.includes('Gammelt tall')) expect.soft(farge, `${id}: «${tekst}» on old data is not greyed`).toBe(graa);
+    }
+  }
+  await ordtest(page, d);
+  await page.locator('.side-tilbake').click();
+}
 
 /** Notice, sentence, order, greying and badges, all as the age of each source demands. */
 async function sjekkAlder(page: Page, d: Datasett, na: Date): Promise<void> {
@@ -63,9 +93,12 @@ for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-v
     if (navn === 'meta-bare-met-og-regobs-31t') expect(samletTrinn(d.meta, new Date(NA))).toBe('fersk');
     await sjekkAlder(page, d, new Date(NA));
     await ordtest(page, d);
+    if (samletTrinn(d.meta, new Date(NA)) === 'skjul') {
+      await expect(page.locator('.neste')).toContainText('Dataene er for gamle til å si noe om dagene framover.');
+    }
     await visBratte(page);
-    await apneAlle(page);
     await ordtest(page, d);
+    for (const id of ['varslet-2-tur', 'ikke-vurdert-heis', 'varslet-1-bratt']) await sjekkSideAlder(page, d, new Date(NA), id);
   });
 }
 
@@ -94,10 +127,9 @@ test('data from two days ago never pass as today’s', async ({ page, vakt }, in
   await vis(page, vakt, d, na.toISOString());
   await expect(page.locator('h1')).toHaveText('Dataene er for gamle. Vi peker ikke ut noe sted.');
   // Only days from today on can be picked, so no day-old warning stands under today.
-  await expect(page.locator('.dagvelger button')).toHaveCount(7);
-  await expect(page.locator('.dagvelger button').first()).toHaveAccessibleName('I dag 2');
+  await expect(dagknapper(page)).toHaveCount(7);
+  await expect(dagknapper(page).first()).toHaveAccessibleName('I dag 2');
   await velgDag(page, d.prognose.dager.slice(2), d.prognose.dager[2]!);
-  await apneAlle(page);
   for (const k of await kort(page, '#lista')) if (k.fareStatus === 'varslet') expect(k.fareTekst).toContain('Kan være utdatert.');
   await ordtest(page, d);
 });
@@ -136,10 +168,15 @@ test('a phone that goes offline in the middle', async ({ page, vakt, context }) 
   }).toPass();
   // Gone again: what is loaded keeps working.
   await context.setOffline(true);
+  s.svikt = 'nett';
   await velgDag(page, d.prognose.dager, d.prognose.dager[4]!);
   await visBratte(page);
-  await apneAlle(page);
   await expect(page.locator('h1')).toBeVisible();
+  // A place page opens without the network, and says what it could not fetch.
+  const sted = d.steder.find((x) => x.type === 'tur')!;
+  await page.evaluate((id) => { location.hash = id; }, sted.id);
+  await expect(page.locator('#side-navn')).toHaveText(sted.navn);
+  await expect(page.locator('.stedet .side-fare .farefelt')).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -182,9 +219,10 @@ test('strange content in the files can neither make a link to code nor look harm
   // A status the page has never heard of.
   for (const dag of d.prognose.steder[sted.id]!.dager) dag.fare = { ...dag.fare, status: 'ufarlig', niva: 1 };
   await vis(page, vakt, d, NA_NORMAL);
-  await apneAlle(page);
+  await apneSide(page, sted);
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
   await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
+  await page.locator('.side-tilbake').click();
   const k = (await kort(page, 'urangert')).find((x) => x.id === sted.id);
   expect(k?.tittel).toBe('Varselet kunne ikke hentes');
   expect(k?.sjanse).toBeNull();

@@ -1,5 +1,5 @@
 {
-  "fase": 2,
+  "fase": 2.5,
   "porter": [
     { "id": "build", "fra": 0, "kommando": ["{bin}/vite", "build"] },
     { "id": "tsc", "fra": 0, "teller": "tsc", "kommando": ["{bin}/tsc", "--noEmit", "-p", ".", "--listFiles"] },
@@ -20,6 +20,7 @@
     { "id": "check:steder", "fra": 1, "teller": "antall", "krever": ["scripts/check-steder.mjs"], "kommando": ["node", "scripts/check-steder.mjs"] },
     { "id": "check:kildebrudd", "fra": 1, "teller": "antall", "krever": ["scripts/check-kildebrudd.mjs"], "kommando": ["node", "scripts/check-kildebrudd.mjs"] },
     { "id": "check:kontrakt:utdata", "fra": 1, "teller": "antall", "trenger": "utdata", "kommando": ["node", "scripts/check-kontrakt.mjs", "--data", ".check/data", "--arkiv", ".check/arkiv/2026/2026-12-31.json"] },
+    { "id": "check:bestedag", "fra": 2.5, "teller": "antall", "trenger": "utdata", "krever": ["scripts/check-bestedag.mjs"], "kommando": ["node", "scripts/check-bestedag.mjs"] },
     { "id": "check:publisering:utdata", "fra": 1, "teller": "antall", "trenger": "utdata", "kommando": ["node", "scripts/check-publisering.mjs", "--nekt", ".check/data"] },
     { "id": "budsjett:liste", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/budsjett.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/budsjett.spec.ts", "--grep", "@liste", "--workers=1", "--reporter=line,json"] },
     { "id": "e2e:rangering", "fra": 1, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/rangering.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/rangering.spec.ts", "--reporter=line,json"] },
