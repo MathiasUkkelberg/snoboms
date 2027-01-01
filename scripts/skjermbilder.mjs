@@ -89,6 +89,10 @@ const treffFull = () => {
 };
 
 const NORMAL = '2026-12-31T16:00:00Z';
+/** Today's button: after 17:00 the page starts on tomorrow. */
+const iDag = (del) => async (side) => {
+  await side.locator(`${del} .dagvelger button`, { hasText: 'I dag' }).click();
+};
 /** The normal set over the full-size scan. `farer` gives the regions these warnings in turn. */
 const medKart = (farer, skann = true) => () => {
   const d = les('normal');
@@ -180,6 +184,7 @@ const bratte = async (side) => {
 const STORRELSER = [[375, 667], [390, 844], [1440, 900]];
 const ALLE = { storrelser: STORRELSER, temaer: ['light', 'dark'] };
 const TELEFON = { storrelser: [[390, 844]], temaer: ['light', 'dark'] };
+const SMAL = { storrelser: [[320, 640]], temaer: ['light', 'dark'] };
 const TELEFONER = { storrelser: [[375, 667], [390, 844]], temaer: ['light', 'dark'] };
 
 const BILDER = live
@@ -227,6 +232,16 @@ const BILDER = live
       { navn: 'alle-kart-13t', data: fullt(), na: '2027-01-01T04:45:00Z', gjor: paaKart, ...TELEFONER },
       { navn: 'alle-trykk-reinsdyr', data: fullt(), na: NORMAL, sti: '#storhesten', gjor: reinsdyr, ...TELEFONER },
       { navn: 'alle-trykk-reinsdyr-13t', data: fullt(), na: '2027-01-01T04:45:00Z', sti: '#storhesten', gjor: reinsdyr, ...TELEFONER },
+      { navn: 'om', data: () => les('normal'), na: NORMAL, sti: '#om', ...TELEFON, hele: true },
+      { navn: 'om-engelsk', data: () => les('normal'), na: NORMAL, sti: '?lang=en#om', ...TELEFON, hele: true },
+      { navn: 'gammelt-varsel-31t-syntetisk', data: () => syntetisk('tendens-1-tur', 'varslet-3-tur'), na: '2027-01-01T22:45:00Z', gjor: iDag('.forside'), ...TELEFON, hele: true },
+      { navn: 'gammelt-varsel-31t-stedsside-syntetisk', data: () => syntetisk('tendens-1-tur'), na: '2027-01-01T22:45:00Z', sti: '#tendens-1-tur', gjor: iDag('.stedet'), ...TELEFON },
+      { navn: 'alle-kart-31t', data: fullt(), na: '2027-01-01T22:45:00Z', gjor: paaKart, ...TELEFONER },
+      { navn: 'alle-kart-320', data: fullt(), na: NORMAL, gjor: paaKart, ...SMAL },
+      { navn: 'alle-kart-320-13t', data: fullt(), na: '2027-01-01T04:45:00Z', gjor: paaKart, ...SMAL },
+      { navn: 'alle-kart-320-31t', data: fullt(), na: '2027-01-01T22:45:00Z', gjor: paaKart, ...SMAL },
+      { navn: 'forside-320', data: () => les('normal'), na: NORMAL, ...SMAL },
+      { navn: 'helga-320', data: normal2b, na: NORMAL, gjor: helga, ...SMAL },
       { navn: 'kart-ikke-klar', data: medKart(null, false), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
     ];
 
@@ -246,7 +261,7 @@ try {
         const side = await kontekst.newPage();
         if (!live) await side.clock.install({ time: new Date(b.na) });
         await side.goto(`${t.url}${b.sti ?? ''}`, { waitUntil: 'networkidle' });
-        const klar = b.navn === 'ingen-data' ? '.feil' : b.sti?.includes('#treffer-vi') ? '.tekstside .tv' : b.sti?.includes('#') ? '.stedet' : '.forside';
+        const klar = b.navn === 'ingen-data' ? '.feil' : b.sti?.endsWith('#om') ? '.tekstside .om' : b.sti?.includes('#treffer-vi') ? '.tekstside .tv' : b.sti?.includes('#') ? '.stedet' : '.forside';
         await side.locator(klar).waitFor();
         await b.gjor?.(side);
         await side.screenshot({ path: join(ut, `${b.navn}-${bredde}-${tema === 'light' ? 'lys' : 'mork'}.png`), fullPage: b.hele ?? false });
