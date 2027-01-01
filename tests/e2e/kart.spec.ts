@@ -342,6 +342,11 @@ test.describe('the map with every place and every region, on a phone', () => {
           gammelt: document.querySelector('.kart-stripe')!.textContent!.match(/Gammelt varsel/g)?.length ?? 0,
         };
       });
+      console.log(`MAAL ${info.project.name} ${hva} ${alder} ${JSON.stringify(malt)} ${await page.evaluate(() => JSON.stringify({
+        fonts: [document.fonts.status, ...Array.from(document.fonts, (f) => `${f.family} ${f.weight} ${f.status}`)],
+        ramme: [document.querySelector('.kart-ramme')!.clientWidth, document.querySelector('.kart-ramme')!.clientHeight],
+        linjer: Array.from(document.querySelectorAll('.kart-stripe *'), (e) => { const r = e.getBoundingClientRect(); return [String(e.getAttribute('class')), Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }),
+      }))}`);
       expect.soft(malt.andel, 'how far down the strip reaches, as a share of the map').toBeLessThanOrEqual(grense);
       expect(malt.symboler, 'place symbols on the map').toBe(data.steder.filter((s) => bratte || s.type !== 'bratt').length);
       expect.soft(malt.under, 'place symbols that start under the strip').toEqual([]);

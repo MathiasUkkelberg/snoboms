@@ -1,5 +1,4 @@
-# Can a GitHub runner fetch and understand a sample from every source? Manual, read-only.
-# The log and sonde.json hold verdicts and timings, never raw answers.
+# Temporary probe on a throwaway branch: the map gate on a Linux runner, with full output. Deploys nothing.
 name: sonde
 
 on:
@@ -8,38 +7,22 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: sonde
-  cancel-in-progress: false
-
 jobs:
   sonde:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/setup-node@v7
         with:
-          python-version: '3.13'
-          cache: pip
-          cache-dependency-path: requirements*.txt
-      # dev requirements: the DEM probe needs rasterio
-      - run: pip install -r requirements-dev.txt
-      - run: python -m pipeline.kilder.sonde --ut sonde.json
-      # Phase 2: how long a run with the terrain cells takes here. Cold (no cache), then warm, both with the scheduled
-      # budgets. Nothing is published; the log holds seconds, calls and MB per source. Over 12 min warm: stop and replan.
-      - name: The pipeline, cold and then warm
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx vite build
+      - name: The whole map gate
         if: always()
-        shell: bash
-        run: |
-          for gang in cold warm; do
-            start=$SECONDS
-            python -m pipeline.kjor --ut "$RUNNER_TEMP/$gang" --cache "$RUNNER_TEMP/cache"
-            echo "$gang run: $((SECONDS - start)) s, cells: $([ -f "$RUNNER_TEMP/$gang/celler.json" ] && echo yes || echo no)" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-      - uses: actions/upload-artifact@v7.0.2
+        run: npx playwright test tests/e2e/kart.spec.ts --reporter=line
+      - name: The failing test alone, ten times
         if: always()
-        with:
-          name: sonde
-          path: sonde.json
-          if-no-files-found: error
+        run: npx playwright test tests/e2e/kart.spec.ts -g "badges. three statuses, 13 h old, at most 25" --project=chromium-375x667 --repeat-each=10 --reporter=line
