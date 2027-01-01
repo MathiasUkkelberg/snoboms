@@ -8,9 +8,10 @@ import pytest
 from jsonschema import Draft7Validator
 
 from pipeline import kjor as pipeline
-from pipeline.modell import lag_omrader, lag_profil, lag_sted, les_modell, modus
+from pipeline.modell import lag_omrader, lag_profil, lag_sted, les_modell, modus, normal_for
 from pipeline.modell.bestedag import beste_dag
 from pipeline.modell.fare import kan_vaere_best
+from pipeline.modell.tilpasning import sesongdag
 from pipeline.modell.usikkerhet import ENIG, MYE, UKJENT, trekk
 
 ROT = Path(__file__).resolve().parents[2]
@@ -53,10 +54,15 @@ def sted(fare=None, sted_=STED, **endret):
     return gyldig(lag_sted(sted_, lag_inn(**endret), DAGER, fare or [FARE] * 9, MODELL)[0], "StedPrognose")
 
 
+def vis(raa, dag, sprik, dato=None):
+    """The shown number of a raw chance on lead day `dag`, today being 31 December unless a date is given."""
+    return int(trekk([raa], dag, sprik, [dato or DAGER[dag]], MODELL)[0])
+
+
 # ───────── best day ─────────
 
 def best(raa, sprik=ENIG, kan=ALLE, modell=MODELL):
-    return beste_dag(np.array(raa, dtype=float) / 100, kan, np.broadcast_to(sprik, 9), modell)
+    return beste_dag(np.array(raa, dtype=float) / 100, kan, np.broadcast_to(sprik, 9), DAGER, modell)
 
 
 @pytest.mark.parametrize("raa", [5, 20, 50, 80])
@@ -67,7 +73,7 @@ def test_jevn_serie_har_ingen_beste_dag(raa, sprik):
 
 def test_trekket_mot_normalen_lager_ingen_beste_dag():
     """The trap: a steady raw 20 % is shown as more and more, and would look best on day 8."""
-    vist = trekk(np.full(9, .2), np.arange(9), np.full(9, ENIG), MODELL)
+    vist = trekk(np.full(9, .2), np.arange(9), np.full(9, ENIG), DAGER, MODELL)
     assert vist[8] - np.median(vist) >= 8 and best(vist) is not None and best([20] * 9) is None
 
 
@@ -137,13 +143,13 @@ def test_blatur_null_naar_ett_vilkaar_ryker(endret):
 
 
 def test_blatur_ser_paa_raa_sjanse_ikke_den_viste():
-    """Raw 30 % is shown as 45 % or more on day 8. The snow is no better for that."""
-    vist = int(trekk(.30, 8, MYE, MODELL))
+    """In April raw 30 % is shown as 45 % or more on day 8. The snow is no better for that."""
+    vist = vis(.30, 8, MYE, "2027-04-15")
     assert vist >= 45 and modus.blatur(.30, vist, 0, 0, -5) == 0
 
 
 def test_blatur_mer_usikkert_gir_mindre_for_snoeen():
-    assert modus.blatur(.9, int(trekk(.9, 6, MYE, MODELL)), 20, 3, -5) < modus.blatur(.75, int(trekk(.75, 1, ENIG, MODELL)), 20, 3, -5)
+    assert modus.blatur(.9, vis(.9, 6, MYE), 20, 3, -5) < modus.blatur(.75, vis(.75, 1, ENIG), 20, 3, -5)
 
 
 @pytest.mark.parametrize("felt", ["sky", "vindTopp", "temp"])
@@ -469,22 +475,27 @@ def omrader(rader):
 
 
 def raa_rad(raa, sprik="enig", fare=None, **felt):
-    """A place with a given raw chance per day (whole %), shown chance pulled as usual."""
-    x, y = MODELL["kal"]["x"], MODELL["kal"]["y"]
-    score = [None if r is None else float(np.interp(r / 100, np.maximum.accumulate(np.array(y) + np.arange(len(y)) * 1e-9), x)) for r in raa]
+    """A place with a given raw chance per day (whole %), shown chance pulled as usual. The score is found by going backwards: season term
+    first, with the day's own date, then the calibration."""
+    x, y, s = MODELL["kal"]["x"], MODELL["kal"]["y"], MODELL["sesong"]
+
+    def score_for(r, dato):
+        logit = (np.log(r / (100 - r)) - s["m"] - s["d"] * (sesongdag(dato) - 100) / 50) / s["k"]
+        return float(np.interp(1 / (1 + np.exp(-logit)), np.maximum.accumulate(np.array(y) + np.arange(len(y)) * 1e-9), x))
+    score = [None if r is None else score_for(r, dato) for r, dato in zip(raa, DAGER)]
     klasse = {"enig": 0, "litt": 1, "mye": 2}[sprik]
-    dager = [{"dato": DAGER[i], "fare": (fare or [FARE] * 9)[i], "sjanse": None if r is None else int(trekk(r / 100, i, klasse, MODELL)),
+    dager = [{"dato": DAGER[i], "fare": (fare or [FARE] * 9)[i], "sjanse": None if r is None else vis(r / 100, i, klasse),
               "nysnoDag": 0.0, "vind": 3.0, "temp": -5.0, "vent": None, "sprik": sprik, **felt} for i, r in enumerate(raa)]
     return {"region": 3022, "navn": "X", "prognose": {"dager": dager}, "score": score}
 
 
-@pytest.mark.parametrize("raa", [25, 54, 80])
+@pytest.mark.parametrize("raa", [25, 40, 54, 80])
 @pytest.mark.parametrize("sprik", ["enig", "mye"])
 def test_omrade_med_jevn_raa_serie_er_likt(raa, sprik):
     o = omrader([raa_rad([raa] * 9, sprik)] * 3)[0]
     assert o["retning"] == "likt" and o["besteDag"] is None
     vist = [d["sjanse"] for d in o["dager"]]
-    assert raa == 54 or abs(np.mean(vist[3:7]) - np.mean(vist[:2])) > 2                     # the shown numbers do move
+    assert abs(raa - 100 * normal_for(DAGER[4], MODELL)) < 2 or abs(np.mean(vist[3:7]) - np.mean(vist[:2])) > 2                     # the shown numbers do move
 
 
 def test_omrade_retning():

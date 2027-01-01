@@ -36,6 +36,7 @@ def test_params_json_er_det_tilpass_gir(modell):
     levert = les_modell()
     assert levert.keys() == modell.keys() and levert["antatt"] == modell["antatt"]
     assert levert["params"] == pytest.approx(modell["params"], abs=2e-4) and levert["normal"] == pytest.approx(modell["normal"])
+    assert levert["sesong"].keys() == {"m", "k", "d"} and levert["sesong"] == pytest.approx(modell["sesong"], abs=5e-3)
     x = np.linspace(0, 100, 1001)
     avvik = np.abs(np.interp(x, **{"xp": levert["kal"]["x"], "fp": levert["kal"]["y"]}) - np.interp(x, modell["kal"]["x"], modell["kal"]["y"]))
     assert avvik.max() < 0.02

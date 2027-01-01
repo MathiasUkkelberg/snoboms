@@ -1,4 +1,6 @@
-"""The rewrite against the frozen prototype: 95 places × 9 days, with the prototype's own parameters and calibration."""
+"""The rewrite against the frozen prototype: 95 places × 9 days, with the prototype's own parameters and calibration.
+
+The score, and the chance BEFORE the season term: the prototype has no season term (ops/specs/phase-3.md, WP1)."""
 import datetime as dt
 import gzip
 import json

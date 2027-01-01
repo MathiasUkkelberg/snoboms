@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from jsonschema import Draft7Validator
 
-from pipeline.modell import lag_sted, les_modell, sjanse_raa, usikkerhet
+from pipeline.modell import lag_sted, les_modell, normal_for, sjanse_raa, usikkerhet
 from pipeline.modell.grunner import _mer_enn_salen
 
 SKJEMA = json.loads((Path(__file__).parents[2] / "schema/kontrakt.schema.json").read_text())
@@ -69,7 +69,7 @@ def test_en_god_dag():
 
 def test_sjanse_paa_dag_0_er_modellens_raa_sjanse():
     inn = lag_inn(rr=SNO)
-    rad = {k: inn[k][:T + 1] for k in ("rr", "tm", "sd")} | {"vind": inn["nve_vind"][:T + 1], "z_celle": 1000, "z": 1000}
+    rad = {k: inn[k][:T + 1] for k in ("rr", "tm", "sd")} | {"vind": inn["nve_vind"][:T + 1], "z_celle": 1000, "z": 1000, "dato": DAGER[0]}
     assert kjor(rr=SNO)[0]["dager"][0]["sjanse"] == round(100 * sjanse_raa([rad], MODELL)[0])
 
 
@@ -349,7 +349,8 @@ def dagklasse(t850, ws850, tpg5, tpg10):
 
 
 def trekk(raa, dag, sprik, modell=MODELL):
-    return int(usikkerhet.trekk(raa, dag, usikkerhet.UKJENT if sprik is None else usikkerhet.KLASSER.index(sprik), modell))
+    """One date for all lead days, so that only the lead day and the spread differ."""
+    return int(usikkerhet.trekk([raa], dag, usikkerhet.UKJENT if sprik is None else usikkerhet.KLASSER.index(sprik), DAGER[:1], modell)[0])
 
 
 @pytest.mark.parametrize("t850,ws850,tpg5,tpg10,ventet", [
@@ -372,16 +373,25 @@ def test_sprik_husker():
 
 
 def test_trekk_uten_sjanse_gir_mangler():
-    assert usikkerhet.trekk([[np.nan, 0.9, np.nan]], np.arange(3), np.array([[0, 0, -1]]), MODELL).tolist()[0][::2] == [-1, -1]
+    assert usikkerhet.trekk([[np.nan, 0.9, np.nan]], np.arange(3), np.array([[0, 0, -1]]), DAGER[:3], MODELL).tolist()[0][::2] == [-1, -1]
 
 
-def test_vill_90_paa_dag_6_slaar_ikke_70_i_morgen():
-    assert trekk(0.90, 6, "mye", MODELL) < trekk(0.70, 1, "enig", MODELL)
-    assert trekk(0.90, 6, "mye", MODELL) < trekk(0.75, 1, "enig", MODELL)
+BRYTER = pytest.mark.xfail(strict=True, reason="normal passes 60 % in the spring and lifts the shaky day. Open, for the advisor: phase-3 §3 allows no tuning")
+
+
+@pytest.mark.parametrize("i_dag,trygg", [
+    ("2026-12-01", .70), ("2026-12-31", .70), ("2027-02-10", .70), ("2026-12-01", .75), ("2026-12-31", .75), ("2027-02-10", .75), ("2027-03-15", .75),
+    pytest.param("2027-03-15", .70, marks=BRYTER), pytest.param("2027-04-15", .75, marks=BRYTER), pytest.param("2027-05-20", .75, marks=BRYTER)])
+def test_vill_90_paa_dag_6_slaar_ikke_trygg_i_morgen(i_dag, trygg):
+    """Holds all winter, NOT in the spring: with the season term a shaky 90 % ties a sure 70 % from 18 February and a sure 75 % from 21 March."""
+    def vist(raa, dag, sprik):
+        dato = dt.date.fromisoformat(i_dag) + dt.timedelta(dag)
+        return int(usikkerhet.trekk([raa], dag, usikkerhet.KLASSER.index(sprik), [dato], MODELL)[0])
+    assert vist(.90, 6, "mye") < vist(trygg, 1, "enig")
 
 
 def test_trekk_mot_normalen():
-    n = 100 * MODELL["normal"]
+    n = 100 * normal_for(DAGER[0], MODELL)
     assert trekk(0.90, 0, "mye", MODELL) == trekk(0.90, 0, None, MODELL) == 90          # today isn't pulled
     for raa in (0.05, 0.90):
         for sprik in ("enig", "litt", "mye", None):

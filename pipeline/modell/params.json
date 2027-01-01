@@ -1,5 +1,5 @@
 {
- "versjon": "1-1901cb56",
+ "versjon": "1-b7e6891b",
  "params": {
   "lapse": -0.006,
   "t_snow": 0.003,
@@ -97,6 +97,11 @@
   ]
  },
  "normal": 0.5382,
+ "sesong": {
+  "m": -0.1388,
+  "k": 1.1442,
+  "d": 0.5475
+ },
  "antatt": {
   "merknad": "Antatt, ikke testet: vekter for trekk mot normalen, og grenser for sprik mellom prognoser (phase-1 §4).",
   "w_dag": [

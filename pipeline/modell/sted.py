@@ -124,5 +124,5 @@ def lag_sted(sted, inn, dager, fare, modell):
         if i_skogen is not None:                           # like `vent`, also on days without a chance
             ut[-1]["ventSkog"] = VENT[i_skogen["vent"][0, d]]
         arkiv.append(_tall(score[d], 1))
-    best = beste_dag(r["raa"][0], [kan_vaere_best(f) and not s for f, s in zip(fare, stengt)], r["sprik"][0], modell)
+    best = beste_dag(r["raa"][0], [kan_vaere_best(f) and not s for f, s in zip(fare, stengt)], r["sprik"][0], dager, modell)
     return {"hoyde": _tall(h), "dager": ut, "besteDag": None if best is None else dager[best]}, arkiv

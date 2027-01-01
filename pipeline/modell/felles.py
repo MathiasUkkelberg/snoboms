@@ -10,7 +10,7 @@ import numpy as np
 from . import grunner
 from .fare import vent_kode
 from .kjerne import kjor, nedbor, poeng, start_etter_hull, vindserie
-from .tilpasning import kalibrer
+from .tilpasning import sjanse_av
 from .usikkerhet import dagklasse, naermest_50, sprik_serie, trekk
 
 SERIER = ("rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks")
@@ -66,7 +66,7 @@ def regn_ut(inn, dager, modell, uten_alltid=()):
     serier = [np.repeat(x, kj, axis=0) for x in start_etter_hull([rr, tm, sd, vindserie(nve_vind, ec_vind)], i_dag)]
     alle = kjor(*serier, np.repeat(z_celle, kj), np.repeat(z, kj), p, uten)
     alle_score = _ved(poeng(alle, p, uten), k).reshape(n, kj, antall)
-    raa = kalibrer(alle_score, modell)
+    raa = sjanse_av(alle_score, dager, modell)
     t = {navn: v[::kj] for navn, v in alle.items()}
 
     # Day by day, without memory: rule 5 must work even where the history has a hole.
@@ -82,7 +82,7 @@ def regn_ut(inn, dager, modell, uten_alltid=()):
                                   modell["antatt"]["sprik"]))
     hel_neste = np.logical_and.reduce([np.isfinite(_ved(x, k + 1)) for x in (rr, tm, sd)])
     egen = np.where(hel_neste, raa[:, 0], np.nan)
-    sjanse = trekk(egen, np.arange(antall), sprik, modell)
+    sjanse = trekk(egen, np.arange(antall), sprik, dager, modell)
 
     # The card's ski-hour temperature, moved to the label most of that day belongs to.
     temp_kort, inne = np.full((n, d), np.nan), k + 1 < d

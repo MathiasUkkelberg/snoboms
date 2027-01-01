@@ -3,7 +3,7 @@ import numpy as np
 
 from .bestedag import beste_dag
 from .fare import VENT, kan_vaere_best
-from .tilpasning import kalibrer
+from .tilpasning import sjanse_av
 from .usikkerhet import ENIG, KLASSER, UKJENT
 
 MIN_STEDER = 3
@@ -50,7 +50,8 @@ def _omrade(region, steder, modell):
     sjanse = _tabell(steder, "sjanse")
     nysno, vind, temp = (_median(_tabell(steder, navn)) for navn in ("nysnoDag", "vind", "temp"))
     score = np.array([[np.nan if x is None else x for x in s["score"]] for s in steder], dtype=float)
-    raa = _median(np.where(np.isfinite(sjanse), kalibrer(score, modell), np.nan))
+    datoer = [d["dato"] for d in steder[0]["prognose"]["dager"]]
+    raa = _median(np.where(np.isfinite(sjanse), sjanse_av(score, datoer, modell), np.nan))
 
     dager, klasser, kan = [], [], []
     for d, sj in enumerate(_median(sjanse)):
@@ -69,7 +70,7 @@ def _omrade(region, steder, modell):
             "sprik": KLASSER[klasse] if klasse >= ENIG else None,
             "vent": _vent(dag),
         })
-    best = beste_dag(raa[VALGBARE], kan[VALGBARE], klasser[VALGBARE], modell)
+    best = beste_dag(raa[VALGBARE], kan[VALGBARE], klasser[VALGBARE], datoer[VALGBARE], modell)
     return {"region": region, "navn": steder[0]["navn"], "antall": len(steder), "dager": dager, "retning": _retning(100 * raa),
             "besteDag": None if best is None else dager[best]["dato"]}
 

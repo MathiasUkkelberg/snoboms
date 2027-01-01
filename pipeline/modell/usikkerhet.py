@@ -5,6 +5,8 @@ All weights and limits are ASSUMPTIONS (`antatt` in params.json): no forecast da
 """
 import numpy as np
 
+from .tilpasning import normal_for
+
 KLASSER = ("enig", "litt", "mye")
 ENIG, LITT, MYE = range(3)
 UKJENT = -1
@@ -56,8 +58,10 @@ def vekt(dag, sprik, modell):
     return np.where(dag == 0, 1.0, np.asarray(antatt["w_dag"], dtype=float)[dag] * w_sprik)
 
 
-def trekk(raa, dag, sprik, modell):
-    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. NaN gives -1 = missing. Today is not pulled."""
-    raa, normal = np.asarray(raa, dtype=float), modell["normal"]
+def trekk(raa, dag, sprik, datoer, modell):
+    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. NaN gives -1 = missing. Today is not pulled.
+
+    datoer: the ski day of each element along the last axis. Every day is pulled towards what is normal on that date."""
+    raa, normal = np.asarray(raa, dtype=float), np.array([normal_for(d, modell) for d in datoer])
     vist = np.clip(np.round(100 * (normal + vekt(dag, sprik, modell) * (raa - normal))), 0, 95)
     return np.where(np.isfinite(raa), np.nan_to_num(vist), -1).astype(np.int16)
