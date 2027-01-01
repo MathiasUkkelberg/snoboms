@@ -66,7 +66,7 @@ class Opptak:
             full[r:r + len(la), k:k + len(lo)] = utsnitt
             self.ec.setdefault((kjoring, strom), {})[steg, navn] = full
 
-    def __call__(self, metode: str, url: str, *, headers=None, data=None, timeout: float = 60) -> Svar:
+    def __call__(self, metode: str, url: str, *, headers=None, data=None, timeout: float = 60, **_) -> Svar:
         if url == sonde.GTS_URL:
             return self._gts(data)
         if url.startswith(sonde.VARSOM_URL):

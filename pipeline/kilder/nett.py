@@ -4,6 +4,11 @@ because a GitHub runner far from Europe gets about 0.8 MB/s: 300 s was 514 reque
 needs about 500 fields. The sources are fetched at the same time (kjor.py), so it is the largest budget (7.5 min), not
 their sum, that has to fit inside the 12 minutes together with the model and the set-up.
 
+The budget is a hard limit. `timeout` in requests only counts silence between bytes, so an answer that trickles would go
+on for ever. Every request therefore also gets a deadline, `tak`: TAK seconds or what is left of the budget, whichever is
+less. At the deadline the connection is shut down and the request counts as a Nettfeil (so it is retried while there is
+time). Not covered: connecting (at most KOBLE s more) and status line and headers that themselves trickle.
+
 The transport underneath can be replaced. `Nett(transport=...)` serves recorded answers (opptak.py), and `brudd`
 breaks one source on purpose for the drill: {"nve-gts": "500" | "tidsavbrudd" | "soppel" | "tom"}, live or recorded.
 """
@@ -23,6 +28,7 @@ FRIST = {"nve-gts": 120, "ecmwf": 450, "varsom": 60, "regobs": 60, "nve-celler":
 # The terrain cells ask the same host as nve-gts: one shared queue, so never more than 6 at NVE. Own budget and counters.
 SAMME_KO = {"nve-celler": "nve-gts"}
 KOBLE = 10                                               # seconds to connect
+TAK = 90    # seconds for one whole request: the largest (8 MB, ECMWF) then needs 0.09 MB/s
 PROV_IGJEN = (429, 500, 502, 503, 504)
 BRUDD = ("500", "tidsavbrudd", "soppel", "tom")
 
@@ -58,19 +64,42 @@ class Direkte:
     def __init__(self):
         self._local = threading.local()
 
-    def __call__(self, metode: str, url: str, *, headers=None, data=None, timeout: float = 60) -> Svar:
+    def __call__(self, metode: str, url: str, *, headers=None, data=None, timeout: float = 60,
+                 tak: float = TAK) -> Svar:
+        """`timeout`: longest silence. `tak`: longest time from the request is sent until the whole body is here."""
         if not hasattr(self._local, "s"):
             self._local.s = requests.Session()
             self._local.s.headers["User-Agent"] = UA
         hode = dict(headers or {})
         if data is not None:
             hode["Content-Type"] = "application/json"
+        slutt = time.monotonic() + tak
+        brutt = threading.Event()
         try:
-            r = self._local.s.request(metode, url, headers=hode, timeout=(min(KOBLE, timeout), timeout),
+            r = self._local.s.request(metode, url, headers=hode, timeout=(min(KOBLE, timeout), timeout), stream=True,
                                       data=None if data is None else json.dumps(data))
-        except requests.RequestException as e:
-            raise Nettfeil(type(e).__name__) from None
-        return Svar(r.status_code, r.content, dict(r.headers))
+
+            def bryt():
+                brutt.set()
+                try:
+                    r.raw.shutdown()        # wakes a read that is waiting (urllib3 >= 2.3)
+                except (OSError, ValueError, RuntimeError):
+                    pass                    # the connection is already gone
+
+            vakt = threading.Timer(max(0.0, slutt - time.monotonic()), bryt)
+            vakt.daemon = True
+            vakt.start()
+            try:
+                innhold = r.content
+            finally:
+                vakt.cancel()
+                vakt.join()                 # so that it can't shut down the next request's connection
+        except (requests.RequestException, OSError, ValueError) as e:
+            raise Nettfeil("deadline" if brutt.is_set() else type(e).__name__) from None
+        if brutt.is_set():                  # also when the read ended "well": without a length, half a body looks whole
+            r.close()
+            raise Nettfeil("deadline")
+        return Svar(r.status_code, innhold, dict(r.headers))
 
 
 def _odelagt(art: str) -> Svar:
@@ -85,7 +114,8 @@ def _odelagt(art: str) -> Svar:
 
 class Nett:
     def __init__(self, transport=None, brudd: dict[str, str] | None = None, sov=None, klokke=time.monotonic,
-                 frist: dict[str, float] | None = None):
+                 frist: dict[str, float] | None = None, tak: float = TAK):
+        self.tak = tak
         self.frist = FRIST | (frist or {})
         ukjent = {k: v for k, v in (brudd or {}).items() if k not in PARALLELT or v not in BRUDD}
         if ukjent:
@@ -120,10 +150,12 @@ class Nett:
                     rest = self.igjen(kilde)             # asked inside the queue: waiting for a turn costs time too
                     if rest <= 0:
                         raise Feil(f"out of time ({self.frist[kilde]:.0f} s), last: {grunn}")
+                    tak = min(self.tak, rest)            # also the silence before the first byte
                     if kilde in self.brudd:
                         svar = _odelagt(self.brudd[kilde])
                     else:
-                        svar = self.transport(metode, url, headers=headers, data=data, timeout=min(timeout, rest))
+                        svar = self.transport(metode, url, headers=headers, data=data,
+                                              timeout=min(timeout, tak), tak=tak)
             except Nettfeil as e:
                 grunn = str(e)
             else:
