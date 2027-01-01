@@ -1,16 +1,21 @@
 // Gate check:bestedag (spec phase-2 §6, "the pull towards normal"). On the offline run's real output: the best day of every
 // published place and every area, and the areas' direction, worked out again from the scores and params.json with no code from
 // pipeline/. The shown chance drifts towards normal with lead time, so a rule read from it would point at day 8 for every bad
-// place. `--data <dir>` and `--arkiv <file>` check other output; `--vist` judges by the shown chance instead (proves it fails).
+// place. An area's best day is one of today and the six after it, and its rule 5 sentence is counted from its own places'
+// `vent` (contracts.ts, OmradeDag): those of the places not published come from the run where all are (lag-utdata.mjs).
+// `--data <dir>`, `--arkiv <file>` and `--alle <dir>` check other output; `--vist` judges by the shown chance instead (proves it
+// fails).
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const rot = fileURLToPath(new URL('..', import.meta.url));
 const valg = (navn, ellers) => resolve(rot, process.argv.includes(navn) ? process.argv[process.argv.indexOf(navn) + 1] : ellers);
 const data = valg('--data', '.check/data');
 const les = (fil) => JSON.parse(readFileSync(join(data, fil), 'utf8'));
 const prognose = les('prognose.json');
+const alle = JSON.parse(readFileSync(join(valg('--alle', '.check/alle'), 'prognose.json'), 'utf8')).steder;
 const omrader = les('omrader.json').omrader;
 const varsom = les('varsom.json').regioner;
 const arkiv = JSON.parse(readFileSync(valg('--arkiv', `.check/arkiv/${prognose.dager[0].slice(0, 4)}/${prognose.dager[0]}.json`), 'utf8'));
@@ -20,6 +25,8 @@ const terreng = new Map(JSON.parse(readFileSync(join(rot, 'tests/fixtures/pipeli
 
 const SKILLER = 8;                 // points above the median
 const ENDRING = 8;                 // points for "bedre" and "verre"
+const VIST = 7;                    // days the area section shows weather for: today and the six after it
+const VENT = ['regn-pa-sno', 'nysno-og-vind', 'mye-nysno'];        // on a tie, the first
 const { x, y } = modell.kal;
 const { w_dag, w_sprik } = modell.antatt;
 
@@ -87,7 +94,14 @@ for (const [id, p] of Object.entries(prognose.steder)) {
   telling[p.besteDag === null ? 'utenDag' : 'medDag']++;
 }
 
+// ── The places in both runs are the same places ──
+testet++;
+for (const [id, p] of Object.entries(prognose.steder)) {
+  if (!isDeepStrictEqual(alle[id]?.dager, p.dager)) feil.push(`${id}: not the same days in the run with every place published`);
+}
+
 // ── Areas: every place that isn't rejected, by Varsom region, Sweden as one ──
+const medVent = { satt: 0, tom: 0, under: 0 };
 const SVERIGE = 9001;
 const regionAv = (id) => steder.get(id)?.varsomRegion ?? terreng.get(id)?.varsomRegion ?? SVERIGE;
 const grupper = new Map();
@@ -121,8 +135,30 @@ for (const o of omrader) {
     const f = fare?.dager.find((x) => x.dato === d)?.fare;
     return !!f && KAN(f.niva, f.status);
   });
-  const dag = godtatt(vist ? perDag((rad, i) => rad.sjanse[i]) : verdier, kan, sprik);
+  const dag = godtatt((vist ? perDag((rad, i) => rad.sjanse[i]) : verdier).slice(0, VIST), kan.slice(0, VIST), sprik.slice(0, VIST));
   if (!dag.includes(o.besteDag)) feil.push(`${o.navn}: besteDag ${o.besteDag}, the rule gives ${dag[0]}`);
+  testet++;
+  if (o.besteDag !== null && !prognose.dager.slice(0, VIST).includes(o.besteDag)) {
+    feil.push(`${o.navn}: besteDag ${o.besteDag} is beyond the days the section shows (to ${prognose.dager[VIST - 1]})`);
+  }
+  // Rule 5: a place with neither a chance nor a `vent` that day says nothing either way, and isn't counted.
+  const medlemmer = Object.entries(arkiv.steder).filter(([id, rad]) => regionAv(id) === o.region && rad.sjanse.some((s) => s !== null));
+  prognose.dager.forEach((dato, i) => {
+    testet++;
+    const dager = medlemmer.map(([id]) => alle[id]?.dager[i]);
+    if (dager.some((d) => d?.dato !== dato)) {
+      feil.push(`${o.navn} ${dato}: a place of the area is missing from the run with every place published`);
+      return;
+    }
+    const har = dager.map((d) => d.vent).filter((v) => v !== null);
+    const antall = dager.filter((d) => d.vent !== null || d.sjanse !== null).length;
+    const flest = (v) => har.filter((x) => x === v).length;
+    const skal = har.length && 4 * har.length >= antall ? VENT.reduce((a, b) => (flest(b) > flest(a) ? b : a)) : null;
+    medVent[skal ? 'satt' : 'tom']++;
+    if (har.length && !skal) medVent.under++;
+    const vent = o.dager[i]?.vent ?? null;             // a missing field is check:kontrakt:utdata's to report
+    if (vent !== skal) feil.push(`${o.navn} ${dato}: vent ${vent}, but ${har.length} of ${antall} places have one, so ${skal}`);
+  });
   const snitt = (fra, til) => (verdier.slice(fra, til).some((v) => v === null) ? null : verdier.slice(fra, til).reduce((a, b) => a + b, 0) / (til - fra));
   const [naa, senere] = [snitt(0, 2), snitt(3, 7)];
   const endring = naa === null || senere === null ? null : senere - naa;
@@ -134,9 +170,12 @@ for (const o of omrader) {
 // A run where nothing, or everything, stands out would prove nothing either way.
 testet++;
 if (!telling.medDag || !telling.utenDag) feil.push(`places with a best day: ${telling.medDag}, without: ${telling.utenDag}. Both kinds are needed`);
+testet++;
+if (!medVent.satt || !medVent.tom) feil.push(`area days with rule 5: ${medVent.satt}, without: ${medVent.tom}. Both kinds are needed`);
 
 console.log(`TESTET: ${testet}`);
 console.log(`${telling.medDag} places with a best day, ${telling.utenDag} without, ${omrader.length} areas`);
+console.log(`area days: ${medVent.satt} with rule 5, ${medVent.tom} without (${medVent.under} of them with places under a quarter)`);
 if (feil.length) {
   console.error(feil.slice(0, 40).join('\n'));
   process.exit(1);

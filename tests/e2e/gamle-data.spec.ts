@@ -4,11 +4,14 @@ import type { Page } from '@playwright/test';
 import { lister, NODLINJE, NODNUMMER, samletTrinn, svar, trinnFor, type Datasett } from '../../scripts/lib/forventet.ts';
 import {
   alderMeta, apneSide, dagknapper, expect, ider, kort, kunMobil, les, lesSide, medMeta, ordtest, server, test, velgDag, vis, visBratte,
+  type Sett,
 } from './hjelp.ts';
 
 // The alder/ files are made for 12:00Z. The `normal` set was fetched at 15:45Z, so it is read at 16:00Z.
 const NA = '2026-12-31T12:00:00Z';
 const NA_NORMAL = '2026-12-31T16:00:00Z';
+// A pixel has a hue when its channels differ by more than FARGE. A drawing of snow has MYE such pixels, a grey one at most LITE.
+const [FARGE, MYE, LITE] = [24, 500, 20];
 /** The page's own notice. The map, beside the list on a wide screen, has one of its own. */
 const melding = (page: Page) => page.locator('.melding:not(.kart .melding)');
 
@@ -101,6 +104,68 @@ for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-v
     for (const id of ['varslet-2-tur', 'ikke-vurdert-heis', 'varslet-1-bratt']) await sjekkSideAlder(page, d, new Date(NA), id);
   });
 }
+
+/** Colours that say something about the snow: the pit's numbers and sum, and the numbers over the bars. */
+const TALL = [['.sjakt-tall b', 'color'], ['.sjakt-sum', 'color'], ['.stedet .sp text.sp-verdi', 'fill']] as const;
+
+/** Pixels with a clear hue in a screenshot of each of these. */
+async function farger(page: Page, velger: string): Promise<number[]> {
+  const ut: number[] = [];
+  for (const del of await page.locator(velger).all()) {
+    const png = await del.screenshot({ scale: 'css', animations: 'disabled' });
+    ut.push(await page.evaluate(async ([b64, grense]) => {
+      const bilde = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+      const lerret = new OffscreenCanvas(bilde.width, bilde.height).getContext('2d')!;
+      lerret.drawImage(bilde, 0, 0);
+      const d = lerret.getImageData(0, 0, bilde.width, bilde.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.max(d[i]!, d[i + 1]!, d[i + 2]!) - Math.min(d[i]!, d[i + 1]!, d[i + 2]!) > grense) n++;
+      }
+      return n;
+    }, [png.toString('base64'), FARGE] as const));
+  }
+  return ut;
+}
+
+/** A place page and the front page, `timer` after the run: every colour of the numbers, and the hue left in the drawings. */
+async function tegningen(page: Page, vakt: Parameters<typeof vis>[1], d: Sett, timer: number) {
+  await vis(page, vakt, d, new Date(Date.parse(d.meta.kjort) + timer * 3_600_000).toISOString());
+  const forside = await farger(page, '#lista > article svg.sp[role="img"]');
+  const dato = d.prognose.dager[0]!;
+  const sno = (id: string) => d.profiler?.[id]?.dager.find((x) => x.dato === dato)?.lag?.find((l) => l.type === 'los')?.cm ?? 0;
+  const sted = d.steder.filter((s) => s.type !== 'bratt').sort((a, b) => sno(b.id) - sno(a.id))[0]!;
+  await apneSide(page, sted);
+  await expect(page.locator('.stedet .profil-full')).toHaveCount(1);
+  const tall = new Map<string, string[]>();
+  for (const [velger, felt] of TALL) {
+    tall.set(velger, await page.locator(velger).evaluateAll((alle, f) => alle.map((e) => getComputedStyle(e).getPropertyValue(f)), felt));
+  }
+  const maal = await page.locator('.stedet .verdier dd').first().evaluate((e) => getComputedStyle(e).color);
+  return { sted: sted.id, tall, maal, forside, side: await farger(page, '.stedet .profil-full > svg.sp[role="img"]') };
+}
+
+test('31 h old: the numbers in the pit and over the bars are faint, and the drawn snow has no colour', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  const ny = await tegningen(page, vakt, d, 1);
+  const annen = await page.context().newPage();
+  const gml = await tegningen(annen, vakt, d, 31);
+  for (const [velger] of TALL) {
+    const [fersk, gammel] = [ny.tall.get(velger)!, gml.tall.get(velger)!];
+    expect(fersk.length, `${velger}: nothing to look at when fresh`).toBeGreaterThan(0);
+    expect(gammel.length, `${velger}: nothing to look at when old`).toBeGreaterThan(0);
+    expect.soft([...new Set(gammel)], `${velger} at 31 h is the faint colour`).toEqual([gml.maal]);
+    expect.soft(fersk, `${velger}: faint also when fresh, so this proves nothing`).not.toContain(gml.maal);
+  }
+  // WebKit ignores a CSS filter on the shapes inside a drawing, so the pixels are what counts.
+  expect(ny.side.length, 'the profile on the place page').toBe(1);
+  expect(ny.side[0], 'the fresh profile has colour to lose').toBeGreaterThan(MYE);
+  expect.soft(gml.side[0], `${gml.sted}: coloured pixels in the profile at 31 h`).toBeLessThanOrEqual(LITE);
+  expect(gml.forside.length, 'no profile on the front page to look at').toBeGreaterThan(0);
+  expect(Math.max(...ny.forside), 'the fresh front page has colour to lose').toBeGreaterThan(MYE);
+  for (const n of gml.forside) expect.soft(n, 'coloured pixels in a profile on the front page at 31 h').toBeLessThanOrEqual(LITE);
+});
 
 test('a tab left open turns old, then hides the ranking', async ({ page, vakt }, info) => {
   const bred = info.project.name.endsWith('-1440x900');

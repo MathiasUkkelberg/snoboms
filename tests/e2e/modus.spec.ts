@@ -11,6 +11,13 @@ const NAVN = { pudder: 'Pudder', blatur: 'Blåtur', stormdag: 'Stormdag', varfor
 type Modus = keyof typeof NAVN;
 const STORMDAG = 'Mindre vind under tregrensa, ikke mindre skredfare. Sjekk varselet og hva som ligger over deg.';
 
+/**
+ * SAFETY rule 5 in a mode, written out here and not taken from the contract: Stormdag sends people to the forest, so what
+ * holds there counts too.
+ */
+const ventI = (dag: Rad['dag'], modus: Modus): string | null =>
+  dag.vent ?? (modus === 'stormdag' ? (dag.ventSkog as string | null | undefined) ?? null : null);
+
 const verdi = (r: Rad, modus: Modus): number | null => {
   const v = (r.dag.modus as Record<Modus, number | null>)[modus];
   // A mode value 0 means the day doesn't meet the mode's conditions: not in the list.
@@ -62,8 +69,9 @@ async function sjekkModus(page: Page, d: Sett, dato: string, na: Date, modus: Mo
   const rader = [...v.turer.rangert, ...v.turer.urangert, ...v.bratte.rangert, ...v.bratte.urangert];
   for (const k of [...liste, ...urangert, ...bratte]) {
     const r = rader.find((x) => x.sted.id === k.id)!;
-    expect(k.tittel, `${modus} ${k.id}`).toBe(merkeTittel(r.dag.fare, r.dag.vent));
-    expect(k.vent, `${modus} ${k.id}`).toBe(r.dag.vent ? VENT_TEKST[r.dag.vent] : null);
+    const vent = ventI(r.dag, modus);
+    expect(k.tittel, `${modus} ${k.id}`).toBe(merkeTittel(r.dag.fare, vent));
+    expect(k.vent, `${modus} ${k.id}`).toBe(vent ? VENT_TEKST[vent] : null);
     if (modus !== 'pudder') expect(k.sjanse, `${modus} ${k.id}: a number that isn't Pudder`).toBeNull();
   }
   if (modus !== 'pudder') {
@@ -100,7 +108,8 @@ for (const modus of ['blatur', 'stormdag', 'varfore'] as const) {
       await apneSide(page, sted);
       const side = await lesSide(page);
       const dag = d.prognose.steder[id]!.dager[0]!;
-      expect(side.tittel, `${modus} ${id}`).toBe(merkeTittel(dag.fare, dag.vent));
+      expect(side.tittel, `${modus} ${id}`).toBe(merkeTittel(dag.fare, ventI(dag, modus)));
+      expect(side.vent, `${modus} ${id}`).toBe(ventI(dag, modus) ? VENT_TEKST[ventI(dag, modus)!] : null);
       expect(side.sjanse, `${modus} ${id}`).toBeNull();
       await expect(page.locator('.stedet .side-sjanse')).not.toContainText(/\d\s?%/);
       await expect(page.locator('.stedet .beste'), `${modus}: the best day is about Pudder`).toHaveCount(0);
@@ -128,6 +137,56 @@ test('level 4–5, a missing warning and steep lines without one are never ranke
     expect(rangert.length).toBeGreaterThan(5);
     for (const k of rangert) expect(k.id, `${modus}: ranked`).not.toMatch(/^(varslet|tendens)-[45]-|^mangler-|^(varslet|tendens)-3-bratt|^(ikke-vurdert|b-region|sverige|tendens-\d)-bratt/);
   }
+});
+
+test('rain on snow in the forest only: Stormdag says it on card, answer and page, and Pudder does not', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = medVerdier();
+  // Nothing at the card's height, rain in the forest. The first of them is made to stand first in Stormdag, the second is
+  // the Swedish one, whose badge says something else when there is a rule 5 sentence.
+  const [forst, sverige] = ['varslet-1-tur', 'sverige-tur'];
+  for (const id of [forst!, sverige!]) {
+    for (const x of d.prognose.steder[id]!.dager) {
+      x.vent = null;
+      x.ventSkog = 'regn-pa-sno';
+      if (id === forst) (x.modus as Record<Modus, number | null>).stormdag = 100;
+    }
+  }
+  const dato = d.prognose.dager[0]!;
+  await vis(page, vakt, d, NA);
+  await velgDag(page, d.prognose.dager, dato);
+  for (const modus of ['stormdag', 'pudder', 'blatur', 'stormdag'] as const) {
+    await velgModus(page, modus);
+    const tekst = modus === 'stormdag' ? VENT_TEKST['regn-pa-sno']! : null;
+    const liste = await kort(page, '#lista');
+    for (const id of [forst!, sverige!]) {
+      const k = liste.find((x) => x.id === id);
+      if (!k) { expect(modus, `${id} is not in the list`).toBe('blatur'); continue; }
+      expect.soft(k.vent, `${modus}: the card of ${id}`).toBe(tekst);
+      if (tekst) expect.soft(k.fareForHode, `${modus}: rule 5 above the name of ${id}`).toBe(true);
+    }
+    if (modus === 'stormdag') {
+      expect(liste[0]!.id).toBe(forst);
+      // Level 1: only rule 5 can put the badge first, on the card and in the answer.
+      expect.soft(liste[0]!.forst, 'first in the card').toContain('farefelt');
+      const svar = page.locator('.forside section.svar');
+      await expect.soft(svar.locator('.vent strong'), 'the answer').toHaveText(tekst!);
+      expect.soft(await svar.evaluate((e) => {
+        const alle = [...e.querySelectorAll('.farefelt, h1')];
+        return alle[0]?.classList.contains('farefelt');
+      }), 'the danger stands above the sentence').toBe(true);
+    } else if (modus === 'pudder') {
+      await expect.soft(page.locator('.forside section.svar .vent'), 'the answer in Pudder').toHaveCount(0);
+    }
+    for (const id of [forst!, sverige!]) {
+      await apneSide(page, d.steder.find((x) => x.id === id)!);
+      const side = await lesSide(page);
+      expect.soft(side.vent, `${modus}: the page of ${id}`).toBe(tekst);
+      expect.soft(side.tittel, `${modus}: ${id}`).toBe(merkeTittel(d.prognose.steder[id]!.dager[0]!.fare, tekst));
+      await page.locator('.side-tilbake').click();
+    }
+  }
+  await ordtest(page, d);
 });
 
 test('Vårføre is hidden before 1 March, also when a link asks for it', async ({ page, vakt }, info) => {
