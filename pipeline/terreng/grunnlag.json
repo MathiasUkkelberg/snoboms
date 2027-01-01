@@ -28,7 +28,15 @@
    "35-42": 122
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    211336,
+    6981818
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "blahoa": {
   "nokkel": [
@@ -65,8 +73,8 @@
     62.68007,
     9.14876
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -75,9 +83,21 @@
    "valhalla_t": 2.38,
    "valhalla_km": 155,
    "snapp_m": 2,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    210786,
+    6970946
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storhornet": {
@@ -115,8 +135,8 @@
     62.61829,
     9.46417
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -125,8 +145,12 @@
    "valhalla_t": 1.94,
    "valhalla_km": 130,
    "snapp_m": 12,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -138,6 +162,14 @@
    ],
    "laveste_terskel": 16,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    213154,
+    6958820
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "sissihoa": {
@@ -172,7 +204,15 @@
    "35-42": 12
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    228290,
+    6944658
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "krakvasstinden": {
   "nokkel": [
@@ -212,8 +252,8 @@
     62.69264,
     9.09549
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -222,9 +262,21 @@
    "valhalla_t": 2.45,
    "valhalla_km": 158,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    199162,
+    6957454
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "skarfjellet": {
@@ -256,7 +308,15 @@
    "35-42": 142
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    178850,
+    6968410
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "vinnufjellet": {
   "nokkel": [
@@ -287,7 +347,15 @@
    "35-42": 87
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    175570,
+    6967074
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kongskrona": {
   "nokkel": [
@@ -318,7 +386,15 @@
    "35-42": 77
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    175720,
+    6966902
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "hovsnebba": {
   "nokkel": [
@@ -349,7 +425,15 @@
    "35-42": 139
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    172448,
+    6966668
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "snohetta": {
   "nokkel": [
@@ -380,7 +464,15 @@
    "35-42": 76
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    203188,
+    6922984
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "larstinden": {
   "nokkel": [
@@ -411,7 +503,15 @@
    "35-42": 116
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    200818,
+    6923256
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "skredahoin": {
   "nokkel": [
@@ -442,7 +542,15 @@
    "35-42": 17
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    198256,
+    6914222
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "rondslottet": {
   "nokkel": [
@@ -473,7 +581,15 @@
    "35-42": 92
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    229770,
+    6875422
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "storronden": {
   "nokkel": [
@@ -504,7 +620,15 @@
    "35-42": 104
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    230130,
+    6872798
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "hogronden": {
   "nokkel": [
@@ -535,7 +659,15 @@
    "35-42": 49
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    232600,
+    6878498
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "veslesmeden": {
   "nokkel": [
@@ -566,7 +698,15 @@
    "35-42": 109
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    224854,
+    6875980
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "storsmeden": {
   "nokkel": [
@@ -597,7 +737,15 @@
    "35-42": 125
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    223846,
+    6875276
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "loftskarstinden": {
   "nokkel": [
@@ -635,7 +783,7 @@
     7.83357
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -644,9 +792,21 @@
    "valhalla_t": 4.68,
    "valhalla_km": 309,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    132348,
+    6963814
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "skarven": {
@@ -684,8 +844,8 @@
     62.59703,
     7.64456
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 4.9,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -694,13 +854,25 @@
    "valhalla_t": 5.14,
    "valhalla_km": 302,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 4.94,
     "km": 253,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    120842,
+    6963632
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "blanebba": {
@@ -738,8 +910,8 @@
     62.53632,
     7.82597
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -748,9 +920,21 @@
    "valhalla_t": 4.89,
    "valhalla_km": 311,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    129730,
+    6953486
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "finnan": {
@@ -782,7 +966,15 @@
    "35-42": 116
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    119266,
+    6946598
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "alnestinden": {
   "nokkel": [
@@ -813,7 +1005,15 @@
    "35-42": 125
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    119772,
+    6944588
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "breitinden": {
   "nokkel": [
@@ -844,7 +1044,15 @@
    "35-42": 109
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    126700,
+    6946630
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kvanndalstindan": {
   "nokkel": [
@@ -875,7 +1083,15 @@
    "35-42": 110
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    132478,
+    6949590
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "slogen": {
   "nokkel": [
@@ -906,7 +1122,15 @@
    "35-42": 127
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    67696,
+    6925228
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "skarasalen": {
   "nokkel": [
@@ -937,7 +1161,15 @@
    "35-42": 150
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    57396,
+    6921790
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kolastinden": {
   "nokkel": [
@@ -977,8 +1209,8 @@
     62.24674,
     6.35262
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 6.3,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -987,13 +1219,25 @@
    "valhalla_t": 7.0,
    "valhalla_km": 428,
    "snapp_m": 7,
-   "ferge": true,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 6.34,
     "km": 317,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    49744,
+    6933328
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "saudehornet": {
@@ -1025,7 +1269,15 @@
    "35-42": 138
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    40698,
+    6931952
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "jakta": {
   "nokkel": [
@@ -1056,7 +1308,15 @@
    "35-42": 153
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    64252,
+    6921504
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "rana": {
   "nokkel": [
@@ -1087,7 +1347,15 @@
    "35-42": 106
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    63578,
+    6933334
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "lauparen": {
   "nokkel": [
@@ -1118,7 +1386,15 @@
    "35-42": 169
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    93890,
+    6949122
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kvitegga": {
   "nokkel": [
@@ -1149,7 +1425,15 @@
    "35-42": 82
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    67584,
+    6912486
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "eidskyrkja": {
   "nokkel": [
@@ -1180,7 +1464,15 @@
    "35-42": 86
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    43602,
+    6906902
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "ramoen": {
   "nokkel": [
@@ -1211,7 +1503,15 @@
    "35-42": 132
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    51802,
+    6939602
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "galdhopiggen": {
   "nokkel": [
@@ -1245,7 +1545,15 @@
    "35-42": 66
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    146000,
+    6851890
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "glittertinden": {
   "nokkel": [
@@ -1276,7 +1584,15 @@
    "35-42": 40
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    158938,
+    6852230
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "loftet": {
   "nokkel": [
@@ -1307,7 +1623,15 @@
    "35-42": 169
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    135996,
+    6851420
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "veslbreatinden": {
   "nokkel": [
@@ -1338,7 +1662,15 @@
    "35-42": 43
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    134906,
+    6848244
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "storebjorn": {
   "nokkel": [
@@ -1369,7 +1701,15 @@
    "35-42": 42
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    135716,
+    6843070
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "store-smorstabbtinden": {
   "nokkel": [
@@ -1400,7 +1740,15 @@
    "35-42": 33
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    135030,
+    6845766
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "bukkehoe": {
   "nokkel": [
@@ -1431,7 +1779,15 @@
    "35-42": 74
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    143184,
+    6848578
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kyrkja": {
   "nokkel": [
@@ -1462,7 +1818,15 @@
    "35-42": 50
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    143842,
+    6841450
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "visbreatinden": {
   "nokkel": [
@@ -1493,7 +1857,15 @@
    "35-42": 63
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    146004,
+    6839970
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "rasletinden": {
   "nokkel": [
@@ -1502,9 +1874,9 @@
    8.69943,
    "bratt",
    "NO",
-   null
+   2105.0
   ],
-  "regnet": "2026-12-31",
+  "regnet": "2027-01-01",
   "topp": {
    "m": 2104,
    "lat": 61.39513,
@@ -1515,7 +1887,10 @@
    "fra_navnepunkt_m": 1,
    "merknad": null
   },
-  "kildehoyde": null,
+  "kildehoyde": {
+   "m": 2105.0,
+   "fra": "omtale i steder.json"
+  },
   "nordavvik": 5.54,
   "klasser": {
    "18-25": 77,
@@ -1524,7 +1899,40 @@
    "35-42": 56
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    163838,
+    6823052
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    61.38943,
+    8.81128
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": null,
+   "fra": null,
+   "hvorfor_null": "fant ingen rute utenom vinterstengt veg: Valdresflye",
+   "osrm_t": 5.39,
+   "osrm_km": 329,
+   "valhalla_t": null,
+   "valhalla_km": null,
+   "snapp_m": 1,
+   "unngatt": [
+    "Valdresflye"
+   ],
+   "ferge": null,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
  },
  "besshoe": {
   "nokkel": [
@@ -1555,7 +1963,15 @@
    "35-42": 144
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    164520,
+    6836744
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "nautgardstinden": {
   "nokkel": [
@@ -1596,7 +2012,7 @@
     8.93027
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.0,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -1605,9 +2021,21 @@
    "valhalla_t": 4.57,
    "valhalla_km": 303,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    169248,
+    6845850
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "surtningssue": {
@@ -1639,7 +2067,15 @@
    "35-42": 66
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    158616,
+    6839144
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "midtre-tverrbottindan": {
   "nokkel": [
@@ -1670,7 +2106,15 @@
    "35-42": 113
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    142930,
+    6844630
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "steindalsnosi": {
   "nokkel": [
@@ -1701,7 +2145,15 @@
    "35-42": 90
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    122002,
+    6841730
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "storsylen": {
   "nokkel": [
@@ -1732,7 +2184,15 @@
    "35-42": 122
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    358250,
+    6990930
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "fongen": {
   "nokkel": [
@@ -1763,7 +2223,15 @@
    "35-42": 32
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    330464,
+    7010134
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "ruten": {
   "nokkel": [
@@ -1794,7 +2262,15 @@
    "35-42": 20
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    326600,
+    7005322
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "skarvan": {
   "nokkel": [
@@ -1825,7 +2301,15 @@
    "35-42": 21
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    321704,
+    7025620
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "fonnfjellet": {
   "nokkel": [
@@ -1865,8 +2349,8 @@
     63.36032,
     11.6808
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.7,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -1875,9 +2359,21 @@
    "valhalla_t": 1.66,
    "valhalla_km": 89,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    330742,
+    7034204
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "steinfjellet": {
@@ -1909,7 +2405,15 @@
    "35-42": 4
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    350398,
+    7024578
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "forollhogna": {
   "nokkel": [
@@ -1940,7 +2444,15 @@
    "35-42": 11
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    284632,
+    6956844
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "ruten-nordmore": {
   "nokkel": [
@@ -1981,7 +2493,7 @@
     9.09305
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 1.8,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -1990,8 +2502,12 @@
    "valhalla_t": 1.82,
    "valhalla_km": 101,
    "snapp_m": 10,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -2003,6 +2519,14 @@
    ],
    "laveste_terskel": 20,
    "dato": "2027-01-01"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    205422,
+    7018334
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "omnfjellet": {
@@ -2043,8 +2567,8 @@
     63.31289,
     9.49889
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.1,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -2053,9 +2577,21 @@
    "valhalla_t": 1.1,
    "valhalla_km": 63,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    223510,
+    7028836
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "vassfjellet": {
@@ -2106,8 +2642,8 @@
     63.31737,
     10.40327
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 0.4,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -2116,9 +2652,21 @@
    "valhalla_t": 0.41,
    "valhalla_km": 15,
    "snapp_m": 3,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    267046,
+    7023230
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "ilfjellet": {
@@ -2150,7 +2698,15 @@
    "35-42": 4
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    243406,
+    6989556
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "reinsfjellet": {
   "nokkel": [
@@ -2188,7 +2744,7 @@
     7.90713
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 3.4,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -2197,13 +2753,25 @@
    "valhalla_t": 3.73,
    "valhalla_km": 239,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 3.43,
     "km": 198,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    141440,
+    6997652
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "skarven-nordmore": {
@@ -2235,7 +2803,15 @@
    "35-42": 110
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    154750,
+    7023840
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "hartkjolen": {
   "nokkel": [
@@ -2266,7 +2842,15 @@
    "35-42": 1
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    450130,
+    7137216
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kvigtinden": {
   "nokkel": [
@@ -2297,7 +2881,15 @@
    "35-42": 73
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    443652,
+    7234206
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "golvertinden": {
   "nokkel": [
@@ -2328,7 +2920,15 @@
    "35-42": 28
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    444256,
+    7248748
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "oksskolten": {
   "nokkel": [
@@ -2359,7 +2959,15 @@
    "35-42": 77
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    469996,
+    7321656
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "okstinden": {
   "nokkel": [
@@ -2390,7 +2998,15 @@
    "35-42": 30
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    466136,
+    7320012
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "kjerringtinden": {
   "nokkel": [
@@ -2430,8 +3046,8 @@
     65.74378,
     13.92541
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 6.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -2440,9 +3056,21 @@
    "valhalla_t": 5.87,
    "valhalla_km": 396,
    "snapp_m": 9,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    448382,
+    7294308
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kyrkjetaket": {
@@ -2483,8 +3111,8 @@
     62.58615,
     7.83357
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -2493,9 +3121,21 @@
    "valhalla_t": 4.68,
    "valhalla_km": 309,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    136480,
+    6962330
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "store-venjetinden": {
@@ -2527,7 +3167,15 @@
    "35-42": 162
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    131788,
+    6951178
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "gjevillvasskamban": {
   "nokkel": [
@@ -2558,7 +3206,15 @@
    "35-42": 68
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    207050,
+    6967704
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "innerdalstarnet": {
   "nokkel": [
@@ -2589,7 +3245,15 @@
    "35-42": 61
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    182494,
+    6968080
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "abittinden": {
   "nokkel": [
@@ -2620,7 +3284,15 @@
    "35-42": 84
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    153592,
+    6973704
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "trolltinden": {
   "nokkel": [
@@ -2660,8 +3332,8 @@
     62.72553,
     8.30016
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 3.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -2670,9 +3342,21 @@
    "valhalla_t": 3.25,
    "valhalla_km": 209,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    154436,
+    6971846
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "galtatind": {
@@ -2710,8 +3394,8 @@
     62.58615,
     7.83357
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -2720,9 +3404,21 @@
    "valhalla_t": 4.68,
    "valhalla_km": 309,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    131962,
+    6962976
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "smorbottind": {
@@ -2760,8 +3456,8 @@
     62.59703,
     7.64456
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 4.9,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -2770,13 +3466,25 @@
    "valhalla_t": 5.14,
    "valhalla_km": 302,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 4.94,
     "km": 253,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    124618,
+    6965124
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "gjuratinden": {
@@ -2808,7 +3516,15 @@
    "35-42": 99
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    143124,
+    6956628
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "klauva": {
   "nokkel": [
@@ -2839,7 +3555,15 @@
    "35-42": 79
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    112438,
+    6954120
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "romsdalshornet": {
   "nokkel": [
@@ -2870,7 +3594,15 @@
    "35-42": 83
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    128822,
+    6949670
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "blaeja": {
   "nokkel": [
@@ -2910,8 +3642,8 @@
     62.10959,
     6.7397
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 7.8,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -2920,10 +3652,18 @@
    "valhalla_t": 6.88,
    "valhalla_km": 439,
    "snapp_m": 9,
-   "ferge": true,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [
+     "Norangsdalen"
+    ],
+    "valhalla": [
+     "Norangsdalen"
+    ]
+   },
    "valhalla_egen_veg": {
     "t": 6.22,
     "km": 329,
@@ -2931,6 +3671,14 @@
      "Norangsdalen"
     ]
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    66136,
+    6915110
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "skopphornet": {
@@ -2962,7 +3710,15 @@
    "35-42": 107
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    60366,
+    6942698
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "fannaraki": {
   "nokkel": [
@@ -2993,7 +3749,15 @@
    "35-42": 96
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    123210,
+    6840876
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "store-rauddalseggje": {
   "nokkel": [
@@ -3024,7 +3788,15 @@
    "35-42": 72
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    145162,
+    6832520
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "store-ringstind": {
   "nokkel": [
@@ -3055,7 +3827,15 @@
    "35-42": 97
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    116576,
+    6833198
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "rensfjellet": {
   "nokkel": [
@@ -3095,8 +3875,8 @@
     63.11658,
     10.52769
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.3,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -3105,8 +3885,12 @@
    "valhalla_t": 1.3,
    "valhalla_km": 54,
    "snapp_m": 18,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -3118,6 +3902,14 @@
    ],
    "laveste_terskel": 13,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    284474,
+    7008614
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "geittinden": {
@@ -3149,7 +3941,15 @@
    "35-42": 74
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    442920,
+    7295534
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "heimdalhaugen": {
   "nokkel": [
@@ -3180,7 +3980,15 @@
    "35-42": 45
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    391236,
+    7166140
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "roaldshornet": {
   "nokkel": [
@@ -3217,8 +4025,8 @@
     62.29174,
     6.83736
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.7,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -3227,15 +4035,27 @@
    "valhalla_t": 6.33,
    "valhalla_km": 409,
    "snapp_m": 21,
-   "ferge": true,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 5.67,
     "km": 298,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    77770,
+    6935583
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "hovden": {
@@ -3273,8 +4093,8 @@
     62.60112,
     9.6851
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.9,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3283,9 +4103,21 @@
    "valhalla_t": 1.76,
    "valhalla_km": 117,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    227517,
+    6954077
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "areskutan": {
@@ -3326,8 +4158,8 @@
     63.39913,
     13.08085
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.8,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3336,9 +4168,21 @@
    "valhalla_t": 2.34,
    "valhalla_km": 166,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    404845,
+    7035009
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storsnasen": {
@@ -3379,8 +4223,8 @@
     63.17052,
     12.36349
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3389,9 +4233,21 @@
    "valhalla_t": 2.16,
    "valhalla_km": 137,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    366545,
+    7013825
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "vastra-bunnerstoten": {
@@ -3426,7 +4282,15 @@
    "35-42": 24
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    374315,
+    7002295
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "stor-anahogen": {
   "nokkel": [
@@ -3460,7 +4324,15 @@
    "35-42": 0
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    410425,
+    6996585
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "grakallen": {
   "nokkel": [
@@ -3510,8 +4382,8 @@
     63.42765,
     10.28528
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 0.4,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -3520,9 +4392,21 @@
    "valhalla_t": 0.36,
    "valhalla_km": 8,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    263148,
+    7041296
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "mannfjellet": {
@@ -3563,8 +4447,8 @@
     63.36032,
     11.6808
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.7,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -3573,8 +4457,12 @@
    "valhalla_t": 1.66,
    "valhalla_km": 89,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -3586,6 +4474,14 @@
    ],
    "laveste_terskel": 20,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    330694,
+    7031122
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storhaugen": {
@@ -3626,8 +4522,8 @@
     62.63628,
     9.30105
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.4,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3636,9 +4532,21 @@
    "valhalla_t": 2.15,
    "valhalla_km": 144,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    204770,
+    6959062
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storbekkhoa": {
@@ -3679,8 +4587,8 @@
     62.69264,
     9.09549
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3689,9 +4597,21 @@
    "valhalla_t": 2.45,
    "valhalla_km": 158,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    197706,
+    6969432
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "tindfjellet": {
@@ -3732,8 +4652,8 @@
     62.934,
     9.126
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.4,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -3742,8 +4662,12 @@
    "valhalla_t": 2.37,
    "valhalla_km": 117,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -3755,6 +4679,14 @@
    ],
    "laveste_terskel": 19,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    198588,
+    6992954
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kufjellet": {
@@ -3795,8 +4727,8 @@
     62.94497,
     8.98696
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.3,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -3805,8 +4737,12 @@
    "valhalla_t": 2.3,
    "valhalla_km": 121,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -3818,6 +4754,14 @@
    ],
    "laveste_terskel": 21,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    192126,
+    6992918
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "ryssdalsnebba": {
@@ -3858,8 +4802,8 @@
     62.72553,
     8.30016
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 3.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -3868,9 +4812,21 @@
    "valhalla_t": 3.25,
    "valhalla_km": 209,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    156884,
+    6967418
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "auskjeret-sykkylven": {
@@ -3911,8 +4867,8 @@
     62.35972,
     6.82153
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 6.0,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -3921,15 +4877,27 @@
    "valhalla_t": 6.66,
    "valhalla_km": 422,
    "snapp_m": 7,
-   "ferge": true,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 5.99,
     "km": 311,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    75350,
+    6943304
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "auskjeret-stordal": {
@@ -3970,8 +4938,8 @@
     62.41083,
     7.21578
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -3980,15 +4948,27 @@
    "valhalla_t": 5.99,
    "valhalla_km": 396,
    "snapp_m": 7,
-   "ferge": false,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 5.32,
     "km": 286,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    95960,
+    6944662
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "hogsvora": {
@@ -4026,8 +5006,8 @@
     62.4569,
     6.97134
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 4.9,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -4036,13 +5016,25 @@
    "valhalla_t": 5.58,
    "valhalla_km": 375,
    "snapp_m": 1,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 4.92,
     "km": 264,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    88902,
+    6954594
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "hurrungen": {
@@ -4080,8 +5072,8 @@
     62.53632,
     7.82597
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4090,9 +5082,21 @@
    "valhalla_t": 4.89,
    "valhalla_km": 311,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    133298,
+    6952756
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "harskallen": {
@@ -4133,8 +5137,8 @@
     63.66147,
     11.53349
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.7,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -4143,8 +5147,12 @@
    "valhalla_t": 1.68,
    "valhalla_km": 93,
    "snapp_m": 9,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4156,6 +5164,14 @@
    ],
    "laveste_terskel": 16,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    327378,
+    7062890
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "melshornet": {
@@ -4203,8 +5219,8 @@
     62.15456,
     6.17792
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 6.6,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -4213,15 +5229,27 @@
    "valhalla_t": 7.21,
    "valhalla_km": 455,
    "snapp_m": 21,
-   "ferge": true,
    "unngatt": [
     "Gamle Strynefjellsvegen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 6.55,
     "km": 344,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    39774,
+    6925092
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kjovskartinden": {
@@ -4263,7 +5291,7 @@
     7.83357
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4272,9 +5300,21 @@
    "valhalla_t": 4.68,
    "valhalla_km": 309,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    138554,
+    6962276
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "sore-klauva": {
@@ -4316,7 +5356,7 @@
     7.83357
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4325,9 +5365,21 @@
    "valhalla_t": 4.68,
    "valhalla_km": 309,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    135050,
+    6963004
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "adalen-oppdal": {
@@ -4365,8 +5417,8 @@
     62.60813,
     9.64493
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.0,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4375,9 +5427,21 @@
    "valhalla_t": 1.77,
    "valhalla_km": 120,
    "snapp_m": 15,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    227051,
+    6955878
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storlien": {
@@ -4415,8 +5479,8 @@
     63.31585,
     12.10578
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.8,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4425,9 +5489,21 @@
    "valhalla_t": 1.63,
    "valhalla_km": 106,
    "snapp_m": 8,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    353787,
+    7025421
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "bjorli": {
@@ -4465,8 +5541,8 @@
     62.2603595,
     8.2164527
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 4.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4475,9 +5551,21 @@
    "valhalla_t": 3.69,
    "valhalla_km": 251,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    149049,
+    6924646
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "tarloysa": {
@@ -4519,7 +5607,7 @@
     7.53939
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 4.4,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -4528,13 +5616,25 @@
    "valhalla_t": 4.67,
    "valhalla_km": 289,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 4.41,
     "km": 239,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    120054,
+    6966504
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "sandhornet-orsta": {
@@ -4542,11 +5642,11 @@
    1,
    62.21227,
    6.21059,
-   "tur",
+   "bratt",
    "NO",
    null
   ],
-  "regnet": "2026-12-31",
+  "regnet": "2027-01-01",
   "topp": {
    "m": 910,
    "lat": 62.21216,
@@ -4566,7 +5666,15 @@
    "35-42": 93
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    43828,
+    6928860
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "storviglen": {
   "nokkel": [
@@ -4606,8 +5714,8 @@
     62.56679,
     11.8507
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 3.1,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -4616,8 +5724,12 @@
    "valhalla_t": 3.08,
    "valhalla_km": 173,
    "snapp_m": 3,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 3.07,
     "km": 182,
@@ -4633,6 +5745,14 @@
    ],
    "laveste_terskel": 15,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    348786,
+    6937648
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "krakfjellet": {
@@ -4673,8 +5793,8 @@
     63.24984,
     10.50951
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 0.6,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -4683,8 +5803,12 @@
    "valhalla_t": 0.64,
    "valhalla_km": 28,
    "snapp_m": 10,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4696,6 +5820,14 @@
    ],
    "laveste_terskel": 24,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    280122,
+    7011274
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "roksdalskammen": {
@@ -4736,8 +5868,8 @@
     62.58362,
     9.19715
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.5,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4746,8 +5878,12 @@
    "valhalla_t": 2.16,
    "valhalla_km": 145,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4759,6 +5895,14 @@
    ],
    "laveste_terskel": 22,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    200942,
+    6955592
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "storhesten": {
@@ -4799,8 +5943,8 @@
     62.53632,
     7.82597
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4809,8 +5953,12 @@
    "valhalla_t": 4.89,
    "valhalla_km": 311,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4822,6 +5970,14 @@
    ],
    "laveste_terskel": 25,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    130080,
+    6955874
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "jolifjellet": {
@@ -4862,8 +6018,8 @@
     63.18508,
     9.46349
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 1.4,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -4872,8 +6028,12 @@
    "valhalla_t": 1.42,
    "valhalla_km": 75,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4885,6 +6045,14 @@
    ],
    "laveste_terskel": 18,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    218990,
+    7018240
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kaldtinden": {
@@ -4925,8 +6093,8 @@
     62.526575,
     7.3997882
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -4935,9 +6103,21 @@
    "valhalla_t": 4.79,
    "valhalla_km": 322,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    106376,
+    6956090
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "nonshoa": {
@@ -4975,8 +6155,8 @@
     62.71846,
     9.55709
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.1,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -4985,8 +6165,12 @@
    "valhalla_t": 2.05,
    "valhalla_km": 121,
    "snapp_m": 9,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -4998,6 +6182,14 @@
    ],
    "laveste_terskel": 25,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    220704,
+    6965738
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "hogenibba": {
@@ -5038,8 +6230,8 @@
     62.0070948,
     6.5635009
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 6.6,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -5048,15 +6240,27 @@
    "valhalla_t": 7.22,
    "valhalla_km": 455,
    "snapp_m": 7,
-   "ferge": true,
    "unngatt": [
     "Gamle Strynefjellsvegen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 6.56,
     "km": 345,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    56272,
+    6905404
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "toppen-bjorli": {
@@ -5097,8 +6301,8 @@
     62.2603595,
     8.2164527
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 4.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5107,8 +6311,12 @@
    "valhalla_t": 3.69,
    "valhalla_km": 251,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5120,6 +6328,14 @@
    ],
    "laveste_terskel": 18,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    146172,
+    6925490
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "innfjordsskarven": {
@@ -5160,8 +6376,8 @@
     62.50941,
     7.53775
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 5.1,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5170,8 +6386,12 @@
    "valhalla_t": 4.56,
    "valhalla_km": 311,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5183,6 +6403,14 @@
    ],
    "laveste_terskel": 25,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    113744,
+    6953762
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "vigelpiken": {
@@ -5223,8 +6451,8 @@
     62.64053,
     12.03248
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 3.2,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -5233,9 +6461,21 @@
    "valhalla_t": 3.2,
    "valhalla_km": 185,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    343600,
+    6943096
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "oyensskavlen": {
@@ -5276,8 +6516,8 @@
     64.25496,
     11.11908
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5286,9 +6526,21 @@
    "valhalla_t": 2.5,
    "valhalla_km": 161,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    310348,
+    7134092
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "herbernheia": {
@@ -5320,7 +6572,15 @@
    "35-42": 4
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    263256,
+    7042844
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "hammalsfjellet": {
   "nokkel": [
@@ -5357,8 +6617,8 @@
     62.47819,
     11.27922
    ],
-   "dato": "2026-12-31",
-   "regel": 2,
+   "dato": "2027-01-01",
+   "regel": 3,
    "kjoretid": 2.9,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5367,8 +6627,12 @@
    "valhalla_t": 2.89,
    "valhalla_km": 171,
    "snapp_m": 24,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5380,6 +6644,14 @@
    ],
    "laveste_terskel": 16,
    "dato": "2026-12-31"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    307716,
+    6927578
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "snota-toppen": {
@@ -5421,7 +6693,7 @@
     9.126
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 2.4,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -5430,62 +6702,21 @@
    "valhalla_t": 2.37,
    "valhalla_km": 117,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
-  }
- },
- "okla-toppen": {
-  "nokkel": [
-   1,
-   62.68953,
-   9.23279,
-   "bratt",
-   "NO",
-   1580
-  ],
-  "regnet": "2027-01-01",
-  "topp": {
-   "m": 1575,
-   "lat": 62.68951,
-   "lon": 9.24125,
-   "x": 205498,
-   "y": 6964162,
-   "kilde": "kartverket-dtm",
-   "fra_navnepunkt_m": 433,
-   "merknad": null
   },
-  "kildehoyde": {
-   "m": 1580.0,
-   "fra": "https://ut.no/turforslag/1110880/okla-pa-ski-fra-dalen"
-  },
-  "nordavvik": 5.13,
-  "klasser": {
-   "18-25": 69,
-   "25-30": 88,
-   "30-35": 106,
-   "35-42": 90
-  },
-  "region_utenfor_km": 0,
-  "ingen_skiterreng": false,
-  "vei": {
-   "parkering": [
-    62.65946,
-    9.27791
+  "skog": {
+   "nokkel": [
+    2,
+    199614,
+    6982422
    ],
-   "dato": "2027-01-01",
-   "regel": 2,
-   "kjoretid": 2.5,
-   "fra": "osrm",
-   "hvorfor_null": null,
-   "osrm_t": 2.47,
-   "osrm_km": 148,
-   "valhalla_t": 2.22,
-   "valhalla_km": 147,
-   "snapp_m": 2,
-   "ferge": false,
-   "unngatt": [],
-   "valhalla_egen_veg": null
+   "regnet": "2027-01-01"
   }
  },
  "resfjellet-toppen": {
@@ -5527,7 +6758,7 @@
     9.64976
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 1.6,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5536,8 +6767,12 @@
    "valhalla_t": 1.54,
    "valhalla_km": 87,
    "snapp_m": 17,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5549,6 +6784,14 @@
    ],
    "laveste_terskel": 20,
    "dato": "2027-01-01"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    226366,
+    6997116
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "skorsnose": {
@@ -5590,7 +6833,7 @@
     8.23549
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 8.5,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5599,12 +6842,16 @@
    "valhalla_t": 8.13,
    "valhalla_km": 532,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [
     "Gardli - Bygdin",
     "Sognefjellet",
     "Valdresflye"
    ],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5616,6 +6863,14 @@
    ],
    "laveste_terskel": 20,
    "dato": "2027-01-01"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    134948,
+    6803346
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "steinlikammen": {
@@ -5657,7 +6912,7 @@
     13.1621
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 6.0,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5666,9 +6921,21 @@
    "valhalla_t": 5.55,
    "valhalla_km": 370,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    414636,
+    7288848
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kveldstuva": {
@@ -5710,7 +6977,7 @@
     13.44914
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 6.4,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5719,9 +6986,21 @@
    "valhalla_t": 5.94,
    "valhalla_km": 409,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    427504,
+    7323838
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "stolsnose": {
@@ -5756,7 +7035,15 @@
    "35-42": 26
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    136086,
+    6805950
+   ],
+   "regnet": "2027-01-01"
+  }
  },
  "heimdalshoe": {
   "nokkel": [
@@ -5797,7 +7084,7 @@
     8.84286
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.2,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5806,8 +7093,12 @@
    "valhalla_t": 4.84,
    "valhalla_km": 317,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
   },
   "veto": {
@@ -5819,6 +7110,14 @@
    ],
    "laveste_terskel": 15,
    "dato": "2027-01-01"
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    175248,
+    6828606
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "getryggen": {
@@ -5860,7 +7159,7 @@
     12.36206
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 2.3,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5869,9 +7168,21 @@
    "valhalla_t": 2.16,
    "valhalla_km": 138,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    364595,
+    7008855
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "merratind": {
@@ -5913,7 +7224,7 @@
     8.50881
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 4.0,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -5922,9 +7233,21 @@
    "valhalla_t": 3.55,
    "valhalla_km": 237,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    163306,
+    6921174
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "vassfjellet-heis": {
@@ -5963,7 +7286,7 @@
     10.4046
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 0.6,
    "fra": "valhalla",
    "hvorfor_null": null,
@@ -5972,9 +7295,21 @@
    "valhalla_t": 0.56,
    "valhalla_km": 23,
    "snapp_m": 6,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    267525,
+    7023758
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "grong-heis": {
@@ -6013,7 +7348,7 @@
     12.31909
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 3.1,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -6022,9 +7357,21 @@
    "valhalla_t": 2.79,
    "valhalla_km": 187,
    "snapp_m": 34,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    368855,
+    7144106
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "fjellsaetra": {
@@ -6063,7 +7410,7 @@
     6.76479
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.9,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -6072,15 +7419,27 @@
    "valhalla_t": 6.53,
    "valhalla_km": 417,
    "snapp_m": 16,
-   "ferge": true,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 5.86,
     "km": 307,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    72972,
+    6940031
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "meraker-alpinsenter": {
@@ -6119,7 +7478,7 @@
     11.69756
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 1.4,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -6128,9 +7487,21 @@
    "valhalla_t": 1.25,
    "valhalla_km": 78,
    "snapp_m": 25,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    334584,
+    7041170
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "orsta-skisenter": {
@@ -6169,7 +7540,7 @@
     6.28923
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 6.6,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -6178,15 +7549,27 @@
    "valhalla_t": 7.25,
    "valhalla_km": 457,
    "snapp_m": 28,
-   "ferge": true,
    "unngatt": [
     "Gamle Strynefjellsvegen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 6.59,
     "km": 347,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    47066,
+    6922613
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "arena-overoye": {
@@ -6196,36 +7579,47 @@
    7.19132,
    "bratt",
    "NO",
-   null
+   792
   ],
   "regnet": "2027-01-01",
   "topp": {
-   "m": 842,
-   "lat": 62.40887,
-   "lon": 7.18901,
-   "x": 97090,
-   "y": 6944124,
+   "m": 792,
+   "lat": 62.40895,
+   "lon": 7.19132,
+   "x": 97211,
+   "y": 6944119,
    "kilde": "kartverket-dtm",
-   "fra_navnepunkt_m": 120,
-   "merknad": "ingen lokal topp innen 300 m av navnepunktet: høyden gjelder punktet, ikke sikkert toppen"
+   "fra_navnepunkt_m": 0,
+   "merknad": null
   },
-  "kildehoyde": null,
+  "kildehoyde": {
+   "m": 792.0,
+   "fra": "https://www.openstreetmap.org/way/245708532"
+  },
   "nordavvik": 6.93,
   "klasser": {
-   "18-25": 250,
-   "25-30": 113,
-   "30-35": 73,
-   "35-42": 30
+   "18-25": 245,
+   "25-30": 108,
+   "30-35": 66,
+   "35-42": 25
   },
   "region_utenfor_km": 0,
   "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    97211,
+    6944119
+   ],
+   "regnet": "2027-01-01"
+  },
   "vei": {
    "parkering": [
     62.41083,
     7.21578
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 5.3,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -6234,10 +7628,14 @@
    "valhalla_t": 5.99,
    "valhalla_km": 396,
    "snapp_m": 7,
-   "ferge": false,
    "unngatt": [
     "Trollstigen"
    ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 5.32,
     "km": 286,
@@ -6284,7 +7682,7 @@
     8.07207
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 4.0,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -6293,9 +7691,21 @@
    "valhalla_t": 3.7,
    "valhalla_km": 242,
    "snapp_m": 15,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    145590,
+    6969536
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "kvitfjellet": {
@@ -6337,7 +7747,7 @@
     8.04261
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 4.1,
    "fra": "osrm",
    "hvorfor_null": null,
@@ -6346,9 +7756,21 @@
    "valhalla_t": 3.74,
    "valhalla_km": 244,
    "snapp_m": 11,
-   "ferge": false,
    "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": null
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    144190,
+    6962864
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "tortenviktinden": {
@@ -6390,7 +7812,7 @@
     13.32841
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 7.7,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -6399,13 +7821,25 @@
    "valhalla_t": 7.76,
    "valhalla_km": 521,
    "snapp_m": 4,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 7.72,
     "km": 486,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    420924,
+    7359162
+   ],
+   "regnet": "2027-01-01"
   }
  },
  "synshorn": {
@@ -6440,7 +7874,51 @@
    "35-42": 25
   },
   "region_utenfor_km": 0,
-  "ingen_skiterreng": false
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    168464,
+    6816442
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    61.33051,
+    8.7917
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": null,
+   "fra": null,
+   "hvorfor_null": "fant ingen rute utenom vinterstengt veg: Gardli - Bygdin, Valdresflye",
+   "osrm_t": 5.51,
+   "osrm_km": 336,
+   "valhalla_t": null,
+   "valhalla_km": null,
+   "snapp_m": 18,
+   "unngatt": [
+    "Gardli - Bygdin",
+    "Valdresflye"
+   ],
+   "ferge": null,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  },
+  "veto": {
+   "punkter": [
+    61.33051,
+    8.7917,
+    168464,
+    6816442
+   ],
+   "laveste_terskel": 29,
+   "dato": "2027-01-01"
+  }
  },
  "rauma-skisenter": {
   "nokkel": [
@@ -6478,7 +7956,7 @@
     7.64456
    ],
    "dato": "2027-01-01",
-   "regel": 2,
+   "regel": 3,
    "kjoretid": 4.9,
    "fra": "valhalla egen veg",
    "hvorfor_null": null,
@@ -6487,13 +7965,350 @@
    "valhalla_t": 5.14,
    "valhalla_km": 302,
    "snapp_m": 5,
-   "ferge": false,
    "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
    "valhalla_egen_veg": {
     "t": 4.94,
     "km": 253,
     "ikke_brukt_pga": []
    }
+  },
+  "skog": {
+   "nokkel": [
+    2,
+    124061,
+    6962041
+   ],
+   "regnet": "2027-01-01"
+  }
+ },
+ "bitihorn": {
+  "nokkel": [
+   1,
+   61.29434,
+   8.79942,
+   "bratt",
+   "NO",
+   1607.0
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1607,
+   "lat": 61.29436,
+   "lon": 8.79946,
+   "x": 168096,
+   "y": 6811350,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 3,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1607.0,
+   "fra": "omtale i steder.json"
+  },
+  "nordavvik": 5.44,
+  "klasser": {
+   "18-25": 130,
+   "25-30": 59,
+   "30-35": 38,
+   "35-42": 28
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    168096,
+    6811350
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    61.31864,
+    8.80557
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": null,
+   "fra": null,
+   "hvorfor_null": "fant ingen rute utenom vinterstengt veg: Gardli - Bygdin, Valdresflye",
+   "osrm_t": 5.53,
+   "osrm_km": 338,
+   "valhalla_t": null,
+   "valhalla_km": null,
+   "snapp_m": 3,
+   "unngatt": [
+    "Gardli - Bygdin",
+    "Valdresflye"
+   ],
+   "ferge": null,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "tusten-skiheiser": {
+  "nokkel": [
+   1,
+   62.77955,
+   7.25028,
+   "heis",
+   "NO",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 686,
+   "lat": 62.78061,
+   "lon": 7.25076,
+   "x": 105242,
+   "y": 6984936,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 121,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 6.9,
+  "klasser": {
+   "18-25": 164,
+   "25-30": 63,
+   "30-35": 29,
+   "35-42": 31
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    105203,
+    6984822
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.76461,
+    7.2709
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 3.7,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 3.73,
+   "osrm_km": 213,
+   "valhalla_t": 3.58,
+   "valhalla_km": 213,
+   "snapp_m": 50,
+   "unngatt": [],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "hornindal-skisenter": {
+  "nokkel": [
+   1,
+   62.01287,
+   6.53369,
+   "heis",
+   "NO",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 775,
+   "lat": 62.01308,
+   "lon": 6.53132,
+   "x": 57530,
+   "y": 6904590,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 127,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 7.49,
+  "klasser": {
+   "18-25": 185,
+   "25-30": 82,
+   "30-35": 53,
+   "35-42": 19
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    57651,
+    6904550
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.00703,
+    6.56363
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 6.6,
+   "fra": "valhalla egen veg",
+   "hvorfor_null": null,
+   "osrm_t": 8.12,
+   "osrm_km": 455,
+   "valhalla_t": 7.23,
+   "valhalla_km": 455,
+   "snapp_m": 11,
+   "unngatt": [
+    "Gamle Strynefjellsvegen"
+   ],
+   "ferge": true,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": {
+    "t": 6.56,
+    "km": 345,
+    "ikke_brukt_pga": []
+   }
+  }
+ },
+ "vangslia": {
+  "nokkel": [
+   1,
+   62.62573,
+   9.64672,
+   "heis",
+   "NO",
+   null
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1248,
+   "lat": 62.6267,
+   "lon": 9.64523,
+   "x": 225540,
+   "y": 6955400,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 133,
+   "merknad": null
+  },
+  "kildehoyde": null,
+  "nordavvik": 4.76,
+  "klasser": {
+   "18-25": 152,
+   "25-30": 79,
+   "30-35": 30,
+   "35-42": 8
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    225608,
+    6955285
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.60813,
+    9.64493
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 2.0,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 1.99,
+   "osrm_km": 120,
+   "valhalla_t": 1.77,
+   "valhalla_km": 120,
+   "snapp_m": 15,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
+  }
+ },
+ "okla-snydda": {
+  "nokkel": [
+   1,
+   62.68967,
+   9.26297,
+   "bratt",
+   "NO",
+   1580
+  ],
+  "regnet": "2027-01-01",
+  "topp": {
+   "m": 1582,
+   "lat": 62.68955,
+   "lon": 9.26226,
+   "x": 206572,
+   "y": 6964070,
+   "kilde": "kartverket-dtm",
+   "fra_navnepunkt_m": 39,
+   "merknad": null
+  },
+  "kildehoyde": {
+   "m": 1580.0,
+   "fra": "https://ut.no/turforslag/1110880/okla-pa-ski-fra-dalen"
+  },
+  "nordavvik": 5.1,
+  "klasser": {
+   "18-25": 96,
+   "25-30": 96,
+   "30-35": 91,
+   "35-42": 77
+  },
+  "region_utenfor_km": 0,
+  "ingen_skiterreng": false,
+  "skog": {
+   "nokkel": [
+    2,
+    206572,
+    6964070
+   ],
+   "regnet": "2027-01-01"
+  },
+  "vei": {
+   "parkering": [
+    62.65946,
+    9.27791
+   ],
+   "dato": "2027-01-01",
+   "regel": 3,
+   "kjoretid": 2.5,
+   "fra": "osrm",
+   "hvorfor_null": null,
+   "osrm_t": 2.47,
+   "osrm_km": 148,
+   "valhalla_t": 2.22,
+   "valhalla_km": 147,
+   "snapp_m": 2,
+   "unngatt": [],
+   "ferge": false,
+   "ubekreftet": {
+    "osrm": [],
+    "valhalla": []
+   },
+   "valhalla_egen_veg": null
   }
  }
 }

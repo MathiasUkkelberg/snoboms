@@ -144,6 +144,17 @@ def kartverket(x0: float, y0: float, x1: float, y1: float, r: float) -> Rute:
     return Rute(z, x0, topp, r)
 
 
+def punktrute(x0: float, y0: float, x1: float, y1: float, r: float) -> tuple[Rute, str]:
+    """A small Kartverket grid from the point-height service, for when the WCS is down. (grid, data sources named)."""
+    kol, rad = int(math.ceil((x1 - x0) / r)), int(math.ceil((y1 - y0) / r))
+    assert kol * rad <= 2000, "the point service is for small windows only"
+    gx, gy = np.meshgrid(x0 + r * (np.arange(kol) + 0.5), y0 + r * (rad - np.arange(rad) - 0.5))
+    lon, lat = FRA_UTM.transform(gx.ravel(), gy.ravel())
+    svar = punkthoyder([(round(float(a), 7), round(float(o), 7)) for a, o in zip(lat, lon)])
+    z = np.array([np.nan if h is None else h for h, _ in svar], "float32").reshape(rad, kol)
+    return Rute(z, x0, y0 + rad * r, r), ",".join(sorted({str(k) for _, k in svar}))
+
+
 def punkthoyder(punkter: list[tuple[float, float]]) -> list[tuple[float | None, str | None]]:
     """(height, data source) from Kartverket for (lat, lon) points."""
     ut = []

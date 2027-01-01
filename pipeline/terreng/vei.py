@@ -8,6 +8,8 @@ Closed roads:  every road object in NVDB with a yearly winter closure (type 107 
                Sognefjellet, Valdresflye and the rest), plus Aursjoevegen from OpenStreetMap, which NVDB doesn't
                list (a private toll road). The route's geometry is tested against them, not its road names.
 Unconfirmed:   Norangsdalen (fv. 655): no source for its winter status, so it is never a reason for a shorter time.
+               OSRM's road and Valhalla's along it are tested too; what they use is stored, the time stays.
+Ferry:         OSRM's ferry steps, Valhalla's summary.has_ferry; "ferge" follows the route the number is taken from.
 Both routers give ferry crossing time without waiting. No key, no account.
 """
 from __future__ import annotations
@@ -32,9 +34,13 @@ OSRM = "https://router.project-osrm.org/route/v1/driving/"
 VALHALLA = "https://valhalla1.openstreetmap.de/route"
 NVDB = "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/107"
 OVERPASS = "https://overpass-api.de/api/interpreter"
-REGEL = 2                  # bump when the rule for the number changes: every driving time is computed again
+REGEL = 3                  # bump when the rule for the number changes: every driving time is computed again
 MAKS_SNAPP = 500.0         # metres from the parking to the nearest road the router knows: further is not the parking
 MIN_OVERLAPP = 150.0       # metres along a closed road before it counts as used (less is a junction)
+
+
+class IngenRute(Exception):
+    """Valhalla finds no way at all with the excluded roads."""
 
 
 def _til_utm(geom):
@@ -130,8 +136,13 @@ def valhalla(lat: float, lon: float, gjennom: list = (), utelat: list = ()) -> d
     spm = {"locations": punkter, "costing": "auto"}
     if utelat:
         spm["exclude_locations"] = [{"lat": a, "lon": o} for a, o in utelat]
-    t = hent(VALHALLA, params={"json": json.dumps(spm, separators=(",", ":"))}).json()["trip"]
-    return {"timer": t["summary"]["time"] / 3600, "km": t["summary"]["length"],
+    try:
+        t = hent(VALHALLA, params={"json": json.dumps(spm, separators=(",", ":"))}).json()["trip"]
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 400 and e.response.json().get("error_code") == 442:
+            raise IngenRute from e
+        raise
+    return {"timer": t["summary"]["time"] / 3600, "km": t["summary"]["length"], "ferge": bool(t["summary"]["has_ferry"]),
             "linje": [p for leg in t["legs"] for p in _polylinje6(leg["shape"])]}
 
 
@@ -209,6 +220,21 @@ def timer_vist(t: float) -> float:
 
 
 def kjoretid(lat: float, lon: float, stengte: list, ubekreftet: list) -> dict:
+    """_kjoretid, and no number when there is no way at all without the closed roads (the parking lies on one)."""
+    try:
+        return _kjoretid(lat, lon, stengte, ubekreftet)
+    except IngenRute:
+        a = osrm(lat, lon)
+        treff = brukte_stengte(a["linje"], stengte)
+        if not treff:
+            raise
+        return {"regel": REGEL, "kjoretid": None, "fra": None, "hvorfor_null": "fant ingen rute utenom vinterstengt veg: " + ", ".join(treff),
+                "osrm_t": round(a["timer"], 2), "osrm_km": round(a["km"]), "valhalla_t": None, "valhalla_km": None,
+                "snapp_m": round(a["snapp_m"]), "unngatt": treff, "ferge": None,
+                "ubekreftet": {"osrm": brukte_stengte(a["linje"], ubekreftet), "valhalla": []}, "valhalla_egen_veg": None}
+
+
+def _kjoretid(lat: float, lon: float, stengte: list, ubekreftet: list) -> dict:
     """{"kjoretid": hours | None, "hvorfor_null": text | None, ...both sources...}
 
     OSRM's fastest route, or its fastest way around winter-closed roads (vinterrute). Valhalla is asked along the same
@@ -236,5 +262,8 @@ def kjoretid(lat: float, lon: float, stengte: list, ubekreftet: list) -> dict:
         hvorfor = f"nærmeste veg i rutetjenesten er {a['snapp_m']:.0f} m fra parkeringen"
     return {"regel": REGEL, "kjoretid": None if hvorfor else timer_vist(t), "fra": None if hvorfor else fra, "hvorfor_null": hvorfor,
             "osrm_t": round(a["timer"], 2), "osrm_km": round(a["km"]), "valhalla_t": round(b["timer"], 2), "valhalla_km": round(b["km"]),
-            "snapp_m": round(a["snapp_m"]), "ferge": a["ferge"], "unngatt": unngatt,
+            "snapp_m": round(a["snapp_m"]), "unngatt": unngatt,
+            # does the route the number comes from cross by ferry
+            "ferge": None if hvorfor else {"osrm": a, "valhalla": b, "valhalla egen veg": egen}[fra]["ferge"],
+            "ubekreftet": {"osrm": brukte_stengte(a["linje"], ubekreftet), "valhalla": brukte_stengte(b["linje"], ubekreftet)},
             "valhalla_egen_veg": None if egen is None else {"t": round(egen["timer"], 2), "km": round(egen["km"]), "ikke_brukt_pga": egen_paa}}

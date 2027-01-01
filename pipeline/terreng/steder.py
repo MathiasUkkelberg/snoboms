@@ -10,11 +10,13 @@ One row (contracts.ts StedTerreng) for every place that isn't 'avvist'.
 was found, which height it was checked against, steepness classes, both driving times with date, and an INTERNAL
 slope check that is never published.
 
-topp        Norway: the local summit in Kartverket's terrain model. Sweden: in GLO-30. Where topper's text or
+topp        Norway: the local summit in Kartverket's terrain model (while its WCS is down: in the coarser point-height
+            service, and measured again on the next run). Sweden: in GLO-30. Where topper's text or
             kjente_hoyder.json or Wikidata gives a height, the summit that matches it (the name register's point is
             often on a shoulder, or in the middle of a massif). Lift-served places are not moved to another summit.
 heng        25 m GLO-30, see helning.py. Around the summit (tur, bratt) or the place point (heis).
-kjoretid    only for 'godkjent' places with a parking point, see vei.py.
+skog        skiable slopes with trees (ESA WorldCover) around the same point, see skog.py.
+kjoretid    only for 'godkjent' places with a parking point, see vei.py. `ferje` goes with it.
 """
 from __future__ import annotations
 
@@ -28,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pipeline.terreng import dem, helning, vei
+from pipeline.terreng import dem, helning, skog, vei
 
 MODUL = Path(__file__).resolve().parent
 ROT = MODUL.parents[1]
@@ -115,23 +117,63 @@ def velg_topp(rute: dem.Rute, x: float, y: float, heis: bool, fasit: float | Non
     return (*naer, "ingen lokal topp innen 300 m av navnepunktet: høyden gjelder punktet, ikke sikkert toppen")
 
 
-def finn_topp(sted: dict, fasit: float | None) -> dict:
+def topp_fra_punkter(x: float, y: float, heis: bool, fasit: float | None) -> tuple[float, float, float, str | None, str]:
+    """(x, y, height, remark, source) when Kartverket's WCS doesn't answer: the summit is found in GLO-30 and then
+    measured in Kartverket's point-height service, 5 m apart and 1 m around the highest point."""
+    tx, ty, _, merknad = velg_topp(dem.glo30(x, y, 2600, 10), x, y, heis, fasit)
+    halv = 25 if heis else 60
+    for _ in range(3):
+        rute, _ = dem.punktrute(tx - halv, ty - halv, tx + halv, ty + halv, 5)
+        i = np.unravel_index(np.nanargmax(rute.z), rute.z.shape)
+        gx, gy = rute.xy()
+        paa_kanten = 0 in i or i[0] == rute.z.shape[0] - 1 or i[1] == rute.z.shape[1] - 1
+        tx, ty = float(gx[0, i[1]]), float(gy[i[0], 0])
+        if heis or not paa_kanten:
+            break
+    else:
+        merknad = "høyeste punkt lå fortsatt på kanten av søkevinduet: høyden er ikke sikkert toppen"
+    fin, kilder = dem.punktrute(tx - 5, ty - 5, tx + 6, ty + 6, 1)
+    i = np.unravel_index(np.nanargmax(fin.z), fin.z.shape)
+    gx, gy = fin.xy()
+    return float(gx[0, i[1]]), float(gy[i[0], 0]), float(fin.z[i]), merknad, f"kartverket-punkt ({kilder})"
+
+
+def topp_fra_wcs(x: float, y: float, heis: bool, fasit: float | None) -> tuple[float, float, float, str | None, str]:
+    for halv in (800, 2600):
+        rute = dem.kartverket(x - halv, y - halv, x + halv, y + halv, 10)
+        tx, ty, h, merknad = velg_topp(rute, x, y, heis, fasit)
+        if heis or (fasit is not None and abs(h - fasit) <= TREFF_M):
+            break
+    fin = dem.kartverket(tx - 25, ty - 25, tx + 25, ty + 25, 1)          # sharp peaks: the 1 m model
+    if merknad == PAA_PUNKTET:
+        h = float(fin.z[fin.celle(tx, ty)])
+    else:
+        i = np.unravel_index(np.nanargmax(fin.z), fin.z.shape)
+        gx, gy = fin.xy()
+        tx, ty, h = float(gx[0, i[1]]), float(gy[i[0], 0]), float(fin.z[i])
+    return tx, ty, h, merknad, "kartverket-dtm"
+
+
+def selve_punktet(sted: dict, x: float, y: float) -> tuple[float, float, float, str | None, str]:
+    """The height of the place point itself: a lift top that isn't a summit is never moved uphill."""
+    try:
+        fin = dem.kartverket(x - 25, y - 25, x + 25, y + 25, 1)
+        return x, y, float(fin.z[fin.celle(x, y)]), None, "kartverket-dtm"
+    except RuntimeError:
+        h, kilde = dem.punkthoyder([(sted["lat"], sted["lon"])])[0]
+        return x, y, float(h), None, f"kartverket-punkt ({kilde})"
+
+
+def finn_topp(sted: dict, fasit: float | None, heis: bool) -> dict:
     x, y = dem.TIL_UTM.transform(sted["lon"], sted["lat"])
-    heis = sted["type"] == "heis"
-    if sted["land"] == "NO":
-        for halv in (800, 2600):
-            rute = dem.kartverket(x - halv, y - halv, x + halv, y + halv, 10)
-            tx, ty, h, merknad = velg_topp(rute, x, y, heis, fasit)
-            if heis or (fasit is not None and abs(h - fasit) <= TREFF_M):
-                break
-        fin = dem.kartverket(tx - 25, ty - 25, tx + 25, ty + 25, 1)          # sharp peaks: the 1 m model
-        if merknad == PAA_PUNKTET:
-            h = float(fin.z[fin.celle(tx, ty)])
-        else:
-            i = np.unravel_index(np.nanargmax(fin.z), fin.z.shape)
-            gx, gy = fin.xy()
-            tx, ty, h = float(gx[0, i[1]]), float(gy[i[0], 0]), float(fin.z[i])
-        kilde = "kartverket-dtm"
+    if heis and sted["type"] != "heis" and sted["land"] == "NO":
+        tx, ty, h, merknad, kilde = selve_punktet(sted, x, y)
+    elif sted["land"] == "NO":
+        try:
+            tx, ty, h, merknad, kilde = topp_fra_wcs(x, y, heis, fasit)
+        except RuntimeError as e:
+            print(f"{sted['id']}: {e}; bruker Kartverkets punkthøyder", flush=True)
+            tx, ty, h, merknad, kilde = topp_fra_punkter(x, y, heis, fasit)
     else:
         rute = dem.glo30(x, y, 2600, 10)
         tx, ty, h, merknad = velg_topp(rute, x, y, heis, fasit)
@@ -143,6 +185,16 @@ def finn_topp(sted: dict, fasit: float | None) -> dict:
     lon, lat = dem.FRA_UTM.transform(tx, ty)
     return {"m": int(round(h)), "lat": round(lat, 5), "lon": round(lon, 5), "x": round(tx), "y": round(ty), "kilde": kilde,
             "fra_navnepunkt_m": int(round(float(np.hypot(tx - x, ty - y)))), "merknad": merknad}
+
+
+def er_heispunkt(sted: dict, kjente: dict) -> bool:
+    """A lift-served place, or one whose point is the top of a lift and not a summit (kjente_hoyder.json)."""
+    return sted["type"] == "heis" or bool(kjente.get(sted["id"], {}).get("heispunkt"))
+
+
+def midtpunkt(sted: dict, topp: dict, heis: bool) -> tuple[float, float]:
+    """What the slopes are counted around: the place point for lifts, the summit for the rest."""
+    return dem.TIL_UTM.transform(sted["lon"], sted["lat"]) if heis else (topp["x"], topp["y"])
 
 
 # ───────────── avalanche region ─────────────
@@ -199,19 +251,17 @@ def bygg(alle: bool = False) -> int:
     rader = {r["id"]: r for r in les(UT, [])}
     kjente = les(MODUL / "kjente_hoyder.json", {})
     lat_region = lat_stengte = lat_ubekreftet = None
-    ut, nye_grunnlag, endret = [], {}, []
+    ut, nye_grunnlag, endret, usjekket = [], {}, [], []
 
     for sted in steder:
         sid = sted["id"]
         rad, g = rader.get(sid), dict(grunnlag.get(sid) or {})
         nokkel = [VERSJON, sted["lat"], sted["lon"], sted["type"], sted["land"], kjente.get(sid, {}).get("m") or omtale_hoyde(sted)]
-        if alle or rad is None or g.get("nokkel") != nokkel:
+        reserve = str(g.get("topp", {}).get("kilde", "")).startswith("kartverket-punkt")        # measured while the WCS was down
+        if alle or rad is None or g.get("nokkel") != nokkel or reserve:
             fasit, fra = kilde_hoyde(sted, kjente)
-            topp = finn_topp(sted, fasit)
-            if sted["type"] == "heis":
-                sx, sy = dem.TIL_UTM.transform(sted["lon"], sted["lat"])
-            else:
-                sx, sy = topp["x"], topp["y"]
+            topp = finn_topp(sted, fasit, er_heispunkt(sted, kjente))
+            sx, sy = midtpunkt(sted, topp, er_heispunkt(sted, kjente))
             avvik = helning.nordavvik(sted["lat"], sted["lon"])
             h = helning.heng(dem.glo30(sx, sy, helning.RADIUS + 100), sx, sy, avvik)
             if sted["land"] == "NO":
@@ -228,6 +278,14 @@ def bygg(alle: bool = False) -> int:
             print(f"{sid}: topp {topp['m']} m" + (f" ({topp['merknad']})" if topp["merknad"] else "")
                   + f", {sum(h['heng'].values())} ha, region {region}" + (f" ({utenfor} km utenfor)" if utenfor else ""), flush=True)
 
+        sx, sy = midtpunkt(sted, g["topp"], er_heispunkt(sted, kjente))
+        nokkel_skog = [skog.REGEL, round(sx), round(sy)]
+        if "skog" not in rad or g.get("skog", {}).get("nokkel") != nokkel_skog:
+            rad["skog"] = skog.rundt(sx, sy)
+            g["skog"] = {"nokkel": nokkel_skog, "regnet": i_dag()}
+            endret.append(sid)
+            print(f"{sid}: skog {rad['skog']}", flush=True)
+
         p = sted.get("parkering")
         if sted["status"] == "godkjent" and p:
             if g.get("vei", {}).get("parkering") != [p["lat"], p["lon"]] or g["vei"].get("regel") != vei.REGEL:
@@ -240,12 +298,22 @@ def bygg(alle: bool = False) -> int:
                       + (f", NULL: {v['hvorfor_null']}" if v["hvorfor_null"] else ""), flush=True)
             rad["kjoretid"] = g["vei"]["kjoretid"]
             if sted["type"] == "tur" and sted["land"] == "NO" and g.get("veto", {}).get("punkter") != [p["lat"], p["lon"], g["topp"]["x"], g["topp"]["y"]]:
-                t = veto(p, g["topp"])
-                g["veto"] = {"punkter": [p["lat"], p["lon"], g["topp"]["x"], g["topp"]["y"]], "laveste_terskel": t, "dato": i_dag()}
-                endret.append(sid)
-                print(f"{sid}: intern helningssjekk, laveste terskel {t}", flush=True)
+                try:
+                    t = veto(p, g["topp"])
+                except RuntimeError as e:                        # no answer is not a pass: the next run tries again
+                    g.pop("veto", None)
+                    usjekket.append(sid)
+                    print(f"{sid}: {e}", flush=True)
+                else:
+                    g["veto"] = {"punkter": [p["lat"], p["lon"], g["topp"]["x"], g["topp"]["y"]], "laveste_terskel": t, "dato": i_dag()}
+                    endret.append(sid)
+                    print(f"{sid}: intern helningssjekk, laveste terskel {t}", flush=True)
         else:
             rad["kjoretid"] = None
+        if rad["kjoretid"] is None:
+            rad.pop("ferje", None)
+        else:
+            rad["ferje"] = g["vei"]["ferge"]
         ut.append(rad)
         nye_grunnlag[sid] = g
         # save as we go, so a source that fails late doesn't cost the whole run
@@ -259,6 +327,8 @@ def bygg(alle: bool = False) -> int:
         if (g.get("veto", {}).get("laveste_terskel") or 0) > VETO_GRADER:
             print(f"TIL topper: {sid} er 'tur', men fra parkeringen nås toppen bare gjennom ruter brattere enn {VETO_GRADER} grader "
                   f"(laveste terskel {g['veto']['laveste_terskel']})")
+    for sid in usjekket:
+        print(f"IKKE SJEKKET: {sid} er 'tur' uten helningssjekk (Kartverket svarte ikke). Kjør på nytt senere.")
     print(f"{len(ut)} rows, {len(set(endret))} computed now, {UT.stat().st_size} bytes")
     return 0
 

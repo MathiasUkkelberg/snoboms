@@ -12,7 +12,7 @@ import pytest
 from pyproj import Geod
 from shapely.geometry import LineString
 
-from pipeline.terreng import dem, helning, steder, vei
+from pipeline.terreng import dem, helning, skog, steder, vei
 
 FIX = Path(__file__).resolve().parent / "fixtures"
 ROT = Path(__file__).resolve().parents[2]
@@ -172,9 +172,92 @@ def test_an_own_route_on_a_closed_or_unconfirmed_road_is_not_adopted(monkeypatch
     paa_kort = [("Veg", vei._til_utm(LineString(kort)))]
     monkeypatch.setattr(vei, "osrm", lambda *a, **k: {"timer": 7.0, "km": 400, "snapp_m": 5, "ferge": False, "linje": lang})
     monkeypatch.setattr(vei, "valhalla", lambda lat, lon, gjennom=(), utelat=(): (
-        {"timer": 6.0, "km": 400, "linje": lang} if gjennom else {"timer": 4.0, "km": 300, "linje": kort}))
+        {"timer": 6.0, "km": 400, "ferge": False, "linje": lang} if gjennom
+        else {"timer": 4.0, "km": 300, "ferge": True, "linje": kort}))
     v = vei.kjoretid(62.1, 7.0, paa_kort if stengt else [], paa_kort if ubekreftet else [])
     assert v["kjoretid"] == ventet
+    assert v["ferge"] is (ventet == 4.0)                                 # the ferry belongs to the route the number is from
+
+
+def test_an_unconfirmed_road_on_osrms_route_is_stored_and_the_time_stays(monkeypatch):
+    lang = [[7.0, 62.0], [7.0, 62.1]]
+    veg = [("Veg", vei._til_utm(LineString(lang)))]
+    rute = {"timer": 7.0, "km": 400, "snapp_m": 5, "ferge": True, "linje": lang}
+    monkeypatch.setattr(vei, "osrm", lambda *a, **k: dict(rute))
+    monkeypatch.setattr(vei, "valhalla", lambda *a, **k: dict(rute, timer=6.0, ferge=False))
+    v = vei.kjoretid(62.1, 7.0, [], veg)
+    assert v["kjoretid"] == 7.0 and v["ferge"] is True
+    assert v["ubekreftet"] == {"osrm": ["Veg"], "valhalla": ["Veg"]}
+
+
+def test_a_parking_on_a_closed_road_has_no_driving_time(monkeypatch):
+    lang = [[7.0, 62.0], [7.0, 62.1]]
+    veg = [("Stengt", vei._til_utm(LineString(lang)))]
+    monkeypatch.setattr(vei, "osrm", lambda *a, **k: {"timer": 4.0, "km": 300, "snapp_m": 5, "ferge": False, "linje": lang})
+
+    def ingen(*a, **k):
+        raise vei.IngenRute
+
+    monkeypatch.setattr(vei, "valhalla", ingen)
+    v = vei.kjoretid(62.1, 7.0, veg, [])
+    assert v["kjoretid"] is None and v["hvorfor_null"].endswith("Stengt")
+    with pytest.raises(vei.IngenRute):                                    # without a closed road it is a fault, not "none"
+        vei.kjoretid(62.1, 7.0, [], [])
+
+
+def test_a_lift_point_that_is_not_a_summit_keeps_its_own_height(monkeypatch):
+    sted = {"id": "a", "type": "bratt", "land": "NO", "lat": 62.40895, "lon": 7.19132}
+    x, y = dem.TIL_UTM.transform(sted["lon"], sted["lat"])
+    z = np.tile(np.arange(50.0) + 767, (50, 1))                              # the ground rises east of the point
+    monkeypatch.setattr(dem, "kartverket", lambda x0, y0, x1, y1, r: dem.Rute(z, x - 25, y + 25, 1.0))
+    v = steder.finn_topp(sted, 792.0, steder.er_heispunkt(sted, {"a": {"heispunkt": True}}))
+    assert v["m"] == 792 and v["fra_navnepunkt_m"] == 0
+
+
+def _bakke(grader: float, fot: float) -> dem.Rute:
+    """A uniform slope rising northwards from `fot` metres, 25 m pixels."""
+    n, r = 128, 25.0
+    z = fot + np.tan(np.radians(grader)) * r * (n - 1 - np.arange(n))[:, None] * np.ones((1, n))
+    return dem.Rute(z.astype("float32"), 0.0, n * r, r)
+
+
+def test_skiable_forest_needs_trees_slope_height_and_nearness():
+    r = _bakke(25.0, 200.0)
+    alle, x, y = np.ones(r.z.shape), 1600.0, 1600.0
+    v = skog.tell(r, alle, x, y)
+    assert v["ha"] > 100 and 300 <= v["hoyde"] <= 900
+    assert skog.tell(r, alle * 0.4, x, y) is None                          # under half of the pixel is forest
+    assert skog.tell(_bakke(10.0, 200.0), alle, x, y) is None              # too flat
+    assert skog.tell(_bakke(25.0, 1000.0), alle, x, y) is None             # above 900 m
+    assert skog.tell(r, alle, x + 10_000, y) is None                       # further than 1.5 km
+    halv = alle.copy()
+    halv[:, :64] = 0
+    assert skog.tell(r, halv, x, y)["ha"] == pytest.approx(v["ha"] / 2, rel=0.05)
+
+
+def test_a_worldcover_box_over_a_tile_corner_is_put_together_from_four_tiles(monkeypatch):
+    sett = []
+
+    def les(navn, kol, rad, bredde, hoyde):
+        sett.append(navn)
+        assert 0 <= kol and kol + bredde <= 36_000 and 0 <= rad and rad + hoyde <= 36_000
+        return np.full((hoyde, bredde), {"N60E009": 1, "N60E012": 2, "N63E009": 3, "N63E012": 4}[navn], "uint8")
+
+    monkeypatch.setattr(skog, "_les", les)
+    k, vest, nord = skog.klasser(11.99, 62.99, 12.02, 63.01)
+    assert sorted(sett) == ["N60E009", "N60E012", "N63E009", "N63E012"]
+    assert (vest, nord) == pytest.approx((11.99, 63.01), abs=1e-3)
+    assert [k[0, 0], k[0, -1], k[-1, 0], k[-1, -1]] == [3, 4, 1, 2]       # north west, north east, south west, south east
+
+
+def test_a_failed_worldcover_read_raises_and_never_means_no_forest(monkeypatch):
+    def feil(*a):
+        raise OSError("no answer")
+
+    monkeypatch.setattr(skog, "_les", feil)
+    x, y = dem.TIL_UTM.transform(12.2, 63.3)
+    with pytest.raises(OSError):
+        skog.treandel(dem.Rute(np.zeros((8, 8), "float32"), x, y, 25.0))
 
 
 def test_stored_driving_times_follow_the_rule():
@@ -196,12 +279,14 @@ def test_committed_rows_match_the_place_file():
     ider = [r["id"] for r in rader]
     assert len(ider) == len(set(ider))
     assert set(ider) <= {f["id"] for f in fakta}
-    if set(ider) != finnes:
-        pytest.skip(f"steder.json has changed: run python -m pipeline.terreng.steder ({len(finnes - set(ider))} new)")
     land = {f["id"]: f["land"] for f in fakta}
     for r in rader:
         assert set(r["heng"]) == set(helning.RETNINGER) and r["skiHoyde"][0] <= r["skiHoyde"][1], r["id"]
         assert (r["varsomRegion"] is None) == (land[r["id"]] == "SE"), r["id"]
+        assert ("ferje" in r) == (r["kjoretid"] is not None), r["id"]
+        assert r["skog"] is None or (r["skog"]["ha"] > 0 and skog.LAVEST <= r["skog"]["hoyde"] <= skog.HOYEST), r["id"]
+    if set(ider) != finnes:
+        pytest.skip(f"steder.json has changed: run python -m pipeline.terreng.steder ({len(finnes - set(ider))} new)")
 
 
 def lag_klipp():
