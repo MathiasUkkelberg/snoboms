@@ -74,8 +74,24 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
   const harKart = dager.length > 0;
   const kartVises = harKart && (bred || vis === 'kart');
   const listeVises = bred || !kartVises;
+  // A tap on "Kart": the map starts below the answer, so the switch goes to the top. Without animation, and only on a
+  // tap, so that a link with ?vis=kart opens at the answer and its danger.
+  const [tilKartet, settTilKartet] = useState<object | null>(null);
+  // A place chosen before the tap keeps its card under the map, not as a sheet over it, until the map is used.
+  const [arkIFlyt, settArkIFlyt] = useState(false);
+  const velgVisning = (v: Vis) => {
+    velgVis(v);
+    if (v !== 'kart') return;
+    settTilKartet({});
+    settArkIFlyt(true);
+  };
+  useLayoutEffect(() => {
+    if (tilKartet) document.querySelector('.visvelger')?.scrollIntoView({ block: 'start' });
+  }, [tilKartet]);
+
   const velgIKartet = (id: string | null) => {
     settSted(id);
+    settArkIFlyt(false);
     if (id) settFraKart({ id });
   };
 
@@ -130,7 +146,7 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
           <Dagvelger dager={dager} valgt={valgt} iDag={iDag} velg={velg} />
         </div>
       )}
-      {harKart && <Visvelger vis={vis} velg={velgVis} />}
+      {harKart && <Visvelger vis={vis} velg={velgVisning} />}
       {valgt > iDag && fram && <p class="forbehold">{fram.tekst.nb}</p>}
 
       {harKart && (
@@ -178,7 +194,7 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
                 <>
                   <p class="bare-skjermleser" role="status">{valgtRad?.sted.navn}</p>
                   {valgtRad && (
-                    <section class="kartark" aria-label={valgtRad.sted.navn}>
+                    <section class={arkIFlyt ? 'kartark kartark-i-flyt' : 'kartark'} aria-label={valgtRad.sted.navn}>
                       <button type="button" class="kartark-lukk" onClick={lukkArk}>{t('kart.lukk')}</button>
                       {kort(valgtRad)}
                     </section>

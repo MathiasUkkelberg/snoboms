@@ -40,9 +40,11 @@
 .kartark article { padding-top: 0.5rem; border-top: 0; }
 .kartark-lukk { display: block; margin-left: auto; min-height: 2.75rem; padding: 0 var(--mellom); font: inherit; font-weight: 700; background: var(--bunn); color: var(--blekk); border: 2px solid var(--blekk); border-radius: var(--hjorne); cursor: pointer; }
 .listespalte article { scroll-margin-top: var(--mellom); }
+/* Room to scroll the switch to the top before the map has arrived. */
+@media (max-width: 999.98px) { .kartspalte { min-height: 100vh; min-height: 100svh; } }
 /* Not on a low screen or with very large text: a sheet would leave no map. */
 @media (max-width: 999.98px) and (min-height: 40rem) {
-  .kartark { position: sticky; bottom: 0; z-index: 8; max-height: 40vh; max-height: 40svh; overflow: auto; overscroll-behavior: contain; border-top: 3px solid var(--blekk); padding-top: 0.5rem; }
+  .kartark:not(.kartark-i-flyt) { position: sticky; bottom: 0; z-index: 8; max-height: 40vh; max-height: 40svh; overflow: auto; overscroll-behavior: contain; border-top: 3px solid var(--blekk); padding-top: 0.5rem; }
 }
 
 @media (min-width: 1000px) {
