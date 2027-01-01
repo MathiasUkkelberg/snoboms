@@ -32,7 +32,9 @@ def test_innhold(fil):
     assert [(b["tilpasset"], b["testet"]) for b in fil["bakprove"]] == [
         ("2024/25", "2025/26"), ("2025/26", "2024/25"), ("2024/25 og 2025/26", "desember 2026")]
     assert fil["varsler"] == [] and fil["bom"] == []
-    assert {p["id"]: p["dom"] for p in fil["pastander"]} == {"forer-tall": "bevist", "varsler-fram": "lovende", "denne-vinteren": "ikke-stottet"}
+    assert {p["id"]: p["dom"] for p in fil["pastander"]} == {
+        "forer-tall": "bevist", "varsler-fram": "ikke-testet", "denne-vinteren": "ikke-testet", "le-side": "ikke-stottet",
+        "vind-i-hoyden": "ikke-stottet", "blatur": "ikke-testet", "stormdag": "ikke-testet", "varfore": "ikke-testet"}
 
 
 def test_smaa_grupper_har_ikke_tall(fil):
