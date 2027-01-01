@@ -5,6 +5,7 @@ dist-test/
 .check/
 .cache/
 .arkiv/
+.arkiv-les/
 /data/
 __pycache__/
 *.pyc

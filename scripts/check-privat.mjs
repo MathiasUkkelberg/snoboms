@@ -14,7 +14,7 @@ const i = process.argv.indexOf('--rot');
 const d = process.argv.indexOf('--data');
 const bareData = d > -1;
 const rot = bareData ? resolve(process.argv[d + 1] ?? '') : i > -1 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL('..', import.meta.url));
-const HOPP = ['node_modules', '.venv', '.git', '.check', '.cache', '.arkiv', 'test-results', 'playwright-report', '__pycache__', '.ruff_cache', '.pytest_cache'];
+const HOPP = ['node_modules', '.venv', '.git', '.check', '.cache', '.arkiv', '.arkiv-les', 'test-results', 'playwright-report', '__pycache__', '.ruff_cache', '.pytest_cache'];
 
 /** Hosts the published page may mention. Data files (dist/data/) hold source links and are not checked for this. */
 const DOMENER = [

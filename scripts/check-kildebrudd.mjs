@@ -28,6 +28,7 @@ const krev = (ok, tekst) => {
 
 const miljo = { ...process.env };
 delete miljo.SNOBOMS_BRUDD;
+delete miljo.SNOBOMS_LES_ARKIV;
 
 const prosess = (kommando, args) =>
   new Promise((ferdig) => {

@@ -15,6 +15,7 @@ rmSync(arkiv, { recursive: true, force: true });
 
 const miljo = { ...process.env };
 delete miljo.SNOBOMS_BRUDD;
+delete miljo.SNOBOMS_LES_ARKIV;               // the recorded archive, never one the shell points at
 const opptak = join(rot, 'tests/fixtures/pipeline');
 const kjor = (...valg) => spawnSync(py, ['-m', 'pipeline.kjor', '--opptak', 'tests/fixtures/pipeline', '--na', '2026-12-31T15:45:00Z', ...valg],
   { cwd: rot, env: miljo, encoding: 'utf8', timeout: 120_000 });

@@ -84,7 +84,20 @@ jobs:
           path: .cache/kilder
           key: kilder-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kilder-
+      # "Treffer vi?" counts the numbers we showed earlier against what skiers said since. A read-only copy of branch arkiv, in
+      # .arkiv-les and never in .arkiv: the archive step must only see what this run wrote. No copy: the back-test alone.
+      - name: The earlier archive, to read
+        continue-on-error: true
+        shell: bash
+        run: |
+          start=$SECONDS
+          git fetch --quiet --no-tags --depth=1 origin refs/heads/arkiv
+          mkdir .arkiv-les
+          git archive FETCH_HEAD | tar -x -C .arkiv-les
+          echo "archive read: $(du -sk .arkiv-les | cut -f1) kB, $(find .arkiv-les -name '????-??-??.json' | wc -l) days, $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fetch and compute
+        env:
+          SNOBOMS_LES_ARKIV: .arkiv-les
         run: python -m pipeline.kjor --ut data ${{ github.event_name != 'schedule' && '--cellefrist 900' || '' }}
       - name: Save the source cache
         if: always() && hashFiles('.cache/kilder/**') != ''
