@@ -104,7 +104,8 @@ for (const port of porter) {
     feilet++;
     feilede.add(port.id);
     console.log(`FAIL      ${port.id}  ${grunner.join('; ')}  (${info})`);
-    const linjer = ut.replaceAll(rot, '').trim().split('\n').filter((l) => l.trim() && !l.startsWith('TESTET:'));
+    // Playwright's progress lines ("[12/180] …") would push the error itself out of the last 150.
+    const linjer = ut.replaceAll(rot, '').trim().split('\n').filter((l) => l.trim() && !l.startsWith('TESTET:') && !/^\[\d+\/\d+\] /.test(l));
     for (const l of linjer.slice(-150)) console.log(`            ${l}`);
   } else {
     bestatt++;
