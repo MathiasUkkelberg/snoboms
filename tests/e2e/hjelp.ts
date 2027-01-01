@@ -16,8 +16,11 @@ const FIXTURER = fileURLToPath(new URL('../fixtures/web/', import.meta.url));
 export interface Vakt { fremmede: string[]; ukjente: string[]; konsoll: string[]; tillat: RegExp[]; verter: string[] }
 
 export const test = base.extend<{ vakt: Vakt }>({
-  vakt: [async ({ page }, use) => {
+  vakt: [async ({ page, browserName }, use) => {
     const v: Vakt = { fremmede: [], ukjente: [], konsoll: [], tillat: [], verter: [] };
+    // WebKit logs this itself when a page is left or reloaded while the app is still saving its set (lager.ts catches the
+    // error, the line is printed all the same). Seen on the Linux runner.
+    if (browserName === 'webkit') v.tillat.push(/^Cache API operation failed: Context is stopped$/);
     page.context().on('request', (r) => {
       if (!r.url().startsWith(URL_ROT) && !r.url().startsWith('data:') && !r.url().startsWith('blob:') &&
         !v.verter.includes(new URL(r.url()).hostname)) v.fremmede.push(r.url());

@@ -39,7 +39,10 @@ test('nothing sticks out, also with everything opened and text at 200 %', async 
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await overflyt(page)).toBeLessThanOrEqual(0);
   await page.addStyleTag({ content: 'html{font-size:200%}' });
-  expect(await overflyt(page)).toBeLessThanOrEqual(0);
+  const ute = await page.evaluate(() => Array.from(document.querySelectorAll('body *'))
+    .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && !e.closest('.dagvelger, .sp, svg'))
+    .slice(0, 3).map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class')} in .${e.parentElement?.getAttribute('class')}`));
+  expect(await overflyt(page), `320 px, 200 % text: ${ute.join(', ')}`).toBeLessThanOrEqual(0);
 });
 
 test('nothing sticks out on a place page, also with the warning unfolded and text at 200 %', async ({ page, vakt }) => {
