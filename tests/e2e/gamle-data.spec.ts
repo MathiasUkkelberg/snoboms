@@ -199,6 +199,57 @@ test('data from two days ago never pass as today’s', async ({ page, vakt }, in
   await ordtest(page, d);
 });
 
+/** Every danger badge on screen that still gives an official level, in words or in the warning scale's colours. */
+const nivaPaSiden = (page: Page): Promise<string[]> => page.evaluate(() => {
+  // The scale colours are only defined inside a badge (.faremerke).
+  const boks = document.body.appendChild(document.createElement('div'));
+  boks.className = 'faremerke';
+  const prove = boks.appendChild(document.createElement('i'));
+  const farger = [1, 2, 3, 4].map((n) => { prove.style.backgroundColor = `var(--eaws-${n})`; return getComputedStyle(prove).backgroundColor; });
+  boks.remove();
+  if (farger.includes('rgba(0, 0, 0, 0)')) return ['the scale colours are not defined: this check sees nothing'];
+  const graa = (e: Element | null): boolean => e !== null && (getComputedStyle(e).filter.includes('grayscale(1)') || graa(e.parentElement));
+  return [...document.querySelectorAll<HTMLElement>('.farefelt')].filter((felt) => felt.getClientRects().length > 0).flatMap((felt) => {
+    const hvor = felt.closest('article')?.id || 'answer';
+    const tekst = felt.innerText.replace(/\s+/g, ' ');
+    const ord = /(Faregrad|Tendens) [1-5]|(^|[^\p{L}])(Liten|Moderat|Betydelig|Meget stor|Stor)(?!\p{L})/u.exec(tekst)?.[0].trim();
+    const farge = [...felt.querySelectorAll('*')].some((e) => {
+      if (graa(e)) return false;
+      const s = getComputedStyle(e);
+      const brukt = [s.backgroundColor, ...(['Top', 'Right', 'Bottom', 'Left'] as const).filter((k) => parseFloat(s[`border${k}Width`]) > 0).map((k) => s[`border${k}Color`])];
+      return brukt.some((f) => farger.includes(f)) || farger.some((f) => s.backgroundImage.includes(f));
+    });
+    return [...(ord ? [`${hvor}: «${ord}»`] : []), ...(farge ? [`${hvor}: a scale colour`] : [])];
+  });
+});
+
+// A two-day-old "1 Liten" must not read as low danger today.
+for (const [fil, gammel] of [['meta-11t', false], ['meta-31t', true], ['meta-bare-varsom-31t', true]] as const) {
+  test(`${fil}: ${gammel ? 'no level and no colour on any danger badge' : 'the level and its colour show'}, on the cards and place pages`, async ({ page, vakt }, info) => {
+    kunMobil(info);
+    const d = medMeta(les('sikkerhet'), alderMeta(fil));
+    await vis(page, vakt, d, NA);
+    await visBratte(page);
+    const sjekk = async (hvor: string) => {
+      const funn = await nivaPaSiden(page);
+      // While the data are fresh the same look must find them, or it proves nothing when it finds none.
+      if (gammel) expect.soft(funn, hvor).toEqual([]);
+      else expect(funn.length, hvor).toBeGreaterThan(0);
+      // The way to a fresh warning stays with every badge.
+      expect.soft(await page.$$eval('.farefelt', (alle) => alle.filter((f) => f.getClientRects().length && !f.querySelector('a[href^="https://"]')).length), `${hvor}: badges without a link`).toBe(0);
+    };
+    for (const dato of [d.prognose.dager[0]!, d.prognose.dager[1]!]) {
+      await velgDag(page, d.prognose.dager, dato);
+      await sjekk(`front page, ${dato}`);
+    }
+    for (const id of ['varslet-1-tur', 'tendens-1-tur', 'varslet-3-tur', 'varslet-4-tur']) {
+      await apneSide(page, d.steder.find((x) => x.id === id)!);
+      await sjekk(`page of ${id}`);
+      await page.locator('.side-tilbake').click();
+    }
+  });
+}
+
 test('when every day in the data has passed, nothing is shown as current', async ({ page, vakt }, info) => {
   kunMobil(info);
   const d = les('normal');
