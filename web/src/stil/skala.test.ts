@@ -130,6 +130,13 @@ test('badges and symbols: official colours only for a level, snow colours only w
   expect(merke(uten('mangler')).textContent).toContain('Varselet kunne ikke hentes');
   expect(merke(varslet(4)).textContent).toContain('Ikke i dag');
   expect(merke(varslet(2, 'tendens')).textContent).toContain('Tendens 2');
+  // The button's name starts with the words on it.
+  for (const fare of [varslet(2), varslet(4, 'tendens'), uten('ikke-vurdert'), uten('mangler'), SVERIGE]) {
+    for (const gammel of [false, true]) {
+      const knapp = tegn(h(Regionmerke, { region: 1, navn: 'Trollheimen', fare, dato: I_DAG, iDag: I_DAG, visNavn: true, gammel, velg: () => {} })).querySelector('button')!;
+      expect(knapp.getAttribute('aria-label')!.startsWith(knapp.textContent!.replace(/\s+/g, ' ').trim())).toBe(true);
+    }
+  }
   const urangert = tegn(h(Stedsymbol, { navn: 'A', type: 'bratt', sjanse: 90, rangert: false, visTall: true, velg: () => {} }));
   expect(urangert.innerHTML).not.toContain('sym-trinn');
   expect(urangert.textContent).toBe('');

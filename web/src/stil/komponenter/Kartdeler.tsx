@@ -1,4 +1,5 @@
 // The small pieces of the map: region badge, place symbols, legend, layer switches and notices.
+import { Fragment } from 'preact';
 import type { Dato, Fare, Modus, StedType, Tid } from '../../contracts.ts';
 import { dagNavn, t, tidspunkt } from '../../i18n/index.ts';
 import { dempet, SNOGRENSER, snotrinn } from '../skala.ts';
@@ -18,18 +19,20 @@ export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, g
     niva === null && fare.status !== 'ikke-vurdert' && fare.status !== 'utenfor-norge' ? t('fare.mangler') : null,
     gammel ? t('kart.merke.gammelt') : null,
   ].filter(Boolean);
+  // WCAG 2.5.3: the name of a badge button starts with exactly what is written on it, in the same order.
+  const synlig = [niva ?? (fare.status === 'mangler' ? '!' : null), visNavn ? navn : null, ...linjer].filter((x) => x !== null).join(' ');
   const felles = {
     class: `faremerke fm-liten${gammel ? ' fm-liten-gammel' : ''}`,
     'data-fare': fare.status, 'data-region': region, 'data-niva': niva ?? undefined,
-    'aria-label': `${navn}: ${tittel(fare)}${gammel ? `. ${t('kart.merke.gammelt')}` : ''}`,
+    'aria-label': `${synlig}${synlig && '. '}${visNavn ? '' : `${navn}: `}${tittel(fare)}`,
   };
   const innhold = (
     <>
-      <Rute fare={fare} />
+      <Rute fare={fare} />{' '}
       {(visNavn || linjer.length > 0) && (
         <span class="fm-liten-tekst">
           {visNavn && <span>{navn}</span>}
-          {linjer.map((l) => <strong key={l}>{l}</strong>)}
+          {linjer.map((l) => <Fragment key={l}>{' '}<strong>{l}</strong></Fragment>)}
         </span>
       )}
     </>
