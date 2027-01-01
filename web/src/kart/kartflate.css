@@ -12,3 +12,19 @@
 /* Outside Pudder a ranked place is a heavy, unfilled shape: any fill could be read as a step of the snow scale, and a mode
    has no chance. Unranked stays thin and dashed. */
 .sym-modus .sym .sym-form { fill: var(--bunn); stroke-width: 5; }
+/* The danger mark in a symbol's corner: the badge's own square, small. */
+.sym-fare.faremerke { position: absolute; top: 0; right: 0; display: block; line-height: 0; background: var(--bunn); }
+.sym-fare .fm-rute { width: 1rem; height: 1rem; border-width: 1px; font-size: 0.75rem; }
+.sym-fare .fm-tendens { border-bottom-width: 0.25rem; }
+.sym-fare .fm-niva-5:not(.fm-tendens) b { padding: 0 0.1rem; }
+.sym-fare .fm-mangler { border-width: 2px; }
+/* In the strip «Faregrad n» is written out, not only the number in its square. The level's name is left to screen readers, who
+   get it from the badge itself, so the written words are empty to them. */
+.kart-stripe [data-gruppe^="varslet-"] .fm-gruppe-tekst::before { font-weight: 800; }
+.kart-stripe [data-gruppe="varslet-1"] .fm-gruppe-tekst::before { content: var(--faregrad-1) / ""; }
+.kart-stripe [data-gruppe="varslet-2"] .fm-gruppe-tekst::before { content: var(--faregrad-2) / ""; }
+.kart-stripe [data-gruppe="varslet-3"] .fm-gruppe-tekst::before { content: var(--faregrad-3) / ""; }
+.kart-stripe [data-gruppe="varslet-4"] .fm-gruppe-tekst::before { content: var(--faregrad-4) / ""; }
+.kart-stripe [data-gruppe="varslet-5"] .fm-gruppe-tekst::before { content: var(--faregrad-5) / ""; }
+/* With the «Gammelt varsel» box there is no room for the words twice on a phone: then they stand before the highest level. */
+.kart-stripe .fm-gruppe-gammel ~ [data-gruppe^="varslet-"] ~ [data-gruppe^="varslet-"] .fm-gruppe-tekst::before { content: none; }

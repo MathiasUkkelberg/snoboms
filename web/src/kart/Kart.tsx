@@ -15,15 +15,18 @@ import {
 } from '../contracts.ts';
 import { hentetTid, type Rad } from '../app/utvalg.ts';
 import { webLenke, type Data } from '../app/data.ts';
-import { dagNavn, t } from '../i18n/index.ts';
+import { dagNavn, dagerMellom, t } from '../i18n/index.ts';
 import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, type Kartlag } from '../stil/komponenter/Kartdeler.tsx';
 import { Rutepanel } from '../stil/komponenter/Rutepanel.tsx';
+import { Farefelt } from '../stil/komponenter/Faremerke.tsx';
+import { FastLinje } from '../stil/komponenter/Smatt.tsx';
 import { KARTBUNN, SKYGGE, type Tema } from '../stil/skala.ts';
 import {
   MASKE_Z, celleDag, celleITrykk, celleSenter, fareFor, flis, harCeller, type CelleDag,
 } from './flis.ts';
 import { ROT, hentDag, hentMaske, hentObs, hentSkann, hentValgfri, type DagSvar, type Skann } from './last.ts';
 import { fraUtm33 } from './utm33.ts';
+import { ikkeVurderte, regionVed, skravur, type Region, type Regionfil } from './region.ts';
 import { Stedmerke } from './Stedmerke.tsx';
 import './kartflate.css';
 
@@ -36,8 +39,6 @@ export interface KartProps {
   valgt: string | null; velg: (id: string | null) => void;
 }
 
-interface Region { id: number; navn: string; punkt: [number, number] }
-interface Regionfil { features: { properties: Region }[] }
 interface By { navn: string; lat: number; lon: number }
 interface Rute { celle: number; lon: number; lat: number }
 
@@ -119,6 +120,10 @@ function naermest<T extends { lon: number; lat: number }>(liste: T[], lon: numbe
   return best;
 }
 
+/** The words written before the region names in the strip (kartflate.css), as CSS strings. */
+const FAREGRAD = (): Record<string, string> =>
+  Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`--faregrad-${n}`, JSON.stringify(`${t('kart.stripe.faregrad', { n })} `)]));
+
 /** The height kept free for the strip along the top: 25 % of the map, 35 % with more than three statuses (spec §4). */
 function stripeReserve(hoyde: number, farer: Fare[]): number {
   // One key per group in Regionstripe: a level, a tendency of a level, "Ikke vurdert" (with Sweden), "not fetched".
@@ -187,6 +192,7 @@ export default function Kart(p: KartProps) {
   const rangFersk = ferskhet(meta, p.na);
   const alt = klar ? ferskhetCeller(meta, klar.meta, p.na) : null;
   const varsomFersk = trinn(alder(meta, 'varsom', p.na));
+  const foreldet = varsomFersk === 'skjul';                      // SAFETY rule 6: no old level on the map either
   // A day already fetched is there in the same render, so nothing on the map blinks on the way back to it.
   const dagSvar = !klar ? null : lager.current.get(`${klar.meta.kjort} ${p.dato}`)
     ?? (svar && svar.dato === p.dato && svar.kjort === klar.meta.kjort ? svar : null);
@@ -271,7 +277,14 @@ export default function Kart(p: KartProps) {
     m.keyboard.disableRotation();
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     m.addControl(new AttributionControl({ compact: true }), 'bottom-right');
-    m.once('style.load', () => settBygd({ m, tema }));
+    m.once('style.load', () => {
+      m.addImage('skravur', skravur(tema), { pixelRatio: 2 });
+      m.addLayer({
+        id: 'skravur', type: 'fill', source: 'regioner', paint: { 'fill-pattern': 'skravur' },
+        filter: ['in', ['get', 'id'], ['literal', []]],
+      }, 'regionkant');
+      settBygd({ m, tema });
+    });
     const flyttet = () => {
       const c = m.getCenter();
       utsnitt.current = { center: [c.lng, c.lat], zoom: m.getZoom() };
@@ -294,18 +307,25 @@ export default function Kart(p: KartProps) {
     if (kart && regioner && regioner !== 'feil') kart.getSource<GeoJSONSource>('regioner')?.setData(regioner as never);
   }, [kart, regioner]);
 
+  // SAFETY rule 3: a region nobody has assessed is hatched over its snow colours. Not over NVE's steepness layer.
+  useEffect(() => {
+    if (!kart || !regioner || regioner === 'feil') return;
+    const ider = lag.bratthet ? [] : ikkeVurderte(regioner, p.data.varsom, p.dato);
+    kart.setFilter('skravur', ['in', ['get', 'id'], ['literal', ider]]);
+  }, [kart, regioner, p.data.varsom, p.dato, lag.bratthet]);
+
   // Optional layers: nothing is asked of Kartverket or NVE before they are switched on.
   useEffect(() => {
     if (!kart || !lag.topo) return;
     // Levels up to 11 only: Kartverket's deeper levels hold data the open licence may not cover (CREDITS.md).
     kart.addSource('topo', { type: 'raster', tiles: [TOPO], tileSize: 256, maxzoom: 11, attribution: t('kart.lag.topoKilde') });
-    kart.addLayer({ id: 'topo', type: 'raster', source: 'topo' }, kart.getLayer('bratt') ? 'bratt' : kart.getLayer('sno') ? 'sno' : 'regionkant');
+    kart.addLayer({ id: 'topo', type: 'raster', source: 'topo' }, kart.getLayer('bratt') ? 'bratt' : kart.getLayer('sno') ? 'sno' : 'skravur');
     return () => fjern(kart, 'topo');
   }, [kart, lag.topo]);
   useEffect(() => {
     if (!kart || !lag.bratthet) return;
     kart.addSource('bratt', { type: 'raster', tiles: [BRATT], tileSize: 256, maxzoom: 16, attribution: t('kart.lag.bratthetKilde') });
-    kart.addLayer({ id: 'bratt', type: 'raster', source: 'bratt', paint: { 'raster-opacity': 0.75 } }, 'regionkant');
+    kart.addLayer({ id: 'bratt', type: 'raster', source: 'bratt', paint: { 'raster-opacity': 0.75 } }, 'skravur');
     return () => fjern(kart, 'bratt');
   }, [kart, lag.bratthet]);
 
@@ -315,7 +335,7 @@ export default function Kart(p: KartProps) {
     const n = ++teller.current;
     tegnes.current = { n, dag, tema };
     kart.addSource('sno', { type: 'raster', tiles: [`celler://${n}/{z}/{x}/{y}`], tileSize: 256, maxzoom: MASKE_Z, bounds: midt.ramme });
-    kart.addLayer({ id: 'sno', type: 'raster', source: 'sno', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, 'regionkant');
+    kart.addLayer({ id: 'sno', type: 'raster', source: 'sno', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, 'skravur');
     return () => { tegnes.current = null; fjern(kart, 'sno'); };
   }, [kart, dag, visSno, tema, midt]);
 
@@ -370,24 +390,46 @@ export default function Kart(p: KartProps) {
     : null;
   const zoom = kart?.getZoom() ?? 0;
 
+  /** A spot we have no numbers for: still the region's danger, when we know the region, and always rule 10. */
+  const utenTall = (omrade: Region | null, melding: string) => {
+    const r = omrade && p.data.varsom.regioner.find((x) => x.id === omrade.id);
+    // Never "not fetched" for a region we don't ask Varsom about.
+    const fare = !omrade || (!r && omrade.id !== SVERIGE) ? null : fareFor(p.data.varsom, omrade.id, p.dato) ?? UKJENT;
+    return (
+      <section class="rutepanel" aria-label={t('kart.rute')}>
+        <div class="rp-rull">
+          <div class="rp-topp">
+            <div class="rp-fare">
+              {omrade && <p><strong>{omrade.id === SVERIGE ? t('neste.sverige') : omrade.navn}</strong></p>}
+              {!foreldet && fare && fare.niva !== null && fare.niva >= 4 && (
+                <p class="kort-ikke">{t(fare.status === 'tendens' ? 'ikke.tendens' : 'ikke.faregrad', { dag: dagNavn(p.dato, p.iDag), n: fare.niva, navn: t(`fare.niva.${fare.niva}`) })}</p>
+              )}
+              {fare && (
+                <Farefelt
+                  fare={fare} vent={null} regionType={r?.type ?? null} dagerFrem={dagerMellom(p.iDag, p.dato)}
+                  gammeltFra={varsomFersk === 'fersk' ? null : (r?.hentet ?? true)} foreldet={foreldet}
+                />
+              )}
+            </div>
+            <button type="button" class="rp-lukk" onClick={() => settRute(null)}>{t('kart.lukk')}</button>
+          </div>
+          <p role="status">{melding}</p>
+        </div>
+        <FastLinje />
+      </section>
+    );
+  };
+
   let panel: ComponentChildren = null;
   if (rute && klar) {
     const i = rute.celle;
+    const omrisset = regioner && regioner !== 'feil' ? regioner : null;
     if (i < 0) {
-      panel = (
-        <section class="rutepanel" aria-label={t('kart.rute')}>
-          <button type="button" class="rp-lukk" onClick={() => settRute(null)}>{t('kart.lukk')}</button>
-          <p>{t('kart.utenData')}</p>
-        </section>
-      );
+      panel = utenTall(omrisset && regionVed(omrisset, rute.lon, rute.lat), t('kart.utenData'));
     } else if (!dagSvar?.bytes) {
       // The chosen slope stays while another day loads, or can't be had. Nothing of the day before is left in it.
-      panel = (
-        <section class="rutepanel" aria-label={t('kart.rute')}>
-          <button type="button" class="rp-lukk" onClick={() => settRute(null)}>{t('kart.lukk')}</button>
-          <p role="status">{t(`kart.${dagSvar ? dagSvar.slag : 'laster'}`)}</p>
-        </section>
-      );
+      const id = celleRegion(klar.indeks.region[i]!);
+      panel = utenTall(omrisset?.features.find((f) => f.properties.id === id)?.properties ?? null, t(`kart.${dagSvar ? dagSvar.slag : 'laster'}`));
     } else {
       const region = klar.indeks.region[i]!;
       const r = p.data.varsom.regioner.find((x) => x.id === celleRegion(region));
@@ -399,7 +441,7 @@ export default function Kart(p: KartProps) {
           key={`${p.dato}-${i}`}
           sjanseByte={dagSvar.bytes[i]!} grunnByte={dagSvar.bytes[klar.indeks.antall + i]!} dato={p.dato} iDag={p.iDag}
           fare={fareFor(p.data.varsom, region, p.dato)} regionType={r?.type ?? null} alt={alt!}
-          gammeltFra={varsomFersk === 'fersk' ? null : (r?.hentet ?? true)}
+          gammeltFra={varsomFersk === 'fersk' ? null : (r?.hentet ?? true)} foreldet={foreldet}
           hoyde={klar.indeks.hoyde[i]!} retn={klar.indeks.retn[i]!} villrein={celleVillrein(region)}
           sted={sted && { navn: sted.ting.navn, km: sted.km, velg: () => { settRute(null); p.velg(sted.ting.id); } }}
           obs={sett && { km: sett.km, obs: sett.ting }}
@@ -416,10 +458,10 @@ export default function Kart(p: KartProps) {
       {lag.bratthet && merker.sverige && <p class="kart-melding" role="status">{t('kart.lag.bratthetNorge')}</p>}
       <div class="kart-ramme">
         <div class="kart-flate" ref={flate} />
-        <div class="kart-stripe">
+        <div class="kart-stripe" style={FAREGRAD()}>
           <Regionstripe
             merker={merker.stripe.map(({ r, fare }) => ({ region: r.id, navn: r.navn, fare }))}
-            dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'}
+            dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'} foreldet={foreldet}
           />
         </div>
       </div>
@@ -435,6 +477,7 @@ export default function Kart(p: KartProps) {
               <Merke key={sted.id} kart={kart} lon={sted.lon} lat={sted.lat} lag={valgt ? 4 : rangert ? 3 : 2}>
                 <Stedmerke
                   modus={modus} navn={sted.navn} type={sted.type} sjanse={d.sjanse} rangert={rangert} valgt={valgt} visTall={valgt || zoom >= 9}
+                  fare={d.fare} gammel={varsomFersk !== 'fersk'} foreldet={foreldet}
                   velg={() => { settRute(null); p.velg(valgt ? null : sted.id); }}
                 />
                 {valgt && <span class="kart-navn">{sted.navn}</span>}
@@ -443,17 +486,20 @@ export default function Kart(p: KartProps) {
           })}
           {merker.kart.map(({ r, fare }) => (
             <Merke key={`r${r.id}`} kart={kart} lon={r.punkt[0]} lat={r.punkt[1]} lag={6}>
-              <Regionmerke region={r.id} navn={r.navn} fare={fare} dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'} />
+              <Regionmerke region={r.id} navn={r.navn} fare={fare} dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'} foreldet={foreldet} />
             </Merke>
           ))}
         </Fragment>
       )}
+      {/* NVE's colours are steepness, and its own explanation stands by the switch. */}
+      {!lag.bratthet && <p class="liten">{t('kart.tegn.farge')}</p>}
       {modus !== 'pudder' && visSno && <p class="liten">{t('kart.tegn.pudder')}</p>}
       <div class="kart-panel" ref={panelRef}>{panel}</div>
       <Lagvelger topo={lag.topo} bratthet={lag.bratthet} endre={(navn: Kartlag, pa: boolean) => settLag((l) => ({ ...l, [navn]: pa }))} />
       <details class="kart-tegn">
         <summary>{t('kart.tegn')}</summary>
         <Karttegn modus={modus} />
+        <p class="liten">{t('kart.tegn.ingenFare')}</p>
       </details>
     </div>
   );
