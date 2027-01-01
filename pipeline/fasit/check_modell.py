@@ -243,6 +243,9 @@ def samme_modell(levert, ny):
         feil.append("different calibration")
     if not abs(levert["normal"] - ny["normal"]) <= 1e-3:
         feil.append(f"normal: shipped {levert['normal']}, refitted {ny['normal']}")
+    a, b = levert.get("sesong") or {}, ny.get("sesong") or {}
+    if a.keys() != b.keys() or not all(abs(a[k] - b[k]) <= 1e-3 for k in a):
+        feil.append(f"season term: shipped {a or 'none'}, refitted {b or 'none'}")
     return feil
 
 

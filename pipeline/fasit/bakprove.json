@@ -1,35 +1,42 @@
 {
- "modell": "1-1901cb56",
+ "modell": "1-b7e6891b",
  "bakprove": [
   {
    "tilpasset": "2024/25",
    "testet": "2025/26",
    "n": 917,
-   "rangkorrelasjon": 0.541,
+   "rangkorrelasjon": 0.562,
    "rangkorrelasjonNysno72": 0.467,
-   "brier": 0.196,
+   "brier": 0.189,
    "brierKlima": 0.248,
    "kalibrering": [
     {
+     "fra": 0,
+     "til": 25,
+     "n": 204,
+     "sagt": 18.3,
+     "faktisk": 14.7
+    },
+    {
      "fra": 25,
      "til": 50,
-     "n": 489,
-     "sagt": 32.8,
-     "faktisk": 35.6
+     "n": 245,
+     "sagt": 37.5,
+     "faktisk": 46.9
     },
     {
      "fra": 50,
      "til": 75,
-     "n": 216,
-     "sagt": 62.0,
-     "faktisk": 68.1
+     "n": 260,
+     "sagt": 62.7,
+     "faktisk": 70.4
     },
     {
      "fra": 75,
      "til": 95,
-     "n": 212,
-     "sagt": 80.1,
-     "faktisk": 85.8
+     "n": 208,
+     "sagt": 83.6,
+     "faktisk": 84.1
     }
    ]
   },
@@ -37,38 +44,38 @@
    "tilpasset": "2025/26",
    "testet": "2024/25",
    "n": 759,
-   "rangkorrelasjon": 0.473,
+   "rangkorrelasjon": 0.492,
    "rangkorrelasjonNysno72": 0.389,
-   "brier": 0.217,
+   "brier": 0.205,
    "brierKlima": 0.25,
    "kalibrering": [
     {
      "fra": 0,
      "til": 25,
-     "n": 106,
-     "sagt": 17.8,
-     "faktisk": 28.3
+     "n": 103,
+     "sagt": 19.1,
+     "faktisk": 24.3
     },
     {
      "fra": 25,
      "til": 50,
-     "n": 129,
-     "sagt": 35.8,
-     "faktisk": 31.0
+     "n": 175,
+     "sagt": 37.6,
+     "faktisk": 31.4
     },
     {
      "fra": 50,
      "til": 75,
-     "n": 354,
-     "sagt": 62.7,
-     "faktisk": 53.7
+     "n": 279,
+     "sagt": 62.3,
+     "faktisk": 57.7
     },
     {
      "fra": 75,
      "til": 95,
-     "n": 170,
-     "sagt": 87.5,
-     "faktisk": 81.8
+     "n": 202,
+     "sagt": 86.2,
+     "faktisk": 78.2
     }
    ]
   },
@@ -76,37 +83,37 @@
    "tilpasset": "2024/25 og 2025/26",
    "testet": "desember 2026",
    "n": 134,
-   "rangkorrelasjon": 0.504,
+   "rangkorrelasjon": 0.539,
    "rangkorrelasjonNysno72": 0.326,
-   "brier": 0.222,
+   "brier": 0.175,
    "brierKlima": 0.26,
    "kalibrering": [
     {
      "fra": 0,
      "til": 25,
-     "n": 10,
-     "sagt": 21.9,
+     "n": 30,
+     "sagt": 15.0,
      "faktisk": null
     },
     {
      "fra": 25,
      "til": 50,
-     "n": 35,
-     "sagt": 40.7,
+     "n": 40,
+     "sagt": 36.9,
      "faktisk": null
     },
     {
      "fra": 50,
      "til": 75,
-     "n": 63,
-     "sagt": 65.0,
-     "faktisk": 42.9
+     "n": 50,
+     "sagt": 60.1,
+     "faktisk": 58.0
     },
     {
      "fra": 75,
      "til": 95,
-     "n": 26,
-     "sagt": 85.9,
+     "n": 14,
+     "sagt": 85.0,
      "faktisk": null
     }
    ]
@@ -121,12 +128,12 @@
   {
    "navn": "Helgeland",
    "n": 226,
-   "rangkorrelasjon": 0.574
+   "rangkorrelasjon": 0.581
   },
   {
    "navn": "Jotunheimen",
    "n": 545,
-   "rangkorrelasjon": 0.317
+   "rangkorrelasjon": 0.413
   },
   {
    "navn": "Nord-Gudbrandsdalen",
@@ -141,12 +148,12 @@
   {
    "navn": "Romsdal",
    "n": 166,
-   "rangkorrelasjon": 0.5
+   "rangkorrelasjon": 0.555
   },
   {
    "navn": "Sunnmøre",
    "n": 246,
-   "rangkorrelasjon": 0.448
+   "rangkorrelasjon": 0.482
   },
   {
    "navn": "Sør-Trøndelag",
@@ -156,24 +163,24 @@
   {
    "navn": "Trollheimen",
    "n": 425,
-   "rangkorrelasjon": 0.571
+   "rangkorrelasjon": 0.585
   }
  ],
  "motEnkle": {
   "rhoMotNysno72": {
-   "gevinst": 0.079,
-   "lav": 0.007,
-   "hoy": 0.144
+   "gevinst": 0.099,
+   "lav": 0.026,
+   "hoy": 0.167
   },
   "brierMotKlima": {
-   "gevinst": 0.042,
-   "lav": 0.023,
-   "hoy": 0.058
+   "gevinst": 0.052,
+   "lav": 0.034,
+   "hoy": 0.068
   }
  },
  "detaljer": {
   "2025/26": {
-   "sagt": 50.59,
+   "sagt": 50.842,
    "faktisk": 54.853,
    "brierStedMaaned": 0.251,
    "brierNysno72": 0.205,
@@ -189,17 +196,17 @@
     {
      "navn": "Helgeland",
      "n": 110,
-     "rho": 0.664,
+     "rho": 0.647,
      "rhoNysno72": 0.604,
-     "sagt": 57.7,
+     "sagt": 58.0,
      "faktisk": 65.5
     },
     {
      "navn": "Jotunheimen",
      "n": 277,
-     "rho": 0.349,
+     "rho": 0.418,
      "rhoNysno72": 0.138,
-     "sagt": 56.1,
+     "sagt": 59.9,
      "faktisk": 60.3
     },
     {
@@ -221,15 +228,15 @@
     {
      "navn": "Romsdal",
      "n": 106,
-     "rho": 0.656,
+     "rho": 0.694,
      "rhoNysno72": 0.571,
-     "sagt": 49.7,
+     "sagt": 48.2,
      "faktisk": 61.3
     },
     {
      "navn": "Sunnmøre",
      "n": 165,
-     "rho": 0.459,
+     "rho": 0.508,
      "rhoNysno72": 0.327,
      "sagt": 53.6,
      "faktisk": 66.1
@@ -245,9 +252,9 @@
     {
      "navn": "Trollheimen",
      "n": 230,
-     "rho": 0.542,
+     "rho": 0.519,
      "rhoNysno72": 0.656,
-     "sagt": 39.3,
+     "sagt": 36.2,
      "faktisk": 35.2
     }
    ],
@@ -255,49 +262,49 @@
     {
      "navn": "01",
      "n": 220,
-     "rho": 0.641,
+     "rho": 0.627,
      "rhoNysno72": 0.493,
-     "sagt": 50.2,
+     "sagt": 42.0,
      "faktisk": 45.5
     },
     {
      "navn": "02",
      "n": 190,
-     "rho": 0.726,
+     "rho": 0.707,
      "rhoNysno72": 0.561,
-     "sagt": 56.3,
+     "sagt": 56.1,
      "faktisk": 54.2
     },
     {
      "navn": "03",
      "n": 191,
-     "rho": 0.384,
+     "rho": 0.409,
      "rhoNysno72": 0.426,
-     "sagt": 49.8,
+     "sagt": 55.6,
      "faktisk": 60.7
     },
     {
      "navn": "04",
      "n": 144,
-     "rho": 0.261,
+     "rho": 0.308,
      "rhoNysno72": 0.16,
-     "sagt": 48.0,
+     "sagt": 59.4,
      "faktisk": 65.3
     },
     {
      "navn": "05",
      "n": 53,
-     "rho": 0.584,
+     "rho": 0.504,
      "rhoNysno72": 0.436,
-     "sagt": 39.6,
+     "sagt": 59.6,
      "faktisk": 54.7
     },
     {
      "navn": "12",
      "n": 119,
-     "rho": 0.504,
+     "rho": 0.529,
      "rhoNysno72": 0.668,
-     "sagt": 51.6,
+     "sagt": 37.0,
      "faktisk": 51.3
     }
    ],
@@ -313,25 +320,25 @@
     {
      "navn": "1200+",
      "n": 311,
-     "rho": 0.401,
+     "rho": 0.481,
      "rhoNysno72": 0.273,
-     "sagt": 50.2,
+     "sagt": 54.9,
      "faktisk": 56.6
     },
     {
      "navn": "400-799",
      "n": 174,
-     "rho": 0.598,
+     "rho": 0.65,
      "rhoNysno72": 0.55,
-     "sagt": 51.1,
+     "sagt": 48.8,
      "faktisk": 56.9
     },
     {
      "navn": "800-1199",
      "n": 416,
-     "rho": 0.59,
+     "rho": 0.582,
      "rhoNysno72": 0.542,
-     "sagt": 50.5,
+     "sagt": 48.6,
      "faktisk": 52.4
     }
    ],
@@ -347,7 +354,7 @@
     {
      "navn": "Ikke observert",
      "n": 99,
-     "rho": 0.339,
+     "rho": 0.428,
      "rhoNysno72": 0.11,
      "sagt": 51.7,
      "faktisk": 62.6
@@ -355,17 +362,17 @@
     {
      "navn": "Litt tørr løssnø (1-10cm)",
      "n": 142,
-     "rho": 0.25,
+     "rho": 0.379,
      "rhoNysno72": 0.288,
-     "sagt": 52.1,
+     "sagt": 54.1,
      "faktisk": 67.6
     },
     {
      "navn": "Mye tørr løssnø (10-30cm)",
      "n": 138,
-     "rho": 0.265,
+     "rho": 0.284,
      "rhoNysno72": 0.058,
-     "sagt": 67.5,
+     "sagt": 68.1,
      "faktisk": 92.0
     },
     {
@@ -395,9 +402,9 @@
     {
      "navn": "Skare",
      "n": 63,
-     "rho": 0.05,
+     "rho": 0.36,
      "rhoNysno72": 0.128,
-     "sagt": 37.8,
+     "sagt": 37.6,
      "faktisk": 19.0
     },
     {
@@ -411,31 +418,31 @@
     {
      "navn": "Vindpakket hard",
      "n": 155,
-     "rho": 0.366,
+     "rho": 0.465,
      "rhoNysno72": 0.42,
-     "sagt": 37.8,
+     "sagt": 32.4,
      "faktisk": 14.8
     },
     {
      "navn": "Vindpakket myk",
      "n": 128,
-     "rho": 0.271,
+     "rho": 0.244,
      "rhoNysno72": 0.214,
-     "sagt": 56.2,
+     "sagt": 58.4,
      "faktisk": 65.6
     },
     {
      "navn": "Våt løssnø",
      "n": 85,
-     "rho": 0.27,
+     "rho": 0.339,
      "rhoNysno72": 0.119,
-     "sagt": 41.4,
+     "sagt": 50.3,
      "faktisk": 42.4
     }
    ]
   },
   "2024/25": {
-   "sagt": 57.435,
+   "sagt": 57.093,
    "faktisk": 52.569,
    "brierStedMaaned": 0.264,
    "brierNysno72": 0.228,
@@ -451,17 +458,17 @@
     {
      "navn": "Helgeland",
      "n": 116,
-     "rho": 0.547,
+     "rho": 0.549,
      "rhoNysno72": 0.424,
-     "sagt": 67.4,
+     "sagt": 66.5,
      "faktisk": 59.5
     },
     {
      "navn": "Jotunheimen",
      "n": 268,
-     "rho": 0.263,
+     "rho": 0.371,
      "rhoNysno72": 0.182,
-     "sagt": 53.5,
+     "sagt": 53.9,
      "faktisk": 45.5
     },
     {
@@ -483,17 +490,17 @@
     {
      "navn": "Romsdal",
      "n": 60,
-     "rho": 0.264,
+     "rho": 0.268,
      "rhoNysno72": 0.336,
-     "sagt": 60.1,
+     "sagt": 60.4,
      "faktisk": 66.7
     },
     {
      "navn": "Sunnmøre",
      "n": 81,
-     "rho": 0.494,
+     "rho": 0.468,
      "rhoNysno72": 0.467,
-     "sagt": 63.5,
+     "sagt": 62.3,
      "faktisk": 55.6
     },
     {
@@ -507,9 +514,9 @@
     {
      "navn": "Trollheimen",
      "n": 195,
-     "rho": 0.625,
+     "rho": 0.599,
      "rhoNysno72": 0.536,
-     "sagt": 53.4,
+     "sagt": 52.7,
      "faktisk": 55.4
     }
    ],
@@ -517,49 +524,49 @@
     {
      "navn": "01",
      "n": 135,
-     "rho": 0.499,
+     "rho": 0.485,
      "rhoNysno72": 0.518,
-     "sagt": 66.7,
+     "sagt": 61.6,
      "faktisk": 57.8
     },
     {
      "navn": "02",
      "n": 196,
-     "rho": 0.582,
+     "rho": 0.576,
      "rhoNysno72": 0.52,
-     "sagt": 61.5,
+     "sagt": 60.3,
      "faktisk": 52.0
     },
     {
      "navn": "03",
      "n": 167,
-     "rho": 0.574,
+     "rho": 0.586,
      "rhoNysno72": 0.242,
-     "sagt": 62.2,
+     "sagt": 66.3,
      "faktisk": 59.3
     },
     {
      "navn": "04",
      "n": 94,
-     "rho": 0.055,
+     "rho": 0.036,
      "rhoNysno72": 0.147,
-     "sagt": 34.9,
+     "sagt": 43.3,
      "faktisk": 50.0
     },
     {
      "navn": "05",
      "n": 51,
-     "rho": 0.367,
+     "rho": 0.342,
      "rhoNysno72": 0.33,
-     "sagt": 38.1,
+     "sagt": 51.9,
      "faktisk": 54.9
     },
     {
      "navn": "12",
      "n": 116,
-     "rho": 0.529,
+     "rho": 0.553,
      "rhoNysno72": 0.479,
-     "sagt": 59.7,
+     "sagt": 46.6,
      "faktisk": 38.8
     }
    ],
@@ -575,25 +582,25 @@
     {
      "navn": "1200+",
      "n": 286,
-     "rho": 0.334,
+     "rho": 0.405,
      "rhoNysno72": 0.268,
-     "sagt": 50.7,
+     "sagt": 52.8,
      "faktisk": 47.9
     },
     {
      "navn": "400-799",
      "n": 192,
-     "rho": 0.574,
+     "rho": 0.555,
      "rhoNysno72": 0.464,
-     "sagt": 66.0,
+     "sagt": 63.9,
      "faktisk": 63.0
     },
     {
      "navn": "800-1199",
      "n": 263,
-     "rho": 0.461,
+     "rho": 0.459,
      "rhoNysno72": 0.385,
-     "sagt": 57.9,
+     "sagt": 56.4,
      "faktisk": 49.0
     }
    ],
@@ -609,25 +616,25 @@
     {
      "navn": "Ikke observert",
      "n": 62,
-     "rho": 0.417,
+     "rho": 0.526,
      "rhoNysno72": 0.342,
-     "sagt": 48.4,
+     "sagt": 49.2,
      "faktisk": 43.5
     },
     {
      "navn": "Litt tørr løssnø (1-10cm)",
      "n": 140,
-     "rho": 0.163,
+     "rho": 0.247,
      "rhoNysno72": 0.125,
-     "sagt": 62.4,
+     "sagt": 60.4,
      "faktisk": 65.7
     },
     {
      "navn": "Mye tørr løssnø (10-30cm)",
      "n": 108,
-     "rho": 0.257,
+     "rho": 0.279,
      "rhoNysno72": 0.165,
-     "sagt": 76.1,
+     "sagt": 73.0,
      "faktisk": 90.7
     },
     {
@@ -657,9 +664,9 @@
     {
      "navn": "Skare",
      "n": 77,
-     "rho": 0.049,
+     "rho": 0.204,
      "rhoNysno72": -0.106,
-     "sagt": 38.4,
+     "sagt": 39.3,
      "faktisk": 14.3
     },
     {
@@ -673,31 +680,31 @@
     {
      "navn": "Vindpakket hard",
      "n": 65,
-     "rho": 0.139,
+     "rho": 0.206,
      "rhoNysno72": 0.155,
-     "sagt": 50.8,
+     "sagt": 49.9,
      "faktisk": 13.8
     },
     {
      "navn": "Vindpakket myk",
      "n": 122,
-     "rho": 0.225,
+     "rho": 0.33,
      "rhoNysno72": 0.359,
-     "sagt": 64.3,
+     "sagt": 64.4,
      "faktisk": 53.3
     },
     {
      "navn": "Våt løssnø",
      "n": 98,
-     "rho": -0.034,
+     "rho": 0.116,
      "rhoNysno72": -0.071,
-     "sagt": 35.8,
+     "sagt": 40.7,
      "faktisk": 39.8
     }
    ]
   },
   "desember 2026": {
-   "sagt": 59.494,
+   "sagt": 45.68,
    "faktisk": 38.806,
    "brierStedMaaned": 0.225,
    "brierNysno72": 0.284,
@@ -713,9 +720,9 @@
     {
      "navn": "Jotunheimen",
      "n": 52,
-     "rho": 0.507,
+     "rho": 0.56,
      "rhoNysno72": 0.098,
-     "sagt": 61.7,
+     "sagt": 46.5,
      "faktisk": 25.0
     },
     {
@@ -771,9 +778,9 @@
     {
      "navn": "12",
      "n": 134,
-     "rho": 0.504,
+     "rho": 0.539,
      "rhoNysno72": 0.326,
-     "sagt": 59.5,
+     "sagt": 45.7,
      "faktisk": 38.8
     }
    ],
@@ -805,9 +812,9 @@
     {
      "navn": "800-1199",
      "n": 67,
-     "rho": 0.596,
+     "rho": 0.61,
      "rhoNysno72": 0.411,
-     "sagt": 61.2,
+     "sagt": 47.8,
      "faktisk": 38.8
     }
    ],
