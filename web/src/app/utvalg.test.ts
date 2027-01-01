@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Meta, Prognose } from '../contracts.ts';
+import type { Meta, Prognose, Sprik } from '../contracts.ts';
 import { dag, DAGER, prognose, sted, uten, varslet } from '../stil/eksempler.ts';
 import { dagValg, filtrer, helgeDager, hentetTid, kartRader, sideValg, svarValg, utvalg } from './utvalg.ts';
 
@@ -104,15 +104,16 @@ test('the map gets what the list shows, in the same order: steep lines only when
 });
 
 /** Places with their own numbers per day: pudder and blatur, null = level 4. */
-function helg(rader: { navn: string; dager: ([number, number | null] | null)[]; kjoretid?: number | null; type?: 'tur' | 'heis' | 'bratt' }[]) {
+function helg(rader: { navn: string; dager: ([number, number | null] | null)[]; kjoretid?: number | null; type?: 'tur' | 'heis' | 'bratt'; sprik?: [Sprik | null, Sprik | null] }[]) {
   const steder = rader.map((r) => sted(r.navn, r.navn, r.type ?? 'tur', r.kjoretid === undefined ? {} : { kjoretid: r.kjoretid }));
   const p: Prognose = {
     kjort: '2026-12-31T11:00:00Z', modell: 'x', dager: DAGER,
     steder: Object.fromEntries(rader.map((r) => [r.navn, prognose(DAGER.map(() => [90, 20, 5] as [number, number, number]), (i) => {
       const d = r.dager[i - 2];                                   // Saturday 2 and Sunday 3 January
       if (d === undefined) return {};
-      if (d === null) return { fare: varslet(4), rangering: { rangert: false, hvorforIkke: 'faregrad' } };
-      return { ...tall(d[0]), modus: { pudder: d[0], blatur: d[1], stormdag: null, varfore: null } };
+      const sprik = r.sprik === undefined ? 'enig' : r.sprik[i - 2]!;
+      if (d === null) return { sprik, fare: varslet(4), rangering: { rangert: false, hvorforIkke: 'faregrad' } };
+      return { sprik, ...tall(d[0]), modus: { pudder: d[0], blatur: d[1], stormdag: null, varfore: null } };
     })])),
   };
   return { steder, p };
@@ -149,6 +150,52 @@ test('the danger factor chooses the weekend day, but does not call its snow bett
   p.steder['faktor']!.dager[2]!.rangering = { rangert: true, faktor: 0.9 };
   const [rad] = utvalg(steder, p, LØRDAG, 'fersk', false).turer.rangert;
   expect([rad!.dag.dato, rad!.helg]).toEqual([LØRDAG[1], false]);
+});
+
+/** As pipeline/modell/usikkerhet.py trekk() with params.json (ANTATT): the shown number of a raw chance on lead day `lead`. */
+function vist(raa: number, lead: number, sprik: Sprik): number {
+  const vekt = lead === 0 ? 1 : [1, 0.95, 0.9, 0.85][lead]! * { enig: 1, litt: 0.85, mye: 0.65 }[sprik];
+  return Math.min(95, Math.max(0, Math.round(100 * (0.5382 + vekt * (raa - 0.5382)))));
+}
+
+/** One place in Helga when the run's first day is `lead` days before Saturday. */
+function lordagOm(lead: number, lordag: number, sondag: number, sprik: [Sprik | null, Sprik | null]) {
+  const { steder, p } = helg([{ navn: 'a', dager: [[lordag, 0], [sondag, 0]], sprik }]);
+  p.dager = DAGER.slice(2 - lead);
+  p.steder['a']!.dager = p.steder['a']!.dager.slice(2 - lead);
+  return utvalg(steder, p, LØRDAG, 'fersk', false).turer.rangert[0]!;
+}
+
+test('equal snow on both weekend days is never called better, however the forecasts differ', () => {
+  const alle = ['enig', 'litt', 'mye'] as const;
+  const sagt: string[] = [];
+  for (const lead of [0, 1, 2]) {
+    for (let raa = 0; raa <= 95; raa++) {
+      for (const a of alle) {
+        for (const b of alle) {
+          const rad = lordagOm(lead, vist(raa / 100, lead, a), vist(raa / 100, lead + 1, b), [a, b]);
+          if (rad.helg) sagt.push(`lead ${lead}, ${raa} %, ${a}/${b}`);
+        }
+      }
+    }
+  }
+  expect(sagt).toEqual([]);
+  // The review's case, and today against tomorrow with the same spread: both beat the margin on the shown numbers.
+  expect([vist(0.82, 1, 'enig'), vist(0.82, 2, 'mye')]).toEqual([81, 70]);
+  expect([vist(0.82, 0, 'mye'), vist(0.82, 1, 'mye')]).toEqual([82, 71]);
+  // The day shown is still the one with the higher number.
+  const rad = lordagOm(1, 81, 70, ['enig', 'mye']);
+  expect([rad.dag.dato, rad.helg]).toEqual([LØRDAG[0], false]);
+});
+
+test('a real difference is still said when the two numbers can be compared', () => {
+  for (const [lead, sprik] of [[0, 'enig'], [1, 'mye'], [2, 'litt']] as const) {
+    expect(lordagOm(lead, 70, 40, [sprik, sprik]).helg).toBe(true);
+    expect(lordagOm(lead, 40, 70, [sprik, sprik]).helg).toBe(true);
+  }
+  // Against today only 'enig' will do, also when Sunday is the better of the two. Unknown spread never does.
+  expect(lordagOm(0, 40, 70, ['litt', 'litt']).helg).toBe(false);
+  expect(lordagOm(1, 70, 40, [null, null]).helg).toBe(false);
 });
 
 test('outside Pudder a day that meets no condition is not in the list, and the sentence says none passes', () => {

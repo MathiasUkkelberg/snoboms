@@ -22,9 +22,17 @@ export function dagValg(alle: Dato[], na: Date, onske: string | null): { iDag: D
 
 /**
  * How much the chosen weekend day must beat the other before the card calls it better. ANTATT: spec §6's 8 points, here on the
- * shown number. It drifts towards normal with lead time, and prognose.json doesn't carry the number from before that.
+ * shown number. It drifts towards normal with lead time, and prognose.json doesn't carry the number from before that, so
+ * comparable() says when two shown numbers can be held against each other.
  */
 const HELG_MARGIN = 8;
+
+/**
+ * The pull towards normal depends on `sprik` and lead day, so a gap between two days can be the pull alone. Both need the same
+ * known `sprik`. The run's first day isn't pulled at all, so against it the other must be pulled as little as can be: 'enig'.
+ */
+const comparable = (a: StedDag, b: StedDag, forsteDag: Dato | undefined): boolean =>
+  a.sprik !== null && a.sprik === b.sprik && (a.sprik === 'enig' || (a.dato !== forsteDag && b.dato !== forsteDag));
 
 /** helg: both weekend days were compared for this place, and `dag` is clearly the better one. */
 export interface Rad { sted: Sted; prognose: StedPrognose; dag: StedDag; verdi: number | null; helg?: boolean }
@@ -74,7 +82,8 @@ export function utvalg(
     const [best, annen] = [...medVerdi].sort((a, b) => avrundet(b.verdi) - avrundet(a.verdi));
     if (best) {
       // On the number itself: the danger factor chooses the day, but does not make its snow better.
-      const helg = annen !== undefined && best.dag.modus[modus]! - annen.dag.modus[modus]! >= HELG_MARGIN;
+      const helg = annen !== undefined && comparable(best.dag, annen.dag, prognose.dager[0])
+        && best.dag.modus[modus]! - annen.dag.modus[modus]! >= HELG_MARGIN;
       return [{ ...best, helg }];
     }
     // Outside Pudder a ranked day without a value is not in the list: it would look like a ranked card under "Ikke rangert".
