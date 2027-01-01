@@ -242,10 +242,17 @@ export interface Bakprove {                                    // model fitted o
 export interface Treff {
   oppdatert: Tid; modell: string; bakprove: Bakprove[];
   regioner: { navn: string; n: number; rangkorrelasjon: Tall }[];
-  /** Archived forecasts per lead time. andelRett: share where (sjanse ≥ 50) equals (rated Bra or better). */
-  varsler: { dagerFrem: number; n: number; andelRett: Tall; losSnoAvvikCm: Tall }[];
+  /**
+   * Archived forecasts per lead time, judged on the `sjanse` people saw, whatever model made it.
+   * andelRett: % of n ratings where (sjanse ≥ 50) equals (rated Bra or better). null below 50 ratings.
+   * losSnoAvvikCm: mean absolute difference from day 0 in the archive file of the day itself, over losSnoDager days. null below 7
+   * days: 130 places on one day are one piece of weather, not 130 tests.
+   */
+  varsler: { dagerFrem: number; n: number; andelRett: Tall; losSnoAvvikCm: Tall; losSnoDager: number }[];
+  /** The ten newest clear misses: sagt ≥ 65 and fore ≤ 2, or sagt ≤ 35 and fore ≥ 4. sted: place name, or the region's for a cell. */
   bom: { dato: Dato; varsletDato: Dato; sted: string; sagt: Sjanse; fore: 1 | 2 | 3 | 4 | 5; forklaring: Tekst | null; lenke: string }[];
-  pastander: { id: string; dom: 'bevist' | 'lovende' | 'ikke-stottet'; tekst: Tekst }[];
+  /** The web picks claims by id, never "all that aren't proven". 'ikke-testet': nobody has measured it yet. */
+  pastander: { id: string; dom: 'bevist' | 'lovende' | 'ikke-stottet' | 'ikke-testet'; tekst: Tekst }[];
 }
 
 /** arkiv/<YYYY>/<dato>.json on branch `arkiv`, once a day from Phase 1. Arrays follow `dager`. Not read by the web. */

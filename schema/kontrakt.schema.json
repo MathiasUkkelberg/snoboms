@@ -2065,17 +2065,21 @@
        },
        "losSnoAvvikCm": {
         "$ref": "#/definitions/Tall"
+       },
+       "losSnoDager": {
+        "type": "number"
        }
       },
       "required": [
        "dagerFrem",
        "n",
        "andelRett",
-       "losSnoAvvikCm"
+       "losSnoAvvikCm",
+       "losSnoDager"
       ],
       "additionalProperties": false
      },
-     "description": "Archived forecasts per lead time. andelRett: share where (sjanse ≥ 50) equals (rated Bra or better)."
+     "description": "Archived forecasts per lead time, judged on the `sjanse` people saw, whatever model made it. andelRett: % of n ratings where (sjanse ≥ 50) equals (rated Bra or better). null below 50 ratings. losSnoAvvikCm: mean absolute difference from day 0 in the archive file of the day itself, over losSnoDager days. null below 7 days: 130 places on one day are one piece of weather, not 130 tests."
     },
     "bom": {
      "type": "array",
@@ -2128,7 +2132,8 @@
        "lenke"
       ],
       "additionalProperties": false
-     }
+     },
+     "description": "The ten newest clear misses: sagt ≥ 65 and fore ≤ 2, or sagt ≤ 35 and fore ≥ 4. sted: place name, or the region's for a cell."
     },
     "pastander": {
      "type": "array",
@@ -2143,7 +2148,8 @@
         "enum": [
          "bevist",
          "lovende",
-         "ikke-stottet"
+         "ikke-stottet",
+         "ikke-testet"
         ]
        },
        "tekst": {
@@ -2156,7 +2162,8 @@
        "tekst"
       ],
       "additionalProperties": false
-     }
+     },
+     "description": "The web picks claims by id, never \"all that aren't proven\". 'ikke-testet': nobody has measured it yet."
     }
    },
    "required": [
