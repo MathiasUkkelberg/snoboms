@@ -5,7 +5,7 @@ import {
   B_REGION, dagNavn, FAST, lister, merkeTittel, SVERIGE, VENT_TEKST, type Datasett, type Rad,
 } from '../../scripts/lib/forventet.ts';
 import {
-  alderMeta, apneSide, bare, expect, ider, kort, kunMobil, les, lesSide, medMeta, ordtest, sider, test, velgDag, vis, visBratte, type Kort,
+  alderMeta, apneSide, bare, expect, hentetFor, ider, kort, kunMobil, les, lesSide, medMeta, ordtest, sider, test, velgDag, vis, visBratte, type Kort,
   type OmradeData, type Sett,
 } from './hjelp.ts';
 
@@ -390,5 +390,48 @@ for (const sprak of ['nb', 'en'] as const) {
       await expect(page.locator('.stedet'), type).not.toContainText(/fast underlag|firm base|god såle|good base/i);
       await page.locator('.side-tilbake').click();
     }
+  });
+}
+
+// SAFETY rule 3, launch item L1: a tendency of 1 or 2 is not a published level, so nothing about it wears a level colour.
+// Every region gets that tendency, so any level colour on the page could only come from it.
+const nivafarger = (side: Parameters<typeof kort>[0]) => side.evaluate(() => {
+  const farge = (n: number): string => {
+    const e = document.body.appendChild(document.createElement('i'));
+    e.className = 'faremerke';   // the level colours are defined there, not on :root
+    e.style.color = `var(--eaws-${n})`;
+    const ut = getComputedStyle(e).color;
+    e.remove();
+    return ut;
+  };
+  const eaws = new Map([1, 2, 3, 4].map((n) => [farge(n), n]));
+  const funn = new Set<string>();
+  for (const e of document.querySelectorAll('body *')) {
+    const s = getComputedStyle(e);
+    const farger = [s.backgroundColor, e instanceof SVGElement ? s.fill : '', ...(['Top', 'Right', 'Bottom', 'Left'] as const)
+      .filter((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none').map((k) => s[`border${k}Color`])];
+    for (const f of farger) if (eaws.has(f)) funn.add(`${e.getAttribute('class')}: eaws-${eaws.get(f)}`);
+  }
+  return { farger: eaws.size, funn: [...funn] };
+});
+for (const niva of [1, 2] as const) {
+  test(`a tendency of ${niva} has no level colour in the list, on a place page or in the map strip`, async ({ page, vakt }, info) => {
+    kunMobil(info);
+    const d = structuredClone(hentetFor(les('normal'), NA));
+    // The list and the place page read the forecast's copy of the danger, the map strip reads the warnings.
+    for (const x of [...d.varsom.regioner, ...Object.values(d.prognose.steder)]) {
+      for (const dag of x.dager) Object.assign(dag.fare, { status: 'tendens', niva, publisert: '2026-12-31T14:36:39Z' });
+    }
+    const uten = async (hvor: string, merke: string): Promise<void> => {
+      await expect(page.locator(merke).first(), `${hvor}: a tendency badge is there to judge`).toBeVisible({ timeout: 20_000 });
+      expect(await nivafarger(page), hvor).toEqual({ farger: 4, funn: [] });
+    };
+    await vis(page, vakt, d, NA);
+    await uten('list', '#lista .fm-tendens');
+    await apneSide(page, d.steder.find((s) => s.type !== 'bratt' && s.land === 'NO')!);
+    await uten('place page', '.stedet .side-fare .fm-tendens');
+    await page.locator('.side-tilbake').click();
+    await page.getByRole('button', { name: 'Kart', exact: true }).click();
+    await uten('map strip', '.kart-stripe .fm-tendens');
   });
 }

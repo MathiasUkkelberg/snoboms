@@ -36,8 +36,8 @@
 .fm-niva-5:not(.fm-tendens) b { background: var(--eaws-svart); color: #ffffff; padding: 0.1rem 0.4rem; }
 /* A preview, not a published level: page-coloured, dashed, colour only as a band underneath. */
 .fm-tendens { background: var(--bunn); color: var(--blekk); border-style: dashed; border-bottom: 0.6rem solid; }
-.fm-tendens.fm-niva-1 { border-bottom-color: var(--eaws-1); }
-.fm-tendens.fm-niva-2 { border-bottom-color: var(--eaws-2); }
+/* Tendency 1-2 gets no level colour (SAFETY rule 3: never green). 3-5 keep theirs, since it warns. */
+.fm-tendens.fm-niva-1, .fm-tendens.fm-niva-2 { border-bottom-color: var(--strek); }
 .fm-tendens.fm-niva-3 { border-bottom-color: var(--eaws-3); }
 .fm-tendens.fm-niva-4, .fm-tendens.fm-niva-5 { border-bottom-color: var(--eaws-4); }
 .fm-skravert { background: repeating-linear-gradient(45deg, var(--skravur) 0 3px, var(--bunn) 3px 8px); }
