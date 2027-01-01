@@ -10336,8 +10336,8 @@
    }
   },
   "omtale": {
-   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter, oppgitt som KAST 1. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing, rated KAST 1. The road to Bygdin is closed for a period in midwinter."
+   "nb": "Synshorn (1475 moh.) ved Bygdin er en kort skitur med rundt 420 høydemeter, oppgitt som KAST 1. Det er bratte heng tett på, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg under 30 grader. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Synshorn (1475 m) by Bygdin is a short ski tour with about 420 m of climbing, rated KAST 1. There are steep slopes close by, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay below 30 degrees. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
@@ -11292,8 +11292,8 @@
    }
   },
   "omtale": {
-   "nb": "Tyinstølnøse (1386 moh.) ved Tyin er en kort skitur med rundt 290 høydemeter, oppgitt som KAST 1 (enkelt terreng). Fv. 53 er registrert som værutsatt og kan bli stengt i dårlig vær.",
-   "en": "Tyinstølnøse (1386 m) by Tyin is a short ski tour with about 290 m of climbing, rated KAST 1 (simple terrain). Road fv. 53 is registered as exposed to weather and may close in bad conditions."
+   "nb": "Tyinstølnøse (1386 moh.) ved Tyin er en kort skitur med rundt 290 høydemeter, oppgitt som KAST 1 (enkelt terreng). Deler av turen går i utløpsområder for skred, ifølge Topptursentralen. Fv. 53 er registrert som værutsatt og kan bli stengt i dårlig vær.",
+   "en": "Tyinstølnøse (1386 m) by Tyin is a short ski tour with about 290 m of climbing, rated KAST 1 (simple terrain). Parts of the tour cross avalanche runout zones, according to Topptursentralen. Road fv. 53 is registered as exposed to weather and may close in bad conditions."
   },
   "anlegg": null,
   "vinterstengt": null,
@@ -11384,13 +11384,13 @@
  {
   "id": "mefjellet-bygdin",
   "navn": "Mefjellet",
-  "type": "tur",
+  "type": "bratt",
   "omrade": "Jotunheimen",
   "land": "NO",
   "lat": 61.3328,
   "lon": 8.7709,
   "status": "godkjent",
-  "merknad": "Type tur: topptursentralen.no oppgir KAST 1 (toppfeltet på siden sier «Ukjent»). Parkeringsbevis: C. Parkeringen ligger på den vinterstengte strekningen (NVDB 1017193000). Punktet er høyeste punkt i høydemodellen; registerpunktet ligger ca. 390 m nord for punktet.",
+  "merknad": "Type bratt: topptursentralen.no oppgir KAST 1, men skriver også at ryggen leder til utfordrende terreng mot toppen, og at det kreves smart veivalg for å holde seg utenfor skredterreng. Parkeringsbevis: C. Parkeringen ligger på den vinterstengte strekningen (NVDB 1017193000). Punktet er høyeste punkt i høydemodellen; registerpunktet ligger ca. 390 m nord for punktet.",
   "parkering": {
    "lat": 61.330641,
    "lon": 8.793917,
@@ -11400,8 +11400,8 @@
    }
   },
   "omtale": {
-   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter, oppgitt som KAST 1 (enkelt terreng). Veien til Bygdin er vinterstengt en periode midt på vinteren.",
-   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing, rated KAST 1 (simple terrain). The road to Bygdin is closed for a period in midwinter."
+   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter, oppgitt som KAST 1 (enkelt terreng). Østsiden er bratt, deler av turen går i utløpsområder for skred, og ifølge Topptursentralen krever det gjennomtenkte veivalg å holde seg utenfor skredterreng. Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing, rated KAST 1 (simple terrain). The east side is steep, parts of the tour cross avalanche runout zones, and according to Topptursentralen it takes careful route choice to stay out of avalanche terrain. The road to Bygdin is closed for a period in midwinter."
   },
   "anlegg": null,
   "vinterstengt": {
