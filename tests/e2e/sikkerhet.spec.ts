@@ -288,7 +288,7 @@ test('steep lines are behind a switch that is off, and never in the sentence', a
   // Not remembered.
   await page.reload();
   await expect(page.locator('.forside')).toBeVisible();
-  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  await expect(bryter).toHaveAttribute('aria-checked', 'false');
   await expect(page.locator('article[id="varslet-1-bratt"]')).toHaveCount(0);
 });
 

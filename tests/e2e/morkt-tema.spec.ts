@@ -67,7 +67,7 @@ test('the keyboard reaches the list, the days, the switch and the cards', async 
   await dag.focus();
   await page.keyboard.press('Enter');
   await expect(dag).toHaveAttribute('aria-pressed', 'true');
-  const bryter = page.getByRole('switch');
+  const bryter = page.getByRole('switch', { name: /^Vis bratte turer/ });
   await bryter.focus();
   await page.keyboard.press('Space');
   await expect(bryter).toHaveAttribute('aria-checked', 'true');
