@@ -37,7 +37,7 @@ describe('publiser.yml', () => {
     expect(Math.max(...hull) / 60).toBeLessThan(GAMMEL_TIMER);
   });
 
-  test('the archive is written by the 07:40 and 15:20 runs only', () => {
+  test('the archive is written by the 07:40 and 15:20 runs, and by a manual run on main', () => {
     const nevnt = new Set([...yml.matchAll(/github\.event\.schedule == '([^']+)'/g)].map((m) => m[1]));
     expect(nevnt).toEqual(new Set(['40 7 * * *', '20 15 * * *']));
     expect(yml.match(/contents: write/g)).toHaveLength(1);
