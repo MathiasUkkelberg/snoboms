@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preac
 import { alder, ferskhet, trinn } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
 import { Melding } from '../stil/komponenter/Smatt.tsx';
+import { Om } from '../stil/komponenter/Om.tsx';
 import { TrefferVi } from '../stil/komponenter/Treff.tsx';
 import { moduserFor } from '../stil/komponenter/Valg.tsx';
 import { Forside } from '../sider/Forside.tsx';
@@ -12,7 +13,7 @@ import { Kilder } from '../sider/Kilder.tsx';
 import { Stedet } from '../sider/Stedet.tsx';
 import { Tekstside } from '../sider/Tekstside.tsx';
 import { BlandetFeil, hentData, nettForst, type Data } from './data.ts';
-import { TREFFER_VI, useSide, useUrl, type Apner } from './url.ts';
+import { OM, TREFFER_VI, useSide, useUrl, type Apner } from './url.ts';
 import { dagValg, helgeDager, hentetTid, sideValg } from './utvalg.ts';
 
 type Tilstand = { slag: 'laster' } | { slag: 'feil'; feil: 'lasting' | 'blandet' } | { slag: 'klar'; data: Data; lagret: boolean };
@@ -74,7 +75,7 @@ function useSideFokus(id: string | null, navn: string | null, apner: { current: 
   useLayoutEffect(() => {
     const fra = forrige.current;
     forrige.current = id;
-    document.title = navn === null ? t('app.navn') : `${navn} · ${t('app.navn')}`;
+    document.title = navn === null ? `${t('app.navn')} · ${t('app.undertittel')}` : `${navn} · ${t('app.navn')}`;
     if (id !== null) {
       window.scrollTo(0, 0);
       document.getElementById('side-navn')?.focus({ preventScroll: true });
@@ -91,9 +92,9 @@ function useSideFokus(id: string | null, navn: string | null, apner: { current: 
       // With no day left there is neither: the front page's own link to "Treffer vi?" is always there.
       const reserve = document.getElementById('lista') ?? document.querySelector<HTMLElement>('.visvelger [aria-pressed="true"]')
         ?? document.querySelector<HTMLElement>('.forside .treff-lenke a');
-      // "Treffer vi?" has no card: the front page stays where it is, at the answer when the page had a link of its own.
+      // A page of text has no card: the front page stays where it is, at the answer when the page had a link of its own.
       // No card for a place: a steep line with the switch off, or the map is what is shown.
-      return reserve?.focus({ preventScroll: fra === TREFFER_VI });
+      return reserve?.focus({ preventScroll: fra === TREFFER_VI || fra === OM });
     }
     mal.focus({ preventScroll: true });
     const { top, bottom } = mal.getBoundingClientRect();
@@ -128,7 +129,7 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   const url = useUrl();
   const data = tilstand.slag === 'klar' ? tilstand.data : null;
   const lagret = tilstand.slag === 'klar' && tilstand.lagret;
-  const side = useSide((id) => id === TREFFER_VI || (data?.steder.some((s) => s.id === id) ?? false));
+  const side = useSide((id) => id === TREFFER_VI || id === OM || (data?.steder.some((s) => s.id === id) ?? false));
 
   // Only once something is on the screen, so it never competes with the first load.
   const harData = data !== null;
@@ -145,7 +146,7 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
 
   const dager = data ? dagValg(data.prognose.dager, na, url.dag === 'helg' ? null : url.dag) : null;
   // A mode out of season, or one we don't have, is Pudder.
-  const modus = (dager && moduserFor(dager.iDag).find((m) => m === url.modus)) || 'pudder';
+  const modus = (data && dager && moduserFor(dager.iDag, data.treff.pastander).find((m) => m === url.modus)) || 'pudder';
   let stedet = null;
   if (data && dager) {
     const helg = url.dag === 'helg' ? helgeDager(dager.dager, dager.iDag) : [];
@@ -159,23 +160,42 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   }
   // Nothing on it depends on the days or the age of the data: it is there also when nothing is ranked.
   const treffApen = data !== null && side.id === TREFFER_VI;
+  // Needs no data at all: 112 and the way to the warning are there also when nothing could be fetched.
+  const omApen = side.id === OM;
   useSideFokus(
-    treffApen ? TREFFER_VI : (stedet?.sted.id ?? null), treffApen ? t('treff.tittel') : (stedet?.sted.navn ?? null), side.apner,
+    omApen ? OM : treffApen ? TREFFER_VI : (stedet?.sted.id ?? null),
+    omApen ? t('om.tittel') : treffApen ? t('treff.tittel') : (stedet?.sted.navn ?? null),
+    side.apner,
   );
 
+  // First among its siblings in every state, so it isn't built anew, and the focus lost, when the data arrives.
+  const om = omApen && (
+    <Tekstside tittel={t('om.tittel')} tilbake={side.lukk}>
+      <Vern reserve={<Melding slag="blandet" />}>
+        <Om />
+      </Vern>
+    </Tekstside>
+  );
   if (tilstand.slag === 'feil') {
     // A new page load also picks up a newer version of the site, which mixed files can call for.
-    return <Feil feil={tilstand.feil} igjen={tilstand.feil === 'blandet' ? () => location.reload() : hent} />;
+    return <>{om}{!omApen && <Feil feil={tilstand.feil} igjen={tilstand.feil === 'blandet' ? () => location.reload() : hent} />}</>;
   }
   if (!data) {
     return (
       <>
-        <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
-        <p class="laster" role="status">{t('laster')}</p>
+        {om}
+        {!omApen && (
+          <>
+            <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
+            <p class="laster" role="status">{t('laster')}</p>
+          </>
+        )}
       </>
     );
   }
   return (
+    <>
+    {om}
     <Vern>
       {treffApen && (
         <Tekstside tittel={t('treff.tittel')} tilbake={side.lukk}>
@@ -189,8 +209,9 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
       {stedet && <Stedet data={data} lagret={lagret} na={na} valg={stedet} modus={modus} velg={url.velgDag} tilbake={side.lukk} />}
       <Forside
         data={data} lagret={lagret} na={na} onske={url.dag} velg={url.velgDag} vis={url.vis} velgVis={url.velgVis} modus={modus}
-        velgModus={url.velgModus} filter={url.filter} velgFilter={url.velgFilter} skjules={stedet !== null || treffApen}
+        velgModus={url.velgModus} filter={url.filter} velgFilter={url.velgFilter} skjules={stedet !== null || treffApen || omApen}
       />
     </Vern>
+    </>
   );
 }

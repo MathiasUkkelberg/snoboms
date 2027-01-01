@@ -1,5 +1,5 @@
 // A page of text over the front page, opened from the hash like a place page: the way back, the heading that gets the focus,
-// and what it is about. "Treffer vi?" now; "Om og sikkerhet" in Phase 4.
+// and what it is about: "Treffer vi?" and "Om og sikkerhet".
 import type { ComponentChildren } from 'preact';
 import { t } from '../i18n/index.ts';
 

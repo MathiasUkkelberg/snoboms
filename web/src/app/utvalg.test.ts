@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
-import type { Meta, Prognose, Sprik } from '../contracts.ts';
+import type { Meta, Prognose, Sprik, StedDag, StedPrognose } from '../contracts.ts';
 import { dag, DAGER, prognose, sted, uten, varslet } from '../stil/eksempler.ts';
-import { dagValg, filtrer, helgeDager, hentetTid, kartRader, sideValg, svarValg, utvalg } from './utvalg.ts';
+import {
+  dagValg, filtrer, grunnerVedTall, helgeDager, helgTall, hentetTid, kartRader, prognoseVedTall, sideValg, svarValg, utenforModus, utvalg,
+} from './utvalg.ts';
 
 const kl = (tid: string) => new Date(tid);
 
@@ -237,4 +239,28 @@ test('a place page opens for any place we have numbers for, steep ones too, on t
   expect(sideValg(steder, p, 'bratt', LØRDAG, 'fersk', false, 'blatur')?.dato).toBe(LØRDAG[0]);
   for (const id of ['lista', 'finnes-ikke', null]) expect(sideValg(steder, p, id, LØRDAG[0]!, 'fersk', false, 'pudder')).toBeNull();
   expect(sideValg(steder, p, 'bratt', '2030-01-01', 'fersk', false, 'pudder')).toBeNull();
+});
+
+test('SPRIK is not a reason where no number is shown, and only the shown day loses it', () => {
+  const grunner = [{ kode: 'SPRIK' as const, retning: 'mot' as const }, { kode: 'REGN' as const, retning: 'mot' as const }];
+  const p = { hoyde: 1000, dager: [{ dato: '2027-01-02', grunner }, { dato: '2027-01-03', grunner }] } as unknown as StedPrognose;
+  expect(grunnerVedTall(grunner, true)).toBe(grunner);
+  expect(grunnerVedTall(grunner, false).map((g) => g.kode)).toEqual(['REGN']);
+  expect(prognoseVedTall(p, '2027-01-02', true)).toBe(p);
+  expect(prognoseVedTall(p, '2027-01-02', false).dager.map((d) => d.grunner.length)).toEqual([1, 2]);
+});
+
+test('outside a mode is the value 0: not a missing value, and never in Pudder', () => {
+  const dag = { modus: { pudder: 0, blatur: 0, stormdag: null, varfore: 40 } } as unknown as StedDag;
+  expect([utenforModus(dag, 'pudder'), utenforModus(dag, 'blatur'), utenforModus(dag, 'stormdag'), utenforModus(dag, 'varfore')])
+    .toEqual([false, true, false, false]);
+});
+
+test('"Helga" gives both days for a place, with no number for a day that is not ranked', () => {
+  const dager = ['2027-01-02', '2027-01-03'];
+  const dag1 = (dato: string, rangert: boolean) =>
+    ({ dato, sjanse: 70, fare: { status: 'varslet', niva: 2 }, rangering: rangert ? { rangert: true, faktor: 1 } : { rangert: false, hvorforIkke: 'stengt' } });
+  const rad = { sted: { type: 'tur' }, prognose: { dager: [dag1(dager[0]!, true), dag1(dager[1]!, false)] } } as unknown as Parameters<typeof helgTall>[0];
+  expect(helgTall(rad, dager, 'fersk').map((d) => d.tall)).toEqual([70, null]);
+  expect(helgTall(rad, [dager[0]!], 'fersk')).toEqual([]);
 });

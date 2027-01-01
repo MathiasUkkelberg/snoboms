@@ -1,13 +1,14 @@
 // The place page. The design's Stedsside draws the place; this gives it its files, and says what the front page says above
 // the numbers: old data (SAFETY rule 6) and what isn't proven.
-import { alder, ferskhet, trinn, ventFor, type Dato, type Modus, type Sted, type StedPrognose } from '../contracts.ts';
-import { t } from '../i18n/index.ts';
+import { alder, ferskhet, rangeringNa, trinn, type Dato, type Modus, type Sted, type StedPrognose } from '../contracts.ts';
+import { dagNavn, t } from '../i18n/index.ts';
 import { Melding } from '../stil/komponenter/Smatt.tsx';
 import { Fritekst } from '../stil/komponenter/Sprak.tsx';
 import { Stedsside } from '../stil/komponenter/Stedsside.tsx';
+import { modusNavn } from '../stil/komponenter/Valg.tsx';
 import type { Data } from '../app/data.ts';
 import { hentObservasjoner, hentProfil, useEkstra } from '../app/ekstra.ts';
-import { dagValg, hentetTid } from '../app/utvalg.ts';
+import { dagValg, hentetTid, prognoseVedTall, utenforModus } from '../app/utvalg.ts';
 
 export interface StedetProps {
   data: Data;
@@ -34,29 +35,33 @@ export function Stedet({ data, lagret, na, valg: { sted, prognose, dato }, modus
   const pastand = (id: string) => treff.pastander.find((p) => p.id === id)?.tekst;
   const vinter = pastand('denne-vinteren');
   const fram = dato > iDag ? pastand('varsler-fram') : undefined;
+  const varselAlder = trinn(alder(meta, 'varsom', na));
+  const dag = prognose.dager.find((d) => d.dato === dato);
+  // No reason may speak of a number the page doesn't show: an unranked steep line has none.
+  const medTall = modus === 'pudder' && dag?.sjanse != null && (sted.type !== 'bratt' || rangeringNa(sted.type, dag, varselAlder).rangert);
+  // Said only of a day that is ranked: otherwise the page already says why not, and that reason stands alone.
+  const utenfor = dag !== undefined && !skjult && utenforModus(dag, modus) && rangeringNa(sted.type, dag, varselAlder).rangert;
   const forbehold = (
     <>
+      {utenfor && <p class="forbehold utenfor">{t('side.utenforModus', { modus: modusNavn(modus), dag: dagNavn(dato, iDag) })}</p>}
       {vinter && <p class="forbehold"><Fritekst tekst={vinter} /></p>}
       {fram && <p class="forbehold"><Fritekst tekst={fram} /></p>}
     </>
   );
-  // At level 3 and up, and with rule 5, nothing but the age of the data stands before the danger.
-  const dag = prognose.dager.find((d) => d.dato === dato);
-  const alvor = dag !== undefined && (ventFor(dag, modus) !== null || (dag.fare.niva ?? 0) >= 3);
 
   return (
     <div class="stedet">
       {/* The front page and its heading are out of sight. */}
       <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
       {skjult ? <Melding slag="skjul" hentet={hentet} /> : (fersk === 'gammel' || lagret) && <Melding slag="gammel" hentet={hentet} />}
-      {!alvor && forbehold}
       <Stedsside
-        key={sted.id} sted={sted} prognose={prognose} dato={dato} iDag={iDag}
+        key={sted.id} sted={sted} prognose={prognoseVedTall(prognose, dato, medTall)} dato={dato} iDag={iDag}
         region={varsom.regioner.find((r) => r.id === sted.varsomRegion) ?? null}
-        varsom={trinn(alder(meta, 'varsom', na))} skjult={skjult} hentet={hentet} modus={modus}
-        profil={profil} observasjoner={ukjent ? null : observasjoner} velg={velg} tilbake={tilbake}
+        varsom={varselAlder} skjult={skjult} hentet={hentet} modus={modus}
+        // SAFETY rule 6, by the warning's own age: old weather must not hide a fresh danger level.
+        foreldet={varselAlder === 'skjul'}
+        profil={profil} observasjoner={ukjent ? null : observasjoner} velg={velg} tilbake={tilbake} forbehold={forbehold}
       />
-      {alvor && forbehold}
     </div>
   );
 }

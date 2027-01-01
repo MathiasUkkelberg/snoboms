@@ -12,7 +12,21 @@
 .hopp:focus { transform: none; }
 
 .forside, .feil { overflow-wrap: anywhere; }
+.svar-meta { margin: -0.75rem 0 1rem; font-weight: 700; }
 .svar-grunner { margin: -0.5rem 0 1rem; }
+.helgetall { margin: 0 0 0.75rem; }
+.helgetall ul { list-style: none; margin: 0; padding: 0; }
+.helgetall li::first-letter { text-transform: uppercase; }
+.helgetall strong { display: inline-block; }
+.helgetall strong::first-letter { text-transform: uppercase; }
+.helgetall p { font-size: var(--tekst-liten); }
+.helg-vent { display: block; font-weight: 700; }
+.listespalte .helgetall, .kartark .helgetall { padding-top: 0.5rem; border-top: 2px solid var(--blekk); margin-bottom: 0.25rem; }
+.helgetall + article { border-top: 0; padding-top: 0; }
+.helgetall + .helgedag { border-top: 0; padding-top: 0; }
+.til-neste { display: block; min-height: 2.75rem; padding: 0; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; }
+/* The design's "Lenker" heading stands empty when "Om stedet" follows it with a heading of its own. */
+.side-lenker > h3:first-child:has(+ h3) { display: none; }
 .velger { min-width: 0; }
 .valg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mellom); margin: var(--mellom) 0; }
 .helgedag { font-weight: 800; padding-top: 0.5rem; border-top: 2px solid var(--blekk); }
@@ -22,9 +36,14 @@
 .stedet, .neste, .valg, .tekstside { max-width: 40rem; }
 .stedet { padding-top: var(--mellom); }
 .stedet > .side { margin-top: var(--mellom); }
+/* Name and number on the first phone screen: what isn't proven is drawn under the number. It keeps its place in the page,
+   so a screen reader still meets it before the number, and it holds nothing that takes the focus. "Outside the mode" is an answer,
+   not a caveat, and stays where it is. */
+.stedet .side > .forbehold:not(.utenfor) { order: 1; }
+.stedet .side > .side-sjanse ~ * { order: 2; }
 .tekstside { padding-top: var(--mellom); overflow-wrap: anywhere; min-width: 0; }
 .tekstside h1 { font-size: var(--tittel); margin: var(--mellom) 0; }
-.treff-lenke a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+.treff-lenke a, .om-lenke a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 .neste { margin-top: 1.75rem; }
 .forbehold { font-size: var(--tekst-liten); border-left: 4px solid var(--strek); padding-left: 0.6rem; margin: 0.6rem 0; }
 .seksjon { font-size: var(--tekst-stor); margin: 1.75rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }

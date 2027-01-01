@@ -1,4 +1,4 @@
-// The view in the address: day, list or map, mode and filters in the query, a place page or "Treffer vi?" in the hash. A link opens the same
+// The view in the address: day, list or map, mode and filters in the query, a place page, "Treffer vi?" or "Om og sikkerhet" in the hash. A link opens the same
 // view. The last mode and filters are remembered on the device for a visit without any of this. Nothing else is stored.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Modus } from '../contracts.ts';
@@ -7,6 +7,8 @@ import { KJORETIDER, type Filter } from '../stil/komponenter/Valg.tsx';
 
 /** The hash of "Treffer vi?". No place may have this id. */
 export const TREFFER_VI = 'treffer-vi';
+/** The hash of "Om og sikkerhet". No place may have this id either. */
+export const OM = 'om';
 
 export interface Valg {
   /** As written: a date or "helg", checked against the data where it is used. */

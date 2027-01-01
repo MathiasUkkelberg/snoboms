@@ -6,10 +6,22 @@
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="%t:app.beskrivelse%" />
+    <link rel="canonical" href="https://mathiasukkelberg.github.io/snoboms/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nb_NO" />
+    <meta property="og:site_name" content="%t:app.navn%" />
+    <meta property="og:title" content="%t:app.navn% · %t:app.undertittel%" />
+    <meta property="og:description" content="%t:app.beskrivelse%" />
+    <meta property="og:url" content="https://mathiasukkelberg.github.io/snoboms/" />
+    <meta property="og:image" content="https://mathiasukkelberg.github.io/snoboms/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="%t:app.navn%: %t:app.undertittel% %t:og.omrade%" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/ikoner/ikon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/ikoner/ikon-180.png" />
-    <title>%t:app.navn%</title>
-    <noscript><style>#app > p { display: none; }</style></noscript>
+    <title>%t:app.navn% · %t:app.undertittel%</title>
+    <noscript><style>#app > p, .om-lenke { display: none; }</style></noscript>
   </head>
   <body>
     <a class="hopp" href="#lista" data-t="nav.hopp" hidden>%t:nav.hopp%</a>
@@ -25,6 +37,8 @@
     <footer class="ramme bunn">
       <p class="fast-linje" data-tekst="sikkerhet.fast">%t:sikkerhet.fast%</p>
       <p class="nodnummer" data-tekst="sikkerhet.nodnummer">%t:sikkerhet.nodnummer%</p>
+      <!-- Here and not with the sources below it: it is there also when no data could be fetched. -->
+      <p class="om-lenke"><a href="#om" data-t="om.lenke">%t:om.lenke%</a></p>
       <div id="kilder"></div>
     </footer>
     <script type="module" src="./src/app/main.tsx"></script>

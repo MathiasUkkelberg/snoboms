@@ -2,7 +2,7 @@
 // The order comes from rangverdi() and the age from alder()/trinn() in the contract, never from anything of our own.
 import {
   alder, BAERENDE, rangeringNa, rangverdi,
-  type Dato, type Ferskhet, type HvorforIkke, type Meta, type Modus, type Prognose, type Sted, type StedDag, type StedPrognose,
+  type Dato, type Ferskhet, type Grunn, type HvorforIkke, type Meta, type Modus, type Prognose, type Sted, type StedDag, type StedPrognose,
   type Tid,
 } from '../contracts.ts';
 import { osloDato, ukedagNr } from '../i18n/index.ts';
@@ -139,6 +139,29 @@ export function sideValg(
   const valgt = rad?.dag.dato ?? (typeof dato === 'string' ? dato : dato[0]);
   return valgt !== undefined && p.dager.some((d) => d.dato === valgt) ? { sted, prognose: p, dato: valgt } : null;
 }
+
+/**
+ * "Helga": what Saturday and Sunday each give one place, so they can be held side by side. Empty unless both are there.
+ * A day that isn't ranked shows no number.
+ */
+export function helgTall(rad: Rad, dager: Dato[], varsom: Ferskhet): { dag: StedDag; tall: number | null }[] {
+  const ut = dager.flatMap((d) => {
+    const dag = rad.prognose.dager.find((x) => x.dato === d);
+    return dag ? [{ dag, tall: rangeringNa(rad.sted.type, dag, varsom).rangert ? dag.sjanse : null }] : [];
+  });
+  return ut.length === 2 ? ut : [];
+}
+
+/** 0 = the day doesn't meet the mode's conditions. null is something else: missing data, or out of season. */
+export const utenforModus = (dag: StedDag, modus: Modus): boolean => modus !== 'pudder' && dag.modus[modus] === 0;
+
+/** SPRIK speaks of the number ("tallet er dratt mot det vanlige"): where none is shown, the reason goes. */
+export const grunnerVedTall = (grunner: Grunn[], medTall: boolean): Grunn[] =>
+  medTall ? grunner : grunner.filter((g) => g.kode !== 'SPRIK');
+
+/** The same for a place that is handed on to be drawn: only the shown day's reasons can lose one. */
+export const prognoseVedTall = (p: StedPrognose, dato: Dato, medTall: boolean): StedPrognose =>
+  medTall ? p : { ...p, dager: p.dager.map((d) => (d.dato === dato ? { ...d, grunner: grunnerVedTall(d.grunner, false) } : d)) };
 
 /** The oldest fetch among the sources the ranking stands on. null when any of them has no believable time. */
 export function hentetTid(meta: Meta, na: Date): Tid | null {
