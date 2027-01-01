@@ -1,13 +1,11 @@
 """One place, today to +8, in the contract's format (StedPrognose). Missing input gives None, never a number."""
-import datetime as dt
-
 import numpy as np
 
 from . import grunner
-from .fare import er_stengt, rangering, vent
-from .kjerne import hoyde, kjor, nedbor, poeng, start_etter_hull, vindserie
-from .tilpasning import kalibrer
-from .usikkerhet import sprik_serie, trekk
+from .fare import VENT, er_stengt, rangering
+from .felles import SERIER, regn_ut
+from .kjerne import hoyde
+from .usikkerhet import KLASSER, UKJENT
 
 
 def _tall(x, desimaler=0):
@@ -15,14 +13,6 @@ def _tall(x, desimaler=0):
     if x is None or not np.isfinite(x):
         return None
     return round(float(x), desimaler) if desimaler else int(round(float(x)))
-
-
-def _serie(inn, navn, n):
-    v = inn.get(navn)
-    v = np.full(n, np.nan) if v is None else np.asarray(v, dtype=float)
-    if v.shape != (n,):
-        raise ValueError(f"{navn} has shape {v.shape}, datoer has {n} days")
-    return v
 
 
 def _dag(kilde, navn, d):
@@ -35,6 +25,20 @@ def _dag(kilde, navn, d):
     return rad[d] if isinstance(kilde, dict) else rad[d].get(navn)
 
 
+def _per_dag(kilde, navn, antall):
+    """(1, days)"""
+    return np.array([[_dag(kilde, navn, d) for d in range(antall)]], dtype=float)
+
+
+def _vinduer(kilde, navn, antall):
+    """(1, days, windows): one number or several per day, padded with NaN."""
+    rader = [np.atleast_1d(np.asarray(_dag(kilde, navn, d), dtype=float)) for d in range(antall)]
+    ut = np.full((1, antall, max(1, *map(len, rader))), np.nan)
+    for d, rad in enumerate(rader):
+        ut[0, d, :len(rad)] = rad
+    return ut
+
+
 def lag_sted(sted, inn, dager, fare, modell):
     """→ (StedPrognose, score per day for the archive).
 
@@ -45,61 +49,43 @@ def lag_sted(sted, inn, dager, fare, modell):
     """
     datoer = [str(d) for d in inn["datoer"]]
     dager = [str(d) for d in dager]
-    forste = dt.date.fromisoformat(datoer[0])
-    if datoer != [str(forste + dt.timedelta(i)) for i in range(len(datoer))]:
-        raise ValueError("inn['datoer'] must be consecutive days")
     if len(fare) != len(dager):
         raise ValueError("fare must have one entry per ski day")
-    n, pos = len(datoer), {d: i for i, d in enumerate(datoer)}
-    i_dag = pos[dager[0]]
-    p = modell["params"]
-    rr, rrl, tm, sd, nve_vind, ec_vind, ec_maks = (_serie(inn, k, n) for k in ("rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks"))
+    antall, dagvaer, spredning = len(dager), inn.get("dagvaer"), inn.get("spredning")
     z_celle = np.nan if inn.get("z_celle") is None else float(inn["z_celle"])
     h = hoyde(z_celle, sted["topp"])
-
-    # Row 0 is the model. The other rows are the same place without one effect each, for the reasons.
-    antall = len(grunner.KJORINGER)
-    uten = grunner.uten_matrise()
-    serier = [np.repeat(x, antall, axis=0) for x in start_etter_hull([rr, tm, sd, vindserie(nve_vind, ec_vind)], i_dag)]
-    alle = kjor(*serier, z_celle, h, p, uten)
-    score = poeng(alle, p, uten)
-    raa = kalibrer(score, modell)
-    t = {k: v[0] for k, v in alle.items()}
-
-    # Day by day, without memory: rule 5 must work even where the history has a hole.
-    fritt = {k: v[0] for k, v in nedbor(rr, tm, z_celle, h, p).items()}
-    regn = np.fmax(fritt["regn"], rrl)                     # rain according to us at this height or NVE in the cell
-    nysno = np.round(fritt["nysno"], 1)                    # rounded first, so the rule agrees with the numbers on screen
-
-    sprik = sprik_serie([{k: _dag(inn.get("spredning"), k, d) for k in ("t850", "ws850", "tpg5", "tpg10")} for d in range(len(dager))],
-                        modell["antatt"]["sprik"])
-    vind_fra, temp_ski = ({dato: v for d, dato in enumerate(dager) if (v := _dag(inn.get("dagvaer"), x, d)) is not None and np.isfinite(v)}
-                          for x in ("vindFra", "temp"))
+    r = regn_ut({"datoer": datoer, "z_celle": [z_celle], "z": [h],
+                 **{navn: None if inn.get(navn) is None else np.asarray(inn[navn], dtype=float)[None] for navn in SERIER},
+                 "temp_ski": _per_dag(dagvaer, "temp", antall),
+                 "spredning": {**{navn: _per_dag(spredning, navn, antall) for navn in ("t850", "ws850")},
+                               **{navn: _vinduer(spredning, navn, antall) for navn in ("tpg5", "tpg10")}}}, dager, modell)
+    score, sjanser, nysno = r["score"][0], r["sjanse"][0], r["nysno"][0]
+    t = {navn: v[0] for navn, v in r["t"].items()}
+    ec_vind = np.full(len(datoer), np.nan) if inn.get("ec_vind") is None else np.asarray(inn["ec_vind"], dtype=float)
+    vind_fra = {dato: v for d, dato in enumerate(dager) if (v := _dag(dagvaer, "vindFra", d)) is not None and np.isfinite(v)}
 
     ut, arkiv = [], []
     for d, dato in enumerate(dager):
-        k = pos.get(dato)
-        kjent = k is not None and bool(np.isfinite(score[0, k]))
-        neste = k is not None and k + 1 < n
-        hel_neste = neste and bool(np.isfinite([rr[k + 1], tm[k + 1], sd[k + 1]]).all())
-        sjanse = trekk(float(raa[0, k]), d, sprik[d], modell) if kjent and hel_neste else None
-        merker = [] if k is None else [k, k + 1] if neste else [k]
-        temp, vind, fra, sky = (_dag(inn.get("dagvaer"), x, d) for x in ("temp", "vind", "vindFra", "sky"))
+        k = int(r["k"][d])
+        kjent = bool(np.isfinite(score[d]))
+        sjanse = int(sjanser[d]) if sjanser[d] >= 0 else None
+        sprik = r["sprik"][0, d]
+        temp, vind, fra, sky = (_dag(dagvaer, x, d) for x in ("temp", "vind", "vindFra", "sky"))
         fra = _tall(fra)
         ut.append({
-            "dato": dato, "fare": fare[d],
-            "vent": vent(nysno[merker], regn[merker], sd[merker], ec_maks[merker]) if merker else None,
+            "dato": dato, "fare": fare[d], "vent": VENT[r["vent"][0, d]],
             "losSno": _tall(t["los"][k]) if kjent else None,
             "sale": _tall(t["sale"][k]) if kjent else None,
             "nysno24": _tall(t["nysno"][k], 1) if kjent else None,
             "nysno72": _tall(t["nysno"][k - 2:k + 1].sum(), 1) if kjent else None,
-            "nysnoDag": _tall(nysno[k + 1], 1) if kjent and neste else None,
+            "nysnoDag": _tall(nysno[k + 1], 1) if kjent and k + 1 < len(datoer) else None,
             "temp": _tall(temp, 1), "vind": _tall(vind, 1), "vindFra": None if fra is None else fra % 360, "sky": _tall(sky),
-            "sprik": sprik[d],
-            "grunner": [] if sjanse is None else grunner.finn(k, i_dag, t, raa, p["settle"], datoer, ec_vind, vind_fra, temp_ski, sprik[d] if d else None),
+            "sprik": None if sprik == UKJENT else KLASSER[sprik],
+            "grunner": [] if sjanse is None else
+            grunner.finn(r["styrker"][0, d], k, r["k"][0], t, modell["params"]["settle"], datoer, ec_vind, vind_fra),
             "sjanse": sjanse,
             "modus": {"pudder": sjanse, "blatur": None, "stormdag": None, "varfore": None},
             "rangering": rangering(sted["type"], fare[d], er_stengt(sted.get("stengt"), dato), sjanse),
         })
-        arkiv.append(_tall(score[0, k], 1) if kjent else None)
+        arkiv.append(_tall(score[d], 1))
     return {"hoyde": _tall(h), "dager": ut}, arkiv

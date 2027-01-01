@@ -8,9 +8,8 @@ import numpy as np
 import pytest
 from jsonschema import Draft7Validator
 
-from pipeline.modell import lag_sted, les_modell, sjanse_raa
+from pipeline.modell import lag_sted, les_modell, sjanse_raa, usikkerhet
 from pipeline.modell.grunner import _mer_enn_salen
-from pipeline.modell.usikkerhet import dagklasse, sprik_serie, trekk
 
 SKJEMA = json.loads((Path(__file__).parents[2] / "schema/kontrakt.schema.json").read_text())
 SJEKK = Draft7Validator({"$ref": "#/definitions/StedPrognose", "definitions": SKJEMA["definitions"]})
@@ -247,38 +246,61 @@ def test_kortets_temperatur_gjelder_dagen_foer_merkelappen(verdi):
     assert all(grunn(d, "KALDT_TORT") for d in dager)
 
 
-def test_nysno_siden_naar_snoefallet_er_ute_av_tre_doegn():
-    p, _ = kjor(rr={T - 5: 12, T - 4: 12})
-    d = p["dager"][0]
+def losno(**endret):
+    """LOSSNO per day, or None."""
+    return [grunn(d, "LOSSNO") for d in kjor(**endret)[0]["dager"]]
+
+
+def dag(i):
+    """The calendar day that label T+i mostly belongs to."""
+    return str(I_DAG + dt.timedelta(i - 1))
+
+
+def test_losno_naar_snoefallet_er_ute_av_tre_doegn():
+    d = kjor(rr={T - 5: 12, T - 4: 12})[0]["dager"][0]
     assert d["nysno72"] == 0 and d["losSno"] >= 5
-    assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "siden": str(I_DAG - dt.timedelta(6))}
-    inne = kjor(rr=SNO)[0]["dager"][0]
-    assert "siden" not in grunn(inne, "NYSNO") and grunn(inne, "NYSNO")["tall"] == inne["nysno72"]          # in 72 h: as before
+    assert grunn(d, "LOSSNO") == {"kode": "LOSSNO", "retning": "for", "tall": d["losSno"], "siden": dag(-5)} and grunn(d, "NYSNO") is None
+    inne = kjor(rr=SNO)[0]["dager"][0]                                                    # in 72 h: NYSNO, never with a date
+    assert grunn(inne, "NYSNO") == {"kode": "NYSNO", "retning": "for", "tall": inne["nysno72"]} and grunn(inne, "LOSSNO") is None
 
 
-def test_nysno_siden_ser_hoeyst_sju_dager_tilbake():
-    d = kjor(rr={T - 6: 18})[0]["dager"][0]
-    assert d["losSno"] >= 5 and grunn(d, "NYSNO")["siden"] == str(I_DAG - dt.timedelta(7))
-    d = kjor(rr={T - 7: 18})[0]["dager"][0]
-    assert d["losSno"] >= 5 and grunn(d, "NYSNO") is None
+def test_losno_datoen_staar_stille():
+    """Settling snow, and small falls after the big one: the number changes, the date doesn't."""
+    for ekstra in ({}, {T - 1: 3, T + 2: 3, T + 6: 3}):
+        g = [x for x in losno(rr={T - 5: 25, T - 4: 25, T - 3: 25} | ekstra) if x]
+        assert len(g) >= 7 and {x["siden"] for x in g} == {dag(-5)} and len({x["tall"] for x in g}) >= 5
 
 
-def test_nysno_siden_teller_bare_de_sju_dagene():
-    """It snowed from label T-9 to T-4. The date starts at the window, and there is no sum."""
-    g = grunn(kjor(rr={i: 6 for i in range(T - 9, T - 3)})[0]["dager"][0], "NYSNO")
-    assert g["siden"] == str(I_DAG - dt.timedelta(7)) and "tall" not in g
+def test_losno_et_nytt_stort_snoefall_flytter_datoen():
+    d = kjor(rr={T - 6: 20, T + 1: 20})[0]["dager"]
+    assert [grunn(x, "LOSSNO") and grunn(x, "LOSSNO")["siden"] for x in d] == [dag(-6)] + [None] * 3 + [dag(1)] * 5
+    assert [grunn(x, "NYSNO") is not None for x in d] == [False] + [True] * 3 + [False] * 5
 
 
-def test_nysno_siden_trenger_10_cm_og_5_cm_loest():
-    assert grunn(kjor(rr={T - 4: 8})[0]["dager"][0], "NYSNO") is None                     # 8.9 cm
+def test_losno_ser_21_dager_tilbake_og_kutter_ikke_snoefallet():
+    """The date is the real first day or nothing. Never the edge of the window, which would move every day."""
+    fall = {T - 19: 90, T - 18: 90}
+    g = losno(rr=fall)
+    assert [x.get("siden") for x in g[:3]] == [dag(-19), dag(-19), None] and g[2]["tall"] >= 5
+    lenge = losno(rr={i: 2.0 for i in range(T - 24, T + 1)})                              # began 24 labels back, 2.2 cm a day
+    assert lenge[0]["tall"] >= 5 and "siden" not in lenge[0]
+    kuttet = {T - 20: 90, T - 19: 90}                                                     # the data begins at T-20: the fall may be older
+    assert "siden" in losno(rr=kuttet)[0] and "siden" not in losno(rr=kuttet | {T - 21: None})[0]
+
+
+def test_losno_uten_dato_naar_snoeen_fra_snoefallet_er_borte():
+    """Blown away, then two small falls. The loose snow is there, but it isn't from the big fall, and the date doesn't come back."""
+    d = kjor(rr={T - 8: 30, T - 4: 7, T - 2: 7}, nve_vind={T - 6: 20})[0]["dager"]
+    assert d[0]["losSno"] >= 5 and grunn(d[0], "LOSSNO") == {"kode": "LOSSNO", "retning": "for", "tall": d[0]["losSno"]}
+    assert all("siden" not in (grunn(x, "LOSSNO") or {}) for x in d)
+    assert grunn(kjor(rr={T - 8: 30, T - 4: 7, T - 2: 7})[0]["dager"][0], "LOSSNO")["siden"] == dag(-8)
+
+
+def test_losno_trenger_5_cm_loest_men_ikke_noe_stort_snoefall():
+    d = kjor(rr={T - 6: 7, T - 4: 7})[0]["dager"][0]                                      # two small falls are not one large
+    assert grunn(d, "LOSSNO") == {"kode": "LOSSNO", "retning": "for", "tall": d["losSno"]}
     d = kjor(rr={T - 4: 12}, nve_vind={T - 3: 20})[0]["dager"][0]                         # blown away
-    assert d["losSno"] < 5 and grunn(d, "NYSNO") is None
-
-
-def test_nysno_siden_dagen_snoefallet_begynte():
-    """A stray centimetre days earlier is not the start. A smaller fall after the big one doesn't move the date."""
-    g = grunn(kjor(rr={T - 6: 1.0, T - 4: 12, T - 1: 3})[0]["dager"][0], "NYSNO")
-    assert g["siden"] == str(I_DAG - dt.timedelta(5)) and "tall" not in g
+    assert d["losSno"] < 5 and grunn(d, "LOSSNO") is None and grunn(d, "LITE_LOSSNO")
 
 
 def test_nysno_paa_nesten_bar_mark_gir_ikke_tall(monkeypatch):
@@ -286,8 +308,10 @@ def test_nysno_paa_nesten_bar_mark_gir_ikke_tall(monkeypatch):
     fall, tynn, dyp = {T - 2: 12, T - 1: 12, T: 12}, [5.0] * (T - 2) + [12.0, 22.0] + [31.0] * 10, [150.0] * 55
     dager = kjor(rr=fall, sd=tynn)[0]["dager"]
     assert dager[0]["nysno72"] > dager[0]["sale"] and grunn(dager[0], "NYSNO") == {"kode": "NYSNO", "retning": "for"}
-    senere = next(d for d in dager if "siden" in (grunn(d, "NYSNO") or {}))                                # the fall has left the 72 h
-    assert grunn(senere, "NYSNO") == {"kode": "NYSNO", "retning": "for", "siden": str(I_DAG - dt.timedelta(3))}
+    senere = next(d for d in dager if grunn(d, "LOSSNO"))                                                  # the fall has left the 72 h
+    assert grunn(senere, "LOSSNO") == {"kode": "LOSSNO", "retning": "for", "tall": senere["losSno"], "siden": dag(-2)}
+    bar = kjor(rr=fall, sd=[5.0] * 55)[0]["dager"]                                                         # more loose snow than snow
+    assert all("tall" not in (grunn(d, k) or {}) for d in bar for k in ("NYSNO", "LOSSNO")) and any(grunn(d, "LOSSNO") for d in bar)
     d = kjor(rr=fall, sd=dyp)[0]["dager"][0]
     assert grunn(d, "NYSNO") == {"kode": "NYSNO", "retning": "for", "tall": d["nysno72"]}                  # deep base: as before
     monkeypatch.setattr("pipeline.modell.grunner.finn", lambda *a: [])
@@ -314,20 +338,41 @@ def test_sterkeste_foerst_og_aldri_nan():
 GRENSER = MODELL["antatt"]["sprik"]
 
 
+def navn(klasser):
+    return [None if k == usikkerhet.UKJENT else usikkerhet.KLASSER[k] for k in np.ravel(klasser)]
+
+
+def dagklasse(t850, ws850, tpg5, tpg10):
+    tall = [np.array(x, dtype=float) for x in (t850, ws850)]                               # None → NaN
+    vinduer = [usikkerhet.naermest_50(np.atleast_1d(np.array(x, dtype=float))) for x in (tpg5, tpg10)]
+    return navn(usikkerhet.dagklasse(*tall, *vinduer, GRENSER))[0]
+
+
+def trekk(raa, dag, sprik, modell=MODELL):
+    return int(usikkerhet.trekk(raa, dag, usikkerhet.UKJENT if sprik is None else usikkerhet.KLASSER.index(sprik), modell))
+
+
 @pytest.mark.parametrize("t850,ws850,tpg5,tpg10,ventet", [
     (0.5, 1, 2, 0, "enig"), (1.5, 1, 2, 0, "litt"), (3, 1, 2, 0, "mye"), (0.5, 2, 2, 0, "litt"), (0.5, 4, 2, 0, "mye"),
     (0.5, 1, 14.9, 0, "enig"), (0.5, 1, 15, 0, "litt"), (0.5, 1, 30, 0, "mye"), (0.5, 1, 100, 70, "mye"), (0.5, 1, 100, 85, "litt"),
     (0.5, 1, 100, 98, "enig"), (0.5, 1, [2, 40], [0, 10], "mye"), (0.5, 1, 95, 50, "mye"),
-    (None, 1, 2, 0, None), (0.5, 1, None, 0, None), (2, float("nan"), 2, 0, None), (None, 5, 2, 0, "mye"), (0.5, 1, [2, None], [0, 0], None),
+    (None, 1, 2, 0, None), (0.5, 1, None, 0, None), (2, float("nan"), 2, 0, None), (None, 5, 2, 0, "mye"), (0.5, 1, [2, None], [0, 0], "enig"),
+    (0.5, 1, [None, 40], [0, 0], "mye"), (0.5, 1, [None, None], [0, 0], None),   # one known window is enough
 ])
 def test_dagklasse(t850, ws850, tpg5, tpg10, ventet):
-    assert dagklasse(t850, ws850, tpg5, tpg10, GRENSER) == ventet
+    assert dagklasse(t850, ws850, tpg5, tpg10) == ventet
 
 
 def test_sprik_husker():
-    rolig, litt, mye, ukjent = ({"t850": t, "ws850": 1, "tpg5": 0, "tpg10": 0} for t in (0.5, 2, 4, None))
-    assert sprik_serie([rolig, litt, rolig, mye, rolig], GRENSER) == ["enig", "litt", "litt", "mye", "mye"]
-    assert sprik_serie([rolig, ukjent, rolig, mye, rolig], GRENSER) == ["enig", None, None, "mye", "mye"]
+    def serie(*t850):
+        rolig = np.zeros(len(t850))
+        return navn(usikkerhet.sprik_serie(usikkerhet.dagklasse([t850], [rolig + 1], [rolig], [rolig], GRENSER)))
+    assert serie(0.5, 2, 0.5, 4, 0.5) == ["enig", "litt", "litt", "mye", "mye"]
+    assert serie(0.5, np.nan, 0.5, 4, 0.5) == ["enig", None, None, "mye", "mye"]
+
+
+def test_trekk_uten_sjanse_gir_mangler():
+    assert usikkerhet.trekk([[np.nan, 0.9, np.nan]], np.arange(3), np.array([[0, 0, -1]]), MODELL).tolist()[0][::2] == [-1, -1]
 
 
 def test_vill_90_paa_dag_6_slaar_ikke_70_i_morgen():

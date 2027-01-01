@@ -5,6 +5,8 @@ is treated as the strictest case, never as a mild one.
 """
 import math
 
+import numpy as np
+
 
 def _nei(hvorfor):
     return {"rangert": False, "hvorforIkke": hvorfor}
@@ -39,22 +41,32 @@ def er_stengt(perioder, dato):
     return any(p["fra"] <= md <= p["til"] if p["fra"] <= p["til"] else md >= p["fra"] or md <= p["til"] for p in perioder or ())
 
 
-def vent(nysno, regn, sale, vind_maks):
-    """SAFETY rule 5 for ski day D. Each argument: the values for the labels to look at (D and D+1). A sentence, not a level.
+VENT = (None, "regn-pa-sno", "nysno-og-vind", "mye-nysno")    # vent_kode() gives the index
 
+
+def vent_kode(nysno, regn, sale, vind_maks, finnes=True):
+    """SAFETY rule 5 for many ski days at once. Arrays (..., labels): the labels to look at for that day (D and D+1). NaN = unknown.
+
+    finnes: False where the label lies outside the series, so it is not looked at. A sentence, not a level.
     - Snow and rain are compared per 24 h, never summed over two days.
     - Wind is the highest of the days, whichever day the snow fell: wind on Sunday moves Saturday's snow. Unknown counts as strong.
     - Rain on snow of unknown depth counts as rain on snow.
     Several apply: rain first, then wind.
     """
-    def kjente(x):
-        return [float(v) for v in x if v is not None and math.isfinite(v)]
+    nysno, regn, sale, vind = (np.asarray(x, dtype=float) for x in (nysno, regn, sale, vind_maks))
 
-    mest = max(kjente(nysno), default=0.0)
-    dybder = kjente(sale)
-    if max(kjente(regn), default=0.0) >= 1 and (len(dybder) < len(sale) or max(dybder) > 0):
-        return "regn-pa-sno"
-    vinder = kjente(vind_maks)
-    if mest >= 20 and (len(vinder) < len(vind_maks) or max(vinder) > 10):
-        return "nysno-og-vind"
-    return "mye-nysno" if mest >= 30 else None
+    def noen(x, grense):                                       # an unknown snow or rain amount can't trigger the rule by itself
+        return (finnes & np.isfinite(x) & grense(x)).any(axis=-1)
+
+    def ukjent(x):
+        return (finnes & ~np.isfinite(x)).any(axis=-1)
+
+    snodekt = noen(sale, lambda x: x > 0) | ukjent(sale)
+    sterk_vind = noen(vind, lambda x: x > 10) | ukjent(vind)
+    return np.select([noen(regn, lambda x: x >= 1) & snodekt, noen(nysno, lambda x: x >= 20) & sterk_vind, noen(nysno, lambda x: x >= 30)],
+                     [1, 2, 3], 0)
+
+
+def vent(nysno, regn, sale, vind_maks):
+    """vent_kode() for one day, as the contract's Vent or None. Each argument: the values for the labels to look at."""
+    return VENT[int(vent_kode(nysno, regn, sale, vind_maks))]

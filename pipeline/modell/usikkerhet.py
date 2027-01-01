@@ -1,59 +1,61 @@
-"""How much the weather forecasts disagree, and how far that pulls the chance towards normal.
+"""How much the weather forecasts disagree, and how far that pulls the chance towards normal. Arrays, for places and cells alike.
 
+A class is a number: 0 enig, 1 litt, 2 mye (index in KLASSER), UKJENT = can't be known.
 All weights and limits are ASSUMPTIONS (`antatt` in params.json): no forecast day has been tested yet.
 """
-import math
+import numpy as np
 
 KLASSER = ("enig", "litt", "mye")
+ENIG, LITT, MYE = range(3)
+UKJENT = -1
 
 
-def _verdier(x):
-    """A number, or several (one per time window), as a list of float with NaN for missing."""
-    x = x if isinstance(x, (list, tuple)) or hasattr(x, "__len__") else [x]
-    return [math.nan if v is None else float(v) for v in x] or [math.nan]
+def naermest_50(vinduer):
+    """Precipitation probability (..., windows) → the known window that disagrees most, i.e. nearest 50 %. NaN if none is known.
 
-
-def _klasse(verdi, litt, mye):
-    return "mye" if verdi >= mye else "litt" if verdi >= litt else "enig"
+    ECMWF's 24 h windows start at 00 and 12 UTC, six hours off NVE's 06-06 day, so two windows cover a day. For today one of them
+    often began before the run and doesn't exist. That is no reason to call the day unknown.
+    """
+    v = np.asarray(vinduer, dtype=float)
+    avstand = np.where(np.isfinite(v), np.abs(v - 50), np.inf)
+    beste = np.take_along_axis(v, avstand.argmin(axis=-1)[..., None], axis=-1)[..., 0]
+    return np.where(np.isfinite(beste), beste, np.nan)
 
 
 def dagklasse(t850, ws850, tpg5, tpg10, grenser):
-    """Worst class of one day. None if it can't be known: a value is missing and the others don't already say 'mye'.
+    """Worst class of each day. UKJENT if a value is missing and the others don't already say 'mye'. Arguments of the same shape.
 
-    tpg5/tpg10: probability (%) of more than 5/10 mm in 24 h. Near 50 % = the members disagree. ECMWF's windows start at 00 and 12 UTC,
-    six hours off NVE's 06-06 day, so a day is covered by the two windows that overlap it most (18 h each). Pass both, or the
-    one nearest 50 %. The worst counts.
+    tpg5/tpg10: probability (%) of more than 5/10 mm in 24 h. Near 50 % = the members disagree.
     """
-    klasser, ukjent = ["enig"], False
-    for verdier, tolk in (
-        (_verdier(t850), lambda v: _klasse(v, *grenser["t850"])),
-        (_verdier(ws850), lambda v: _klasse(v, *grenser["ws850"])),
-        (_verdier(tpg5) + _verdier(tpg10), lambda v: _klasse(-abs(v - 50), -abs(grenser["tpg_litt"][0] - 50), -abs(grenser["tpg_mye"][0] - 50))),
-    ):
-        for v in verdier:
-            if math.isfinite(v):
-                klasser.append(tolk(v))
-            else:
-                ukjent = True
-    verst = max(klasser, key=KLASSER.index)
-    return None if ukjent and verst != "mye" else verst
+    def mot_50(x):
+        return -np.abs(np.asarray(x, dtype=float) - 50)
+
+    tpg = mot_50(grenser["tpg_litt"][0]), mot_50(grenser["tpg_mye"][0])
+    verst, ukjent = ENIG, False
+    for verdi, (litt, mye) in ((t850, grenser["t850"]), (ws850, grenser["ws850"]), (mot_50(tpg5), tpg), (mot_50(tpg10), tpg)):
+        v = np.asarray(verdi, dtype=float)
+        kjent = np.isfinite(v)
+        verst = np.maximum(verst, np.select([kjent & (v >= mye), kjent & (v >= litt)], [MYE, LITT], ENIG))
+        ukjent = ukjent | ~kjent
+    return np.where(ukjent & (verst < MYE), UKJENT, verst)
 
 
-def sprik_serie(dager, grenser):
-    """Class for each ski day = the worst from today up to that day, because the snow remembers. dager: dicts for dagklasse."""
-    ut, verst, ukjent = [], "enig", False
-    for d in dager:
-        klasse = dagklasse(d.get("t850"), d.get("ws850"), d.get("tpg5"), d.get("tpg10"), grenser)
-        if klasse is None:
-            ukjent = True
-        else:
-            verst = max(verst, klasse, key=KLASSER.index)
-        ut.append(None if ukjent and verst != "mye" else verst)
-    return ut
+def sprik_serie(klasser):
+    """(n, days) from today on → the worst class from today up to each day, because the snow remembers."""
+    k = np.asarray(klasser)
+    verst = np.maximum.accumulate(np.maximum(k, ENIG), axis=-1)
+    ukjent = np.logical_or.accumulate(k == UKJENT, axis=-1)
+    return np.where(ukjent & (verst < MYE), UKJENT, verst)
 
 
 def trekk(raa, dag, sprik, modell):
-    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. Unknown spread counts as 'mye'. Today is not pulled."""
+    """Raw chance 0–0.95 on lead day `dag` → shown chance, whole % 0–95. NaN gives -1 = missing.
+
+    Unknown spread counts as 'mye'. Today is not pulled.
+    """
     antatt, normal = modell["antatt"], modell["normal"]
-    w = 1.0 if dag == 0 else antatt["w_dag"][dag] * antatt["w_sprik"][sprik or "mye"]
-    return int(min(95, max(0, round(100 * (normal + w * (raa - normal))))))
+    raa, dag, sprik = np.broadcast_arrays(np.asarray(raa, dtype=float), dag, sprik)
+    w_sprik = np.array([antatt["w_sprik"][k] for k in KLASSER])[np.where(sprik == UKJENT, MYE, sprik)]
+    w = np.where(dag == 0, 1.0, np.asarray(antatt["w_dag"], dtype=float)[dag] * w_sprik)
+    vist = np.clip(np.round(100 * (normal + w * (raa - normal))), 0, 95)
+    return np.where(np.isfinite(raa), np.nan_to_num(vist), -1).astype(np.int16)
