@@ -1,0 +1,17 @@
+/* The map's own frame. The pieces on it are styled in stil/komponenter/kart.css. */
+.kart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.kart-ramme { position: relative; }
+/* Room under the map for the top of the tapped cell, and for a thumb to scroll the page beside it. */
+.kart-flate { height: 60vh; height: 60svh; min-height: 20rem; }
+.kart-stripe { position: absolute; top: 0.25rem; left: 0.25rem; right: 3.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem; z-index: 7; pointer-events: none; }
+.kart-stripe > * { pointer-events: auto; }
+.kart .maplibregl-ctrl-group button { width: 2.75rem; height: 2.75rem; }
+.kart-by { display: block; font-size: 0.75rem; font-weight: 700; color: var(--blekk); text-shadow: 0 0 3px var(--bunn), 0 0 3px var(--bunn), 0 0 3px var(--bunn); pointer-events: none; }
+.kart-navn { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0 0.3rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap; background: var(--bunn); color: var(--blekk); border: 1px solid var(--blekk); pointer-events: none; }
+.kart-panel:empty { display: none; }
+.kart-panel { max-height: 38vh; max-height: 38svh; overflow: auto; overscroll-behavior: contain; }
+.kart-tegn summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+/* With a level or "Ikke vurdert" on every region the strip must not take half the map: three to a row on a phone. */
+.kart-stripe .fm-liten { padding: 0.125rem 0.25rem; gap: 0.25rem; max-width: 6.75rem; font-size: 0.6875rem; }
+.kart-stripe .fm-liten .fm-rute { width: 1.25rem; height: 1.25rem; font-size: 0.875rem; flex: none; }
+.kart-stripe .fm-liten-tekst { font-size: 0.6875rem; min-width: 0; }
