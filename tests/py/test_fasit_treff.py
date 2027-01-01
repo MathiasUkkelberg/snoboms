@@ -53,6 +53,13 @@ def test_ord_som_ikke_skal_brukes(fil):
     assert not re.search("trygg|trygt|sikker|risikofri|ufarlig|farefri|stabil|grønt lys|http", " ".join(p["tekst"]["nb"] for p in fil["pastander"]), re.I)
 
 
+def test_engelsk_sier_det_samme(fil):
+    for p in fil["pastander"]:
+        nb, en = p["tekst"]["nb"], p["tekst"]["en"]
+        assert en and re.findall(r"\d+", en) == re.findall(r"\d+", nb), p["id"]
+        assert not re.search(r"safe|secure|risk|harmless|stable|green light|http|[æøå]", en, re.I), p["id"]
+
+
 def test_annen_modell_stopper_ikke_kjoringen(fil, capsys):
     assert treff(KJORT, {"versjon": "1-annen"}) == fil                # the file says which version was tested
     assert "1-annen" in capsys.readouterr().out
