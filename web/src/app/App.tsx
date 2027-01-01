@@ -1,14 +1,19 @@
-// State of the whole page: the data, the clock, and the day and view in the URL. Loading and load errors live here.
+// State of the whole page: the data, the clock, what the address says, and which page is shown. Loading and load errors live
+// here, and so does the focus when a place page opens and closes.
 import { Component, render, type ComponentChildren } from 'preact';
-import { useCallback, useEffect, useState } from 'preact/hooks';
-import type { Dato } from '../contracts.ts';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { alder, ferskhet, trinn } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
-import { Melding, type Vis } from '../stil/komponenter/Smatt.tsx';
+import { Melding } from '../stil/komponenter/Smatt.tsx';
+import { moduserFor } from '../stil/komponenter/Valg.tsx';
 import { Forside } from '../sider/Forside.tsx';
 import { Kilder } from '../sider/Kilder.tsx';
-import { BlandetFeil, hentData, type Data } from './data.ts';
+import { Stedet } from '../sider/Stedet.tsx';
+import { BlandetFeil, hentData, nettForst, type Data } from './data.ts';
+import { useSide, useUrl, type Apner } from './url.ts';
+import { dagValg, helgeDager, sideValg } from './utvalg.ts';
 
-type Tilstand = { slag: 'laster' } | { slag: 'feil'; feil: 'lasting' | 'blandet' } | { slag: 'klar'; data: Data };
+type Tilstand = { slag: 'laster' } | { slag: 'feil'; feil: 'lasting' | 'blandet' } | { slag: 'klar'; data: Data; lagret: boolean };
 
 /** Now, again every minute and when the page is shown again, so data can't look fresh because the tab slept. */
 function useNa(): Date {
@@ -31,10 +36,8 @@ function useData(): [Tilstand, () => void] {
   const [tilstand, sett] = useState<Tilstand>({ slag: 'laster' });
   const hent = useCallback(() => {
     sett({ slag: 'laster' });
-    hentData().then(
-      (data) => sett({ slag: 'klar', data }),
-      (e: unknown) => sett({ slag: 'feil', feil: e instanceof BlandetFeil ? 'blandet' : 'lasting' }),
-    );
+    nettForst((data, lagret) => sett({ slag: 'klar', data, lagret }))
+      .catch((e: unknown) => sett({ slag: 'feil', feil: e instanceof BlandetFeil ? 'blandet' : 'lasting' }));
   }, []);
   useEffect(hent, [hent]);
   // Poor coverage in a car is normal: try again by itself when the network is back.
@@ -43,33 +46,51 @@ function useData(): [Tilstand, () => void] {
     window.addEventListener('online', hent);
     return () => window.removeEventListener('online', hent);
   }, [tilstand.slag, hent]);
+  // Saved data is on show: fetch again when there may be a network, and leave the page as it is until something arrives.
+  const lagret = tilstand.slag === 'klar' && tilstand.lagret;
+  useEffect(() => {
+    if (!lagret) return;
+    const igjen = () => {
+      if (!document.hidden) hentData().then((data) => sett({ slag: 'klar', data, lagret: false }), () => {});
+    };
+    window.addEventListener('online', igjen);
+    document.addEventListener('visibilitychange', igjen);
+    return () => {
+      window.removeEventListener('online', igjen);
+      document.removeEventListener('visibilitychange', igjen);
+    };
+  }, [lagret]);
   return [tilstand, hent];
 }
 
-const lesUrl = (): { dag: string | null; vis: Vis } => {
-  const q = new URLSearchParams(location.search);
-  return { dag: q.get('dag'), vis: q.get('vis') === 'kart' ? 'kart' : 'liste' };
-};
-
-/** The chosen day and view live in the URL, so a link can be sent. Nothing is stored in the browser. */
-function useUrl() {
-  const [url, sett] = useState(lesUrl);
-  useEffect(() => {
-    const les = () => sett(lesUrl());
-    window.addEventListener('popstate', les);
-    return () => window.removeEventListener('popstate', les);
-  }, []);
-  const skriv = useCallback((navn: 'dag' | 'vis', verdi: string | null) => {
-    const ny = new URL(location.href);
-    if (verdi === null) ny.searchParams.delete(navn);
-    else ny.searchParams.set(navn, verdi);
-    history.replaceState(history.state, '', ny);
-    sett(lesUrl());
-  }, []);
-  const velg = useCallback((d: Dato) => skriv('dag', d), [skriv]);
-  // The list is the default, and is not written.
-  const velgVis = useCallback((v: Vis) => skriv('vis', v === 'kart' ? v : null), [skriv]);
-  return { ...url, velg, velgVis };
+/**
+ * A place page starts at the top with the focus on its name. Closing it puts the reader back where they were, on what they
+ * used to get there; a page opened from a link of its own ends on that place's card.
+ */
+function useSideFokus(id: string | null, navn: string | null, apner: { current: Apner | null }): void {
+  const forrige = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const fra = forrige.current;
+    forrige.current = id;
+    document.title = navn === null ? t('app.navn') : `${navn} · ${t('app.navn')}`;
+    if (id !== null) {
+      window.scrollTo(0, 0);
+      document.getElementById('side-navn')?.focus({ preventScroll: true });
+      return;
+    }
+    if (fra === null) return;
+    const vei = apner.current;
+    apner.current = null;
+    // The same link element may now point somewhere else, or be gone.
+    const lenke = vei?.lenke.isConnected && vei.lenke.getAttribute('href') === `#${fra}` ? vei.lenke : null;
+    const mal = lenke ?? document.getElementById(fra)?.querySelector<HTMLElement>('.kort-mer');
+    if (vei) window.scrollTo(0, vei.y);
+    // No card: a steep line with the switch off, or the map is what is shown.
+    if (!mal) return (document.getElementById('lista') ?? document.querySelector<HTMLElement>('.visvelger [aria-pressed="true"]'))?.focus();
+    mal.focus({ preventScroll: true });
+    const { top, bottom } = mal.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) mal.scrollIntoView({ block: 'center' });
+  }, [id, navn, apner]);
 }
 
 function Feil({ feil, igjen }: { feil: 'lasting' | 'blandet'; igjen: () => void }) {
@@ -96,8 +117,17 @@ class Vern extends Component<{ children: ComponentChildren }, { krasj: boolean }
 export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   const [tilstand, hent] = useData();
   const na = useNa();
-  const { dag: onske, vis, velg, velgVis } = useUrl();
+  const url = useUrl();
   const data = tilstand.slag === 'klar' ? tilstand.data : null;
+  const lagret = tilstand.slag === 'klar' && tilstand.lagret;
+  const side = useSide((id) => data?.steder.some((s) => s.id === id) ?? false);
+
+  // Only once something is on the screen, so it never competes with the first load.
+  const harData = data !== null;
+  useEffect(() => {
+    if (!harData || !import.meta.env.PROD) return;
+    navigator.serviceWorker?.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' }).catch(() => {});
+  }, [harData]);
 
   // The footer stands outside this tree. Preact may run an effect in the middle of the next render, and a render() inside
   // a render breaks the hooks, so the footer is drawn one microtask later.
@@ -105,12 +135,21 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
     queueMicrotask(() => render(data ? <Kilder meta={data.meta} kreditering={data.varsom.kreditering} /> : null, kildeRot));
   }, [data, kildeRot]);
 
-  // A shared link to a place: the card doesn't exist until the data has arrived.
-  useEffect(() => {
-    if (!data || !location.hash) return;
-    // Only a card in the list has the id: the map's sheet is on screen already.
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, [data]);
+  const dager = data ? dagValg(data.prognose.dager, na, url.dag === 'helg' ? null : url.dag) : null;
+  // A mode out of season, or one we don't have, is Pudder.
+  const modus = (dager && moduserFor(dager.iDag).find((m) => m === url.modus)) || 'pudder';
+  let stedet = null;
+  if (data && dager) {
+    const helg = url.dag === 'helg' ? helgeDager(dager.dager, dager.iDag) : [];
+    const varsom = trinn(alder(data.meta, 'varsom', na));
+    // With no day left there is nothing to show about a place that isn't from the past.
+    if (dager.dager.length > 0) {
+      stedet = sideValg(
+        data.steder, data.prognose, side.id, helg.length > 0 ? helg : dager.valgt, varsom, ferskhet(data.meta, na) === 'skjul', modus,
+      );
+    }
+  }
+  useSideFokus(stedet?.sted.id ?? null, stedet?.sted.navn ?? null, side.apner);
 
   if (tilstand.slag === 'feil') {
     // A new page load also picks up a newer version of the site, which mixed files can call for.
@@ -126,7 +165,11 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   }
   return (
     <Vern>
-      <Forside data={data} na={na} onske={onske} velg={velg} vis={vis} velgVis={velgVis} />
+      {stedet && <Stedet data={data} lagret={lagret} na={na} valg={stedet} modus={modus} velg={url.velgDag} tilbake={side.lukk} />}
+      <Forside
+        data={data} lagret={lagret} na={na} onske={url.dag} velg={url.velgDag} vis={url.vis} velgVis={url.velgVis} modus={modus}
+        velgModus={url.velgModus} filter={url.filter} velgFilter={url.velgFilter} skjules={stedet !== null}
+      />
     </Vern>
   );
 }

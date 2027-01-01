@@ -72,11 +72,12 @@ export function Regionstripe({ merker, dato, iDag, gammel = false }: {
       {[...grupper].sort(([, a], [, b]) => b.rang - a.rang).map(([nokkel, { i }]) => {
         const fare = i[0]!.fare;
         const niva = fare.status === 'varslet' || fare.status === 'tendens' ? fare.niva : null;
-        const etiketter = [
-          fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null,
+        const tendens = fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null;
+        const resten = [
           niva !== null && niva >= 4 ? t('kart.merke.ikke', { dag: dagNavn(dato, iDag) }) : null,
           niva === null ? t(nokkel === 'mangler' ? 'fare.mangler' : 'fare.ikkeVurdert') : null,
         ].filter((x) => x !== null).join(' · ');
+        const etiketter = tendens !== null || resten !== '';
         const navn = i.map((m, nr) => (
           <Fragment key={m.region}>
             <span
@@ -92,8 +93,18 @@ export function Regionstripe({ merker, dato, iDag, gammel = false }: {
             <li class="faremerke fm-gruppe" data-gruppe={nokkel}>
               <Rute fare={fare} />
               <span class="fm-gruppe-tekst">
-                {niva !== null && <span class="bare-skjermleser">{`${tittel(fare)}: `}</span>}
-                {etiketter && <><strong>{`${etiketter}:`}</strong>{' '}</>}
+                {/* A screen reader hears the status once: "Faregrad 2 Moderat:" or "Tendens 2 Moderat:". */}
+                {fare.status === 'varslet' && <span class="bare-skjermleser">{`${tittel(fare)}: `}</span>}
+                {etiketter && (
+                  <>
+                    <strong>
+                      {tendens}
+                      {tendens !== null && <span class="bare-skjermleser">{` ${t(`fare.niva.${niva!}`)}`}</span>}
+                      {tendens !== null && resten !== '' && ' · '}
+                      {resten}:
+                    </strong>{' '}
+                  </>
+                )}
                 {navn.map((n, nr) => <Fragment key={n.key}>{nr > 0 && ' '}{n}</Fragment>)}
               </span>
             </li>{' '}

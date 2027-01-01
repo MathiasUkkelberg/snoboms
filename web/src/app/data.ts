@@ -2,6 +2,7 @@
 import {
   FILER, KONTRAKT, type Fare, type Meta, type Prognose, type Sted, type StedDag, type Treff, type VarsomFil,
 } from '../contracts.ts';
+import { hentLagret, lagre } from './lager.ts';
 
 export interface Data { meta: Meta; steder: Sted[]; prognose: Prognose; varsom: VarsomFil; treff: Treff }
 export type Hent = (url: string, valg: RequestInit) => Promise<Response>;
@@ -9,7 +10,7 @@ export type Hent = (url: string, valg: RequestInit) => Promise<Response>;
 /** The files arrived, but they don't belong together or can't be read. */
 export class BlandetFeil extends Error {}
 
-async function les<T>(fil: string, cache: RequestCache, hent: Hent): Promise<T> {
+export async function les<T>(fil: string, cache: RequestCache, hent: Hent): Promise<T> {
   const svar = await hent(`${import.meta.env.BASE_URL}data/${fil}`, { cache, signal: AbortSignal.timeout(30_000) });
   if (!svar.ok) throw new Error(`${fil}: ${svar.status}`);
   return (await svar.json()) as T;
@@ -35,10 +36,51 @@ export async function hentData(hent: Hent = (url, valg) => fetch(url, valg)): Pr
   let data = await alle('no-cache', hent);
   if (!sammeKjoring(data)) data = await alle('reload', hent);
   if (!sammeKjoring(data)) throw new BlandetFeil('the files are from different runs');
+  let renset: Data;
   try {
-    return rens(data);
+    renset = rens(data);
   } catch (e) {
     throw new BlandetFeil(String(e));
+  }
+  // Kept as it came, and only as a whole set that could be read.
+  void lagre(SETT, data);
+  return renset;
+}
+
+const SETT = 'sett';
+/** How long a silent network is waited for before the saved set is shown meanwhile. */
+export const VENT_MS = 8000;
+
+/** The set saved at the last good fetch, checked like a fresh one. null = none that can be used. */
+export async function hentLagretData(): Promise<Data | null> {
+  try {
+    const data = await hentLagret<Data>(SETT);
+    return data && sammeKjoring(data) ? rens(data) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Network first. The saved set is shown when the network fails, or while it is still silent after `vent`; a later answer
+ * replaces it. Never instead of a BlandetFeil: then the server answers, and the page is to be loaded again.
+ */
+export async function nettForst(vis: (data: Data, lagret: boolean) => void, hent?: Hent, vent = VENT_MS): Promise<void> {
+  let ferdig = false;
+  const klokke = setTimeout(() => {
+    void hentLagretData().then((data) => { if (data && !ferdig) vis(data, true); });
+  }, vent);
+  try {
+    const data = await hentData(hent);
+    ferdig = true;
+    vis(data, false);
+  } catch (e) {
+    const data = e instanceof BlandetFeil ? null : await hentLagretData();
+    ferdig = true;
+    if (!data) throw e;
+    vis(data, true);
+  } finally {
+    clearTimeout(klokke);
   }
 }
 

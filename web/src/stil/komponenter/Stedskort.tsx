@@ -1,17 +1,19 @@
 // One place on one day. The card works out the ranking itself with rangeringNa(), so it can't disagree with the sort.
 import { useState } from 'preact/hooks';
 import {
-  rangeringNa, type Dato, type Ferskhet, type IkkeRangert, type Rangert, type Sted, type StedDag, type StedPrognose, type Tid,
+  rangeringNa, type Dato, type Ferskhet, type IkkeRangert, type Modus, type Rangert, type Sted, type StedDag, type StedPrognose, type Tid,
   type VarsomDag, type VarsomFil,
 } from '../../contracts.ts';
-import { sterkeste } from '../../i18n/grunn.ts';
-import { dagerMellom, dagNavn, kjoretid, t, tall, tidspunkt, type Nokkel } from '../../i18n/index.ts';
+import { forModus, sterkeste } from '../../i18n/grunn.ts';
+import { dagerMellom, dagNavn, kjoretid, t, tall, tidspunkt, ukedag, type Nokkel } from '../../i18n/index.ts';
 import { fraPrognose } from '../../snoprofil/fraPrognose.ts';
 import { Snoprofil } from '../../snoprofil/Snoprofil.tsx';
 import { Tegnforklaring } from '../../snoprofil/Tegnforklaring.tsx';
 import { Farefelt } from './Faremerke.tsx';
 import { FastLinje, Grunner, SjanseTall } from './Smatt.tsx';
 import { Varsel } from './Varsel.tsx';
+import { Fritekst, varselTekst } from './Sprak.tsx';
+import { Utprovd } from './Valg.tsx';
 
 export type Region = VarsomFil['regioner'][number];
 
@@ -28,6 +30,12 @@ export interface StedskortProps {
   skjult?: boolean;
   /** Oldest `hentet` among the sources the ranking stands on. */
   hentet?: Tid | null;
+  /** Outside Pudder the card has no percentage. */
+  modus?: Modus;
+  /** "Helga": `dato` is the better of the two weekend days for this place, and the card says so. Only when both were compared. */
+  helg?: boolean;
+  /** When set, "Mer om stedet" is a link to the place page (#id) instead of opening inside the card. */
+  side?: boolean;
 }
 
 /** Why a place is not ranked, in words. */
@@ -42,20 +50,22 @@ export function ikkeTekst(sted: Sted, dag: StedDag, r: IkkeRangert, iDag: Dato):
 }
 
 /** The danger factor, in words. */
-function nedTekst(dag: StedDag, r: Rangert): string | null {
+export function nedTekst(dag: StedDag, r: Rangert): string | null {
   if (r.faktor === 1) return null;
   if (r.faktor === 0.7) return t(dag.fare.status === 'tendens' ? 'rang.tendens3' : 'rang.faregrad3');
   return t(dag.fare.status === 'varslet' ? 'rang.gammeltVarsel' : 'rang.utenFaregrad');
 }
 
 /** SAFETY rule 4: a ranked steep line shows the avalanche problem without anything being opened. */
-function Skredproblem({ dag }: { dag: VarsomDag | null }) {
-  if (!dag?.nb) return <p class="skredproblem">{t('kort.ingenVarseltekst')}</p>;
-  if (dag.nb.problemer.length === 0) return <p class="skredproblem">{t('kort.ingenSkredproblem')}</p>;
+export function Skredproblem({ dag }: { dag: VarsomDag | null }) {
+  const { v, lang } = varselTekst(dag);
+  if (!v) return <p class="skredproblem">{t('kort.ingenVarseltekst')}</p>;
+  if (v.problemer.length === 0) return <p class="skredproblem">{t('kort.ingenSkredproblem')}</p>;
   return (
     <div class="skredproblem">
       <p>{t('kort.skredproblem')}</p>
-      <ul>{dag.nb.problemer.map((p, i) => <li key={i} data-sitat="varsom">{p.type}</li>)}</ul>
+      {lang && <p class="paa-norsk">{t('sprak.varselNorsk')}</p>}
+      <ul>{v.problemer.map((p, i) => <li key={i} lang={lang} data-sitat="varsom">{p.type}</li>)}</ul>
     </div>
   );
 }
@@ -71,7 +81,7 @@ function Verdi({ navn, verdi }: { navn: Nokkel; verdi: string | null }) {
 
 const cm = (x: number | null) => (x === null ? null : t('enhet.cm', { n: tall(x) }));
 
-function Vaer({ dag }: { dag: StedDag }) {
+export function Vaer({ dag }: { dag: StedDag }) {
   const retning = (grader: number) => (['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'] as const)[Math.round(grader / 45) % 8]!;
   const vind = dag.vind === null ? null
     : dag.vindFra === null ? t('enhet.ms', { n: tall(dag.vind) })
@@ -97,6 +107,55 @@ function Vaer({ dag }: { dag: StedDag }) {
   );
 }
 
+export function Parkering({ sted }: { sted: Sted }) {
+  return (
+    <>
+      <h3>{t('kort.parkering')}</h3>
+      <p>{sted.parkering ? <Fritekst tekst={sted.parkering.tekst} /> : t('kort.ingenParkering')}</p>
+      {sted.vinterstengt && (<><h3>{t('kort.vinterstengt')}</h3><p><Fritekst tekst={sted.vinterstengt} /></p></>)}
+    </>
+  );
+}
+
+/** SAFETY rule 9 and closed periods. Nothing is drawn when there is nothing to consider. */
+export function Hensyn({ sted }: { sted: Sted }) {
+  if (sted.hensyn.length === 0 && sted.stengt.length === 0) return null;
+  return (
+    <>
+      <h3>{t('kort.hensyn')}</h3>
+      <ul>
+        {sted.stengt.map((s) => <li key={s.fra}><a href={s.url}><Fritekst tekst={s.grunn} /></a></li>)}
+        {sted.hensyn.map((h) => <li key={h.url}><a href={h.url}><Fritekst tekst={h.tekst} /></a></li>)}
+      </ul>
+    </>
+  );
+}
+
+export function Omtale({ sted }: { sted: Sted }) {
+  return (
+    <>
+      {sted.omtale && (<><h3>{t('kort.omStedet')}</h3><p><Fritekst tekst={sted.omtale} /></p></>)}
+      {sted.anlegg && <p><a href={sted.anlegg}>{t('kort.anlegg')}</a></p>}
+    </>
+  );
+}
+
+export function Kildeliste({ sted }: { sted: Sted }) {
+  return (
+    <ul class="kilder">
+      {sted.kilder.map((k) => (
+        <li key={k.hva + k.url}><a href={k.url}>{`${t(`kilde.${k.hva}`)}: ${new URL(k.url).hostname.replace(/^www\./, '')}`}</a></li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Topptur", the area and the drive, with the ferry said. */
+export function stedMeta(sted: Sted): string {
+  const tid = sted.kjoretid === null ? null : t(sted.ferje ? 'kort.ferje' : 'kort.kjoretid', { tid: kjoretid(sted.kjoretid) });
+  return [sted.omrade, t(`type.${sted.type}`), tid].filter(Boolean).join(' · ');
+}
+
 interface InnholdProps {
   sted: Sted;
   hoyde: number;
@@ -106,47 +165,34 @@ interface InnholdProps {
   varsomDag: VarsomDag | null;
   urangert: boolean;
   hentet: Tid | null;
+  modus: Modus;
 }
 
 /** What "Mer om stedet" holds. */
-function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet }: InnholdProps) {
+function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet, modus }: InnholdProps) {
+  const grunner = forModus(dag.grunner, modus);
   return (
     <>
-      {urangert && dag.sjanse !== null && <p>{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
+      {modus === 'pudder' && urangert && dag.sjanse !== null && <p>{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
       <Snoprofil data={data} iDag={iDag} valgt={dag.dato} storrelse="kort" />
       <Tegnforklaring />
       <p class="liten">{t('kort.hoyde', { m: hoyde })}</p>
       <Vaer dag={dag} />
       <h3>{t('kort.grunner')}</h3>
-      {dag.grunner.length > 0 ? <Grunner grunner={dag.grunner} dato={dag.dato} /> : <p>{t('kort.ingenGrunner')}</p>}
+      {grunner.length > 0 ? <Grunner grunner={grunner} dato={dag.dato} /> : <p>{t('kort.ingenGrunner')}</p>}
       <h3>{t('kort.varsel')}</h3>
       <Varsel dag={varsomDag} />
-      <h3>{t('kort.parkering')}</h3>
-      <p>{sted.parkering ? sted.parkering.tekst.nb : t('kort.ingenParkering')}</p>
-      {sted.vinterstengt && (<><h3>{t('kort.vinterstengt')}</h3><p>{sted.vinterstengt.nb}</p></>)}
-      {(sted.hensyn.length > 0 || sted.stengt.length > 0) && (
-        <>
-          <h3>{t('kort.hensyn')}</h3>
-          <ul>
-            {sted.stengt.map((s) => <li key={s.fra}><a href={s.url}>{s.grunn.nb}</a></li>)}
-            {sted.hensyn.map((h) => <li key={h.url}><a href={h.url}>{h.tekst.nb}</a></li>)}
-          </ul>
-        </>
-      )}
-      {sted.omtale && (<><h3>{t('kort.omStedet')}</h3><p>{sted.omtale.nb}</p></>)}
-      {sted.anlegg && <p><a href={sted.anlegg}>{t('kort.anlegg')}</a></p>}
+      <Parkering sted={sted} />
+      <Hensyn sted={sted} />
+      <Omtale sted={sted} />
       <h3>{t('kort.kilder')}</h3>
-      <ul class="kilder">
-        {sted.kilder.map((k) => (
-          <li key={k.hva + k.url}><a href={k.url}>{`${t(`kilde.${k.hva}`)}: ${new URL(k.url).hostname.replace(/^www\./, '')}`}</a></li>
-        ))}
-      </ul>
+      <Kildeliste sted={sted} />
       {hentet && <p class="liten">{t('kort.hentet', { tid: tidspunkt(hentet) })}</p>}
     </>
   );
 }
 
-export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null }: StedskortProps) {
+export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult = false, hentet = null, modus = 'pudder', helg = false, side = false }: StedskortProps) {
   const [apnet, settApnet] = useState(false);
   const dag = prognose.dager.find((d) => d.dato === dato);
   if (!dag) return null;
@@ -164,12 +210,8 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
   // Level 3 and "vent" come first in the card. Otherwise the badge has its fixed place under the name.
   const forst = dag.vent !== null || (dag.fare.niva ?? 0) >= 3;
   const ned = r.rangert && !skjult ? nedTekst(dag, r) : null;
-  const korte = sterkeste(dag.grunner);
-  const meta = [
-    sted.omrade,
-    t(`type.${sted.type}`),
-    sted.kjoretid === null ? null : t('kort.kjoretid', { tid: kjoretid(sted.kjoretid) }),
-  ].filter(Boolean).join(' · ');
+  const korte = sterkeste(dag.grunner, modus);
+  const meta = stedMeta(sted);
 
   return (
     <article class={`kort${skjult ? ' er-gammel' : ''}${r.rangert ? '' : ' kort-urangert'}`} id={sted.id}>
@@ -180,22 +222,31 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
           <h2>{sted.navn}</h2>
           <p class="kort-meta">{meta}</p>
         </div>
-        {r.rangert && <SjanseTall sjanse={dag.sjanse} gammel={gammel} />}
+        {r.rangert && (modus === 'pudder' ? <SjanseTall sjanse={dag.sjanse} gammel={gammel} /> : <Utprovd modus={modus} />)}
       </header>
       {!forst && fare}
       {sted.type === 'bratt' && r.rangert && <Skredproblem dag={varsomDag} />}
       {ned && <p class="liten">{ned}</p>}
+      {helg && r.rangert && <p class="liten">{t('helg.dag', { dag: ukedag(dato) })}</p>}
       <Snoprofil data={data} iDag={iDag} valgt={dato} />
       {korte.length > 0 && <Grunner grunner={korte} dato={dato} />}
-      {/* The long part is built the first time the card is opened: there can be a hundred cards. */}
-      <details onToggle={(e) => { if (e.currentTarget.open) settApnet(true); }}>
-        <summary>{t('kort.mer')}</summary>
-        <div class="kort-inne">
-          {apnet && <Innhold sted={sted} hoyde={prognose.hoyde} dag={dag} iDag={iDag} data={data} varsomDag={varsomDag} urangert={!r.rangert} hentet={hentet} />}
-          {/* SAFETY rule 10: in every card, opened or not. */}
+      {side ? (
+        <>
+          <a class="kort-mer" href={`#${sted.id}`}>{t('kort.mer')}</a>
+          {/* SAFETY rule 10: in every card. */}
           <FastLinje />
-        </div>
-      </details>
+        </>
+      ) : (
+        /* The long part is built the first time the card is opened: there can be a hundred cards. */
+        <details onToggle={(e) => { if (e.currentTarget.open) settApnet(true); }}>
+          <summary>{t('kort.mer')}</summary>
+          <div class="kort-inne">
+            {apnet && <Innhold sted={sted} hoyde={prognose.hoyde} dag={dag} iDag={iDag} data={data} varsomDag={varsomDag} urangert={!r.rangert} hentet={hentet} modus={modus} />}
+            {/* SAFETY rule 10: in every card, opened or not. */}
+            <FastLinje />
+          </div>
+        </details>
+      )}
     </article>
   );
 }

@@ -12,9 +12,11 @@
     <noscript><style>#app > p { display: none; }</style></noscript>
   </head>
   <body>
+    <a class="hopp" href="#lista" data-t="nav.hopp" hidden>%t:nav.hopp%</a>
     <header class="ramme topp">
-      <p class="navn">%t:app.navn%</p>
-      <p class="utprove">%t:app.utprove%</p>
+      <p class="navn" data-t="app.navn">%t:app.navn%</p>
+      <p class="utprove" data-t="app.utprove">%t:app.utprove%</p>
+      <div id="sprak"></div>
     </header>
     <main class="ramme" id="app">
       <noscript><div>%t:app.noscript%</div></noscript>

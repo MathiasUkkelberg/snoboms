@@ -1,5 +1,5 @@
 // Made-up examples for the style sheet and the component tests. None of this is real snow, real places or a real warning.
-import type { Fare, Faregrad, Sted, StedDag, StedPrognose, VarsomDag } from '../contracts.ts';
+import type { Fare, Faregrad, Lag, Observasjon, Omrade, OmradeDag, Profil, ProfilDag, Sted, StedDag, StedPrognose, VarsomDag } from '../contracts.ts';
 
 export const DAGER = [
   '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08',
@@ -71,3 +71,72 @@ export const VARSEL: VarsomDag = {
     }],
   },
 };
+
+// ── Full profiles (profil/<id>.json), ski day I_DAG. One row per day: [old base, wind slab, crust, older soft, new]; null = missing.
+export const DAGER_PROFIL = ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', ...DAGER];
+type Rad = [number, number, number, number, number] | null;
+
+export function profil(rader: Rad[], spenn: (i: number, sum: number) => [number, number] | null = (i, s) => [s - (i - 6) * 2, s + (i - 6) * 3]): Profil {
+  const typer: Lag[] = ['gammel', 'vindpakket', 'skare', 'los', 'nysno'];
+  return {
+    id: 'eks-1', kjort: TID,
+    dager: rader.map((r, i): ProfilDag => {
+      const prognose = i > 6;
+      const lag = r === null ? null : typer.map((type, j) => ({ type, cm: r[j]! }));
+      const sum = r === null ? 0 : r.reduce((a, b) => a + b, 0);
+      return { dato: DAGER_PROFIL[i]!, prognose, lag, spenn: prognose && r !== null ? spenn(i, sum) : null };
+    }),
+  };
+}
+
+export const FULLE = {
+  /** A storm: snow falls, wind packs it, new snow again. */
+  storm: profil([
+    [88, 0, 0, 6, 0], [88, 0, 0, 6, 3], [88, 0, 0, 8, 14], [90, 0, 0, 20, 18], [92, 9, 0, 22, 4], [94, 14, 0, 12, 0], [96, 14, 0, 10, 2],
+    [97, 13, 0, 11, 7], [99, 12, 0, 16, 15], [102, 11, 0, 28, 6], [104, 14, 0, 22, 0], [105, 14, 0, 18, 0], [106, 12, 0, 16, 5],
+    [108, 12, 0, 19, 8], [109, 11, 0, 25, 3],
+  ]),
+  /** Rain, then a crust, then new snow on top of it. */
+  regn: profil([
+    [70, 0, 0, 22, 4], [71, 0, 0, 24, 6], [73, 0, 0, 27, 3], [90, 0, 0, 5, 0], [86, 0, 1, 0, 0], [85, 0, 1, 0, 0], [84, 0, 1, 0, 3],
+    [84, 0, 1, 3, 9], [85, 0, 1, 11, 6], [86, 4, 1, 12, 0], [87, 4, 1, 10, 0], [87, 4, 1, 9, 4], [88, 4, 1, 12, 10], [89, 4, 1, 20, 2],
+    [90, 4, 1, 18, 0],
+  ]),
+  /** More soft snow than the scale holds. */
+  dyp: profil([
+    [210, 0, 0, 20, 12], [214, 0, 0, 30, 20], [220, 6, 0, 40, 24], [228, 8, 0, 52, 30], [236, 8, 0, 70, 18], [242, 8, 0, 76, 6],
+    [246, 8, 0, 70, 10], [250, 8, 0, 72, 25], [255, 8, 0, 86, 14], [262, 8, 0, 80, 0], [266, 8, 0, 66, 0], [268, 8, 0, 56, 0],
+    [270, 8, 0, 48, 4], [272, 8, 0, 46, 6], [273, 8, 0, 44, 0],
+  ]),
+  /** Days without data, and forecast days without a range. */
+  hull: profil([
+    null, null, [60, 0, 0, 12, 4], [61, 0, 0, 14, 5], null, [66, 5, 0, 10, 0], [66, 5, 0, 9, 3], [67, 5, 0, 11, 6], [68, 5, 0, 15, 8],
+    [69, 5, 0, 20, 0], null, null, [70, 5, 0, 14, 2], null, null,
+  ], () => null),
+};
+
+// ── Areas (omrader.json)
+export function omrade(region: number, navn: string, retning: Omrade['retning'], besteDag: string | null, dager: Partial<OmradeDag>[] = []): Omrade {
+  return {
+    region, navn, antall: 12, retning, besteDag,
+    dager: DAGER.map((dato, i) => ({ dato, sjanse: 50, nysno: [0, 2, 1, 4, 17, 9, 0, 0, 0][i]!, vind: 5, temp: -8, regn: false, sprik: 'enig' as const, ...dager[i] })),
+  };
+}
+
+export const OMRADER: Omrade[] = [
+  omrade(9000, 'Eksempelfjella', 'bedre', DAGER[4]!),
+  omrade(9100, 'Blåsedalen', 'verre', DAGER[1]!, [{ vind: 7 }, { vind: 12 }, { temp: 2, regn: true }, { temp: 3, regn: true }, {}, { sprik: 'mye' }]),
+  omrade(9001, 'Sverige', 'likt', null, [{ nysno: 0 }, { nysno: 0 }, { nysno: 0 }, { nysno: 1 }, { nysno: 0 }, { nysno: 0 }, { nysno: 0 }]),
+  omrade(9200, 'Hullheia', null, null, [{ nysno: null }, {}, { nysno: null, vind: null, temp: null }, { nysno: 22, vind: null }]),
+];
+
+export const OBS: Observasjon[] = [
+  {
+    id: 1, tid: '2026-12-31T11:00:00Z', lat: 62.8, lon: 9.1, hoyde: 940, region: 9000, fore: 4, overflate: 'Mye tørr løssnø (10-30cm)',
+    nysno24: 8, snodybde: 90, lenke: 'https://www.regobs.no/', naer: [{ sted: 'eks-1', km: 0.6 }],
+  },
+  {
+    id: 2, tid: '2026-12-30T13:30:00Z', lat: 62.8, lon: 9.2, hoyde: null, region: 9000, fore: null, overflate: null, nysno24: null,
+    snodybde: null, lenke: 'https://www.regobs.no/', naer: [{ sted: 'eks-1', km: 6.2 }],
+  },
+];

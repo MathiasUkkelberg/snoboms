@@ -17,6 +17,8 @@ export interface Mal {
 export const STRIPE: Mal = { bredde: 360, hoyde: 86, venstre: 22, flate: 52, opp: 40, ned: 15, skra: 4 };
 export const KORT: Mal = { bredde: 360, hoyde: 214, venstre: 24, flate: 128, opp: 100, ned: 36, skra: 5 };
 
+export const FULL: Mal = { bredde: 360, hoyde: 300, venstre: 24, flate: 192, opp: 150, ned: 50, skra: 3 };
+
 export const yOver = (mal: Mal, cm: number): number => mal.flate - (Math.min(Math.max(cm, 0), TAK_CM) / TAK_CM) * mal.opp;
 export const dybde = (mal: Mal, cm: number): number => Math.sqrt(Math.min(Math.max(cm, 0), SALE_TAK_CM) / SALE_TAK_CM) * mal.ned;
 export const kolonne = (mal: Mal, n: number): number => (mal.bredde - mal.venstre) / Math.max(n, 1);
@@ -27,6 +29,7 @@ export interface Kolonne {
   band: { type: Exclude<Lag, 'gammel'>; fra: number; til: number }[];
   gammel: number;            // cm of old base
   topp: number;              // cm above the old surface, not cut at TAK_CM
+  los: number;               // cm of soft snow (new + older). The number written over the column
 }
 
 export function kolonner(mal: Mal, dager: ProfilDag[]): (Kolonne | null)[] {
@@ -43,8 +46,33 @@ export function kolonner(mal: Mal, dager: ProfilDag[]): (Kolonne | null)[] {
         sum += l.cm;
       }
     }
-    return { x0: mal.venstre + i * b, x1: mal.venstre + (i + 1) * b, band, gammel, topp: sum };
+    const los = band.reduce((s, x) => s + (x.type === 'los' || x.type === 'nysno' ? x.til - x.fra : 0), 0);
+    return { x0: mal.venstre + i * b, x1: mal.venstre + (i + 1) * b, band, gammel, topp: sum, los };
   });
+}
+
+/** The order of the layers from the ground up, read from the data itself: the contract fixes no order between them. */
+export function rekkefolge(dager: ProfilDag[]): Exclude<Lag, 'gammel'>[] {
+  const ut: Exclude<Lag, 'gammel'>[] = [];
+  for (const d of dager) {
+    let etter = -1;
+    for (const { type, cm } of d.lag ?? []) {
+      if (type === 'gammel' || cm <= 0) continue;
+      const i = ut.indexOf(type);
+      if (i === -1) ut.splice(++etter, 0, type);
+      else etter = Math.max(etter, i);
+    }
+  }
+  return ut;
+}
+
+/**
+ * `spenn` is the TOTAL snow height, the drawing's zero line is the old surface: take the day's old base off and clamp to the
+ * scale. The range always holds the drawn top, so the blur never floats free of the column.
+ */
+export function spennOver(spenn: [number, number], gammel: number, topp: number): { lav: number; hoy: number } {
+  const klem = (cm: number) => Math.min(Math.max(cm, 0), TAK_CM);
+  return { lav: klem(Math.min(spenn[0] - gammel, topp)), hoy: klem(Math.max(spenn[1] - gammel, topp)) };
 }
 
 /** Neighbouring days with data: the layers are drawn as one piece and break where data is missing. */

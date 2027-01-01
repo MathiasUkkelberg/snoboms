@@ -37,11 +37,17 @@ function navn(d: Dato, iDag: Dato): string {
   return `${ukedagKort(d)} ${datoTall(d)}, ${dagNavn(d, iDag)}`;
 }
 
-export function Dagvelger({ dager, valgt, iDag, velg }: { dager: Dato[]; valgt: Dato; iDag: Dato; velg: (d: Dato) => void }) {
+/** `helg`: the "Helga" choice, first in the row. While it is on, no single day is pressed. */
+export function Dagvelger({ dager, valgt, iDag, velg, helg }: {
+  dager: Dato[]; valgt: Dato; iDag: Dato; velg: (d: Dato) => void; helg?: { valgt: boolean; velg: () => void };
+}) {
   return (
     <div class="dagvelger" role="group" aria-label={t('dag.velg')}>
+      {helg && (
+        <button type="button" class="dv-helg" aria-pressed={helg.valgt} aria-label={t('helg.velgLang')} onClick={helg.velg}>{t('helg.velg')}</button>
+      )}
       {dager.map((d) => (
-        <button key={d} type="button" aria-pressed={d === valgt} aria-label={navn(d, iDag)} onClick={() => velg(d)}>
+        <button key={d} type="button" aria-pressed={!helg?.valgt && d === valgt} aria-label={navn(d, iDag)} onClick={() => velg(d)}>
           <span class="dv-dag">{d === iDag ? t('dag.velgerIDag') : ukedagKort(d)}</span>{' '}
           <span class="dv-tall">{datoTall(d)}</span>
         </button>

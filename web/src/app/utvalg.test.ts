@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Meta, Prognose } from '../contracts.ts';
 import { dag, DAGER, prognose, sted, uten, varslet } from '../stil/eksempler.ts';
-import { dagValg, hentetTid, kartRader, svarValg, utvalg } from './utvalg.ts';
+import { dagValg, filtrer, helgeDager, hentetTid, kartRader, sideValg, svarValg, utvalg } from './utvalg.ts';
 
 const kl = (tid: string) => new Date(tid);
 
@@ -101,4 +101,85 @@ test('the map gets what the list shows, in the same order: steep lines only when
   const vist = [...turer.rangert, ...turer.urangert].map((r) => r.sted.id);
   expect(kartRader(turer, bratte, false).map((r) => r.sted.id)).toEqual(vist);
   expect(kartRader(turer, bratte, true).map((r) => r.sted.id)).toEqual([...vist, 'b']);
+});
+
+/** Places with their own numbers per day: pudder and blatur, null = level 4. */
+function helg(rader: { navn: string; dager: ([number, number | null] | null)[]; kjoretid?: number | null; type?: 'tur' | 'heis' | 'bratt' }[]) {
+  const steder = rader.map((r) => sted(r.navn, r.navn, r.type ?? 'tur', r.kjoretid === undefined ? {} : { kjoretid: r.kjoretid }));
+  const p: Prognose = {
+    kjort: '2026-12-31T11:00:00Z', modell: 'x', dager: DAGER,
+    steder: Object.fromEntries(rader.map((r) => [r.navn, prognose(DAGER.map(() => [90, 20, 5] as [number, number, number]), (i) => {
+      const d = r.dager[i - 2];                                   // Saturday 2 and Sunday 3 January
+      if (d === undefined) return {};
+      if (d === null) return { fare: varslet(4), rangering: { rangert: false, hvorforIkke: 'faregrad' } };
+      return { ...tall(d[0]), modus: { pudder: d[0], blatur: d[1], stormdag: null, varfore: null } };
+    })])),
+  };
+  return { steder, p };
+}
+const LØRDAG = ['2027-01-02', '2027-01-03'];
+
+test('the weekend is the coming Saturday and Sunday', () => {
+  expect(helgeDager(DAGER, '2026-12-31')).toEqual(LØRDAG);
+  expect(helgeDager(DAGER, '2027-01-02')).toEqual(LØRDAG);
+  // On a Sunday it is next weekend, as far as the data reaches.
+  expect(helgeDager(DAGER, '2027-01-03')).toEqual([]);
+  expect(helgeDager([...DAGER, '2027-01-09', '2027-01-10'], '2027-01-03')).toEqual(['2027-01-09', '2027-01-10']);
+});
+
+test('in Helga each place stands once, with its better day, and says so only when two days were compared', () => {
+  const { steder, p } = helg([
+    { navn: 'sondag', dager: [[40, 0], [80, 0]] },
+    { navn: 'likt', dager: [[60, 0], [62, 0]] },
+    { navn: 'en-dag', dager: [null, [50, 0]] },
+    { navn: 'ingen', dager: [null, null] },
+  ]);
+  const { turer } = utvalg(steder, p, LØRDAG, 'fersk', false);
+  expect(turer.rangert.map((r) => [r.sted.navn, r.dag.dato, r.helg])).toEqual([
+    ['sondag', LØRDAG[1], true], ['likt', LØRDAG[1], false], ['en-dag', LØRDAG[1], false],
+  ]);
+  expect(turer.urangert.map((r) => [r.sted.navn, r.dag.dato])).toEqual([['ingen', LØRDAG[0]]]);
+  // Too old to rank: no day is called better.
+  const gamle = utvalg(steder, p, LØRDAG, 'skjul', true).turer.rangert;
+  expect(gamle.map((r) => [r.dag.dato, r.helg])).toEqual(Array.from({ length: 4 }, () => [LØRDAG[0], undefined]));
+});
+
+test('the danger factor chooses the weekend day, but does not call its snow better', () => {
+  const { steder, p } = helg([{ navn: 'faktor', dager: [[60, 0], [60, 0]] }]);
+  p.steder['faktor']!.dager[2]!.rangering = { rangert: true, faktor: 0.9 };
+  const [rad] = utvalg(steder, p, LØRDAG, 'fersk', false).turer.rangert;
+  expect([rad!.dag.dato, rad!.helg]).toEqual([LØRDAG[1], false]);
+});
+
+test('outside Pudder a day that meets no condition is not in the list, and the sentence says none passes', () => {
+  const { steder, p } = helg([{ navn: 'null', dager: [[80, 0]] }, { navn: 'firer', dager: [null] }]);
+  const u = utvalg(steder, p, LØRDAG[0]!, 'fersk', false, 'blatur');
+  expect(navn(u.turer.rangert)).toEqual([]);
+  expect(navn(u.turer.urangert)).toEqual(['firer']);
+  expect(u.utenfor).toEqual({ ikkePasser: 1, mangler: 0 });
+  expect(svarValg(u.turer, 'fersk', false, u.utenfor)).toEqual({ topp: null, grunn: 'ingen-passer' });
+  // Missing numbers are not "doesn't pass".
+  const m = utvalg(helg([{ navn: 'uten', dager: [[80, null]] }]).steder, helg([{ navn: 'uten', dager: [[80, null]] }]).p, LØRDAG[0]!, 'fersk', false, 'blatur');
+  expect(svarValg(m.turer, 'fersk', false, m.utenfor)).toEqual({ topp: null, grunn: 'mangler-data' });
+});
+
+test('a driving limit drops unknown times and applies to steep lines; the type does not', () => {
+  const { steder } = helg([
+    { navn: 'naer', dager: [], kjoretid: 1 }, { navn: 'fjern', dager: [], kjoretid: 2.5 }, { navn: 'ukjent', dager: [], kjoretid: null },
+    { navn: 'heis', dager: [], kjoretid: 0.5, type: 'heis' }, { navn: 'bratt', dager: [], kjoretid: 2, type: 'bratt' },
+  ]);
+  const ider = (f: Parameters<typeof filtrer>[1]) => filtrer(steder, f).map((s) => s.navn);
+  expect(ider({ kjoretid: 2, type: null })).toEqual(['naer', 'heis', 'bratt']);
+  expect(ider({ kjoretid: null, type: 'heis' })).toEqual(['heis', 'bratt']);
+  expect(ider({ kjoretid: null, type: null })).toHaveLength(5);
+});
+
+test('a place page opens for any place we have numbers for, steep ones too, on the asked day', () => {
+  const { steder, p } = helg([{ navn: 'bratt', type: 'bratt', dager: [[40, 0], [80, 0]] }]);
+  expect(sideValg(steder, p, 'bratt', LØRDAG[0]!, 'fersk', false, 'pudder')?.dato).toBe(LØRDAG[0]);
+  expect(sideValg(steder, p, 'bratt', LØRDAG, 'fersk', false, 'pudder')?.dato).toBe(LØRDAG[1]);
+  // A mode that leaves it out of the list still shows its page.
+  expect(sideValg(steder, p, 'bratt', LØRDAG, 'fersk', false, 'blatur')?.dato).toBe(LØRDAG[0]);
+  for (const id of ['lista', 'finnes-ikke', null]) expect(sideValg(steder, p, id, LØRDAG[0]!, 'fersk', false, 'pudder')).toBeNull();
+  expect(sideValg(steder, p, 'bratt', '2030-01-01', 'fersk', false, 'pudder')).toBeNull();
 });

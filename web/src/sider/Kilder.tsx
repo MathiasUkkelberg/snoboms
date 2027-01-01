@@ -9,7 +9,7 @@ export function Kilder({ meta, kreditering }: { meta: Meta; kreditering: string 
   const [foran, ...etter] = t('kilder.kreditering').split(OSM);
   return (
     <>
-      <p>{kreditering}</p>
+      <p lang="nb">{kreditering}</p>
       <h2>{t('kilder.overskrift')}</h2>
       <ul>
         {meta.kilder.map((k) => {

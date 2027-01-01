@@ -1,6 +1,6 @@
 // /stilark.html: every component in every state, light and dark. Dev server only, never in dist/.
 // Headings here are for us and are written in place. ?tema=lys|morkt|begge  ?sol=1  ?bare=<section id>
-import { render, type ComponentChildren } from 'preact';
+import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Faregrad, GrunnKode, Grunn, Meta, Prognose, Sted, VarsomFil } from '../contracts.ts';
 import { rangverdi } from '../contracts.ts';
@@ -11,31 +11,17 @@ import { Tegnforklaring } from '../snoprofil/Tegnforklaring.tsx';
 import { Farefelt } from './komponenter/Faremerke.tsx';
 import { BratteBryter, Dagvelger, FastLinje, Grunner, Melding, SjanseTall, Visvelger, type Vis } from './komponenter/Smatt.tsx';
 import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
+import { Del, Prove } from './stilark-del.tsx';
 import { Kartdeler } from './stilark-kart.tsx';
+import { Sidedeler } from './stilark-side.tsx';
 import { Svar } from './komponenter/Svar.tsx';
+import { Fritekst, Sprakvelger } from './komponenter/Sprak.tsx';
 import { DAGER, dag, I_DAG, prognose, PROFILER, sted, SVERIGE, uten, VARSEL, varslet } from './eksempler.ts';
 import type { Tema } from './skala.ts';
 import './index.css';
 import './stilark.css';
 
 const sporsmal = new URLSearchParams(location.search);
-const bare = sporsmal.get('bare');
-
-export function Del({ id, navn, children }: { id: string; navn: string; children: ComponentChildren }) {
-  if (bare && !bare.split(',').includes(id)) return null;
-  return (
-    <section class="del" id={id}>
-      <h2 class="del-navn">{navn}</h2>
-      {children}
-    </section>
-  );
-}
-export const Prove = ({ navn, children }: { navn: string; children: ComponentChildren }) => (
-  <div class="prove">
-    <p class="prove-navn">{navn}</p>
-    {children}
-  </div>
-);
 
 const NIVAER: Faregrad[] = [1, 2, 3, 4, 5];
 const KODER: GrunnKode[] = [
@@ -133,6 +119,10 @@ function Komponenter({ tema }: { tema: Tema }) {
 
       <Del id="vis" navn="Liste eller kart (skjult fra 1000 px)">
         <Prove navn="Liste | Kart"><Visvelger vis={vis} velg={settVis} /></Prove>
+        <Prove navn="språkbytte og tekst uten engelsk (se siden med ?lang=en)">
+          <Sprakvelger />
+          <p><Fritekst tekst={{ nb: 'Parkering ved skolen', en: null }} /></p>
+        </Prove>
       </Del>
 
       <Kartdeler tema={tema} />
@@ -215,6 +205,7 @@ function Data() {
 const Alt = ({ tema }: { tema: Tema }) => (
   <>
     <Komponenter tema={tema} />
+    <Sidedeler />
     <Del id="data" navn="Fra datamappa"><Data /></Del>
   </>
 );

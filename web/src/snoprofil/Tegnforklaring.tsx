@@ -23,7 +23,7 @@ export function Tegnforklaring({ alle = false }: { alle?: boolean }) {
             {rute(
               <>
                 <rect class={`sp-lag sp-${type}`} width="24" height="16" />
-                <rect width="24" height="16" fill={`url(#${id}-${type})`} />
+                {type === 'skare' ? <path class="sp-skarestrek" d="M0 8H24" /> : <rect width="24" height="16" fill={`url(#${id}-${type})`} />}
               </>,
             )}
             {t(`stripe.${type}`)}
@@ -40,6 +40,7 @@ export function Tegnforklaring({ alle = false }: { alle?: boolean }) {
           )}
           {t('stripe.uklar')}
         </li>
+        {alle && <li>{rute(<path class="sp-ukjent" d="M0 8H24" />)}{t('stripe.ukjentKant')}</li>}
         <li class="sp-mangler">{rute(<><rect x="2" y="2" width="20" height="12" /><text x="12" y="12" text-anchor="middle">?</text></>)}{t('stripe.mangler')}</li>
       </ul>
       <p>{t('stripe.tallene')}</p>

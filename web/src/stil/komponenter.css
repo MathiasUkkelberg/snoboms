@@ -128,3 +128,63 @@
 @media (prefers-reduced-motion: reduce) {
   .bryter-spor span { transition: none; }
 }
+
+/* ── Mode and filters: one row of words, the chosen one inked in ── */
+.valgrad { display: flex; flex-wrap: wrap; gap: 2px; }
+.valgrad button {
+  flex: 1 0 auto; min-height: 2.75rem; padding: 0.25rem 0.75rem; font: inherit; font-weight: 800; font-stretch: 87%;
+  background: var(--bunn); color: var(--blekk); border: 0; border-bottom: 3px solid var(--strek); cursor: pointer;
+}
+.valgrad button[aria-pressed='true'] { background: var(--handling); color: var(--handling-blekk); border-bottom-color: var(--blekk); }
+.modus { display: grid; gap: 0.4rem; }
+.stormdag-linje { font-weight: 800; border: 3px solid var(--blekk); padding: 0.6rem; }
+.utprovd { margin-left: auto; max-width: 8rem; line-height: 1.15; font-weight: 800; font-stretch: 75%; font-size: 1rem; text-align: right; border-bottom: 2px dashed var(--strek); }
+.svar .utprovd { justify-self: start; text-align: left; margin-left: 0; max-width: none; }
+.filtre { display: grid; gap: 0.75rem; }
+.filtre fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.filtre legend { font-size: var(--tekst-liten); color: var(--blekk-svak); padding: 0; }
+.tomt { display: grid; gap: 0.5rem; justify-items: start; padding: 1rem 0; border-top: 2px dashed var(--blekk); }
+.knapp { min-height: 2.75rem; padding: 0.4rem 1rem; font: inherit; font-weight: 800; color: var(--handling); background: var(--bunn); border: 2px solid var(--handling); border-radius: var(--hjorne); cursor: pointer; }
+.dagvelger button.dv-helg { flex: 1 0 auto; min-width: 3.25rem; white-space: nowrap; font-weight: 800; font-stretch: 75%; }
+.kort-mer { font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; }
+
+/* ── Place page ── */
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; overflow-wrap: anywhere; min-width: 0; }
+.side > * { min-width: 0; }
+.side section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.side section:empty { display: none; }
+.side > section + section, .side > section + .beste { border-top: 2px solid var(--blekk); padding-top: 0.75rem; }
+.side header h2 { font-size: var(--tittel); }
+.side h3 { font-size: var(--tekst-stor); }
+.side section section h3, .side .side-vaer h3 { margin-top: 0.5rem; }
+.side ul:not([class]) { margin: 0; padding-left: 1.1rem; }
+.side summary { cursor: pointer; font-weight: 700; color: var(--handling); min-height: 2.75rem; display: flex; align-items: center; }
+.side-tilbake { justify-self: start; }
+.beste-hode { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.beste-hode .sjanse { margin-left: auto; }
+.beste-dag { font-size: var(--tekst-stor); font-weight: 800; font-stretch: 75%; }
+.obs-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.obs-liste li { border-left: 4px solid var(--strek); padding-left: 0.6rem; }
+.obs-fore { font-weight: 800; }
+.reise-tid { font-weight: 800; }
+
+/* ── Neste 3–6 dager ── */
+.neste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; overflow-wrap: anywhere; }
+.neste h2 { font-size: var(--tittel); }
+.omrader { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+.omrade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; border-top: 2px solid var(--blekk); padding-top: 0.75rem; }
+.omrade-hode { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.omrade-hode h3 { font-size: var(--tekst-stor); }
+.omrade-retning { font-weight: 800; }
+.omrade-fakta { margin: 0; padding-left: 1.1rem; }
+.nysno-stripe { margin: 0; }
+.nysno-stripe ol { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; max-width: 24rem; }
+.nysno-stripe li { display: grid; justify-items: center; gap: 2px; }
+.ns-tall { font-weight: 800; font-stretch: 75%; font-size: var(--tekst-liten); }
+.ns-sokle { width: 100%; height: 2.5rem; display: flex; align-items: flex-end; border-bottom: 2px solid var(--blekk); }
+.ns-soyle { width: 100%; background: var(--sno-ny); }
+.ns-dag { font-size: 0.75rem; color: var(--blekk-svak); }
+
+/* Language: the switch, and texts that only exist in Norwegian. */
+.sprakvelger { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; color: var(--handling); }
+.paa-norsk { color: var(--blekk-svak); font-size: 0.875rem; }

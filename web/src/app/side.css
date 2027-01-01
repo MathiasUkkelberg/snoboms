@@ -5,6 +5,7 @@
 }
 .navn { font-weight: 800; font-stretch: 75%; font-size: var(--tekst-stor); text-transform: uppercase; letter-spacing: 0.04em; }
 .utprove { font-size: var(--tekst-liten); color: var(--blekk-svak); }
+#sprak { margin-left: auto; align-self: center; }
 
 /* Out of sight until the keyboard reaches it. */
 .hopp { position: absolute; left: 0; top: 0; transform: translateY(-200%); padding: 0.5rem var(--mellom); background: var(--bunn); font-weight: 700; z-index: 1; }
@@ -13,16 +14,20 @@
 .forside, .feil { overflow-wrap: anywhere; }
 .svar-grunner { margin: -0.5rem 0 1rem; }
 .velger { min-width: 0; }
+.valg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mellom); margin: var(--mellom) 0; }
+.helgedag { font-weight: 800; padding-top: 0.5rem; border-top: 2px solid var(--blekk); }
+.helgedag::first-letter { text-transform: uppercase; }
+.helgedag + article { border-top: 0; padding-top: 0; }
+/* The place page and the days ahead are text: a column that can be read, also on a wide screen. */
+.stedet, .neste, .valg { max-width: 40rem; }
+.stedet { padding-top: var(--mellom); }
+.stedet > .side { margin-top: var(--mellom); }
+.neste { margin-top: 1.75rem; }
 .forbehold { font-size: var(--tekst-liten); border-left: 4px solid var(--strek); padding-left: 0.6rem; margin: 0.6rem 0; }
 .seksjon { font-size: var(--tekst-stor); margin: 1.75rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .antall { font-size: var(--tekst-liten); color: var(--blekk-svak); padding-bottom: 0.75rem; }
 .ubevist p { margin-bottom: 0.6rem; }
 .laster { padding: 2rem 0; font-weight: 700; }
-
-.knapp {
-  margin-top: var(--mellom); min-height: 2.75rem; padding: 0.5rem 1.25rem; font: inherit; font-weight: 700;
-  background: var(--handling); color: var(--handling-blekk); border: 0; border-radius: var(--hjorne); cursor: pointer;
-}
 
 .bunn { overflow-wrap: anywhere; margin-top: 2rem; padding-bottom: 2rem; }
 .bunn > div { font-size: var(--tekst-liten); color: var(--blekk-svak); margin-top: 0.6rem; }

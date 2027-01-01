@@ -1,5 +1,5 @@
 // A reason code becomes a sentence. It claims only what the Grunn carries.
-import type { Dato, Grunn } from '../contracts.ts';
+import type { Dato, Grunn, Modus } from '../contracts.ts';
 import { dagerMellom, datoNavn, finnes, t, tall, ukedag, type Nokkel } from './index.ts';
 
 /**
@@ -16,15 +16,24 @@ export function grunnTekst(g: Grunn, dato: Dato): string {
   ] as const;
   const valgt = kandidater.find((k) => k.every((d) => har[d]) && finnes(`${base}.${k.join('.')}`));
   const nokkel = (valgt ? `${base}.${valgt.join('.')}` : base) as Nokkel;
-  return t(nokkel, {
+  const tekst = t(nokkel, {
     tall: g.tall === undefined ? '' : tall(g.tall),
     // A weekday only says which day when it is at most six days before the ski day.
     siden: !sidenOk ? '' : dagerMellom(g.siden!, dato) <= 6 ? ukedag(g.siden!) : datoNavn(g.siden!),
     retning: g.vindFra === undefined ? '' : t(`retning.${g.vindFra}`),
   });
+  // Stormdag's reasons against are about the forest's height, not the card's: without saying so, "God såle" and "Tynt med
+  // snø" stand side by side.
+  if (g.modus !== 'stormdag' || g.retning !== 'mot') return tekst;
+  return t('grunn.iSkogen', { grunn: tekst.charAt(0).toLowerCase() + tekst.slice(1) });
 }
 
+/** The reasons to show in a mode: those that explain the chance, and the mode's own. A mode reason never explains the Pudder number. */
+export const forModus = (grunner: Grunn[], modus: Modus = 'pudder'): Grunn[] =>
+  grunner.filter((g) => g.modus === undefined || g.modus === modus);
+
 /** The strongest reason for and the strongest against. `grunner` is sorted strongest first. */
-export function sterkeste(grunner: Grunn[]): Grunn[] {
-  return (['for', 'mot'] as const).flatMap((r) => grunner.find((g) => g.retning === r) ?? []);
+export function sterkeste(grunner: Grunn[], modus: Modus = 'pudder'): Grunn[] {
+  const liste = forModus(grunner, modus);
+  return (['for', 'mot'] as const).flatMap((r) => liste.find((g) => g.retning === r) ?? []);
 }

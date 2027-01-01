@@ -1,25 +1,48 @@
-// Interface text and formatting. All text lives in nb.json; components never hold text of their own.
-import type { Dato, Tid } from '../contracts.ts';
+// Interface text and formatting. All text lives in nb.json and en.json; components never hold text of their own.
+// The language comes from the address (?lang=en) and is set once per page load: switching is a new load.
+import type { Dato, Tekst, Tid } from '../contracts.ts';
+import en from './en.json';
 import nb from './nb.json';
 
 export type Nokkel = keyof typeof nb;
-const tekster: Record<string, string> = nb;
+export type Sprak = 'nb' | 'en';
+const ORDBOK: Record<Sprak, Record<Nokkel, string>> = { nb, en };
 
-export const finnes = (nokkel: string): nokkel is Nokkel => Object.hasOwn(tekster, nokkel);
+export const sprakFra = (sok: string): Sprak => (new URLSearchParams(sok).get('lang') === 'en' ? 'en' : 'nb');
+let valgtSprak: Sprak = typeof location === 'undefined' ? 'nb' : sprakFra(location.search);
+export const sprak = (): Sprak => valgtSprak;
+/** For tests. The site itself changes language with a new page load. */
+export const settSprak = (s: Sprak): void => { valgtSprak = s; };
+
+/** The same address in the other language, with everything else kept. Norwegian is the default and is not written. */
+export function medSprak(href: string, s: Sprak): string {
+  const url = new URL(href);
+  if (s === 'nb') url.searchParams.delete('lang');
+  else url.searchParams.set('lang', s);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** A text from the data files. `norsk`: English was asked for and there is none, so it must be marked as Norwegian. */
+export const velgTekst = (tekst: Tekst): { tekst: string; norsk: boolean } =>
+  valgtSprak === 'en' && tekst.en !== null ? { tekst: tekst.en, norsk: false } : { tekst: tekst.nb, norsk: valgtSprak === 'en' };
+
+
+export const finnes = (nokkel: string): nokkel is Nokkel => Object.hasOwn(nb, nokkel);
 
 /** A text with {name} filled in. A missing key or value is a bug, so it throws instead of showing a hole. */
 export function t(nokkel: Nokkel, verdier: Record<string, string | number> = {}): string {
-  return tekster[nokkel].replace(/\{(\w+)\}/g, (_, navn: string) => {
+  return ORDBOK[valgtSprak][nokkel].replace(/\{(\w+)\}/g, (_, navn: string) => {
     const v = verdier[navn];
     if (v === undefined) throw new Error(`text ${nokkel} needs {${navn}}`);
     return String(v);
   });
 }
 
-/** Decimal comma and a real minus sign. */
+/** Decimal comma (point in English) and a real minus sign. */
 export function tall(x: number, desimaler = 0): string {
-  const s = x.toFixed(desimaler).replace('.', ',');
-  if (Number(x.toFixed(desimaler)) === 0) return s.replace('-', '');
+  const fast = x.toFixed(desimaler);
+  const s = valgtSprak === 'en' ? fast : fast.replace('.', ',');
+  if (Number(fast) === 0) return s.replace('-', '');
   return s.replace('-', '−');
 }
 
@@ -29,7 +52,7 @@ export const ukedagNr = (d: Dato): number => somDag(d).getUTCDay();
 export const datoTall = (d: Dato): number => somDag(d).getUTCDate();
 const maned = (d: Dato): string => t(`dag.maned.${somDag(d).getUTCMonth() + 1}` as Nokkel);
 export const ukedag = (d: Dato): string => t(`dag.lang.${ukedagNr(d)}` as Nokkel);
-export const datoNavn = (d: Dato): string => `${datoTall(d)}. ${maned(d)}`;
+export const datoNavn = (d: Dato): string => t('dag.datoNavn', { dato: datoTall(d), maned: maned(d) });
 export const ukedagKort = (d: Dato): string => t(`dag.kort.${ukedagNr(d)}` as Nokkel);
 
 /** "i dag", "i morgen", "lørdag". A week or more ahead the date comes too, since the weekday repeats. */
@@ -64,4 +87,24 @@ export function kjoretid(timer: number): string {
   const min = totalt % 60;
   if (h === 0) return t('kort.minutter', { min });
   return min === 0 ? t('kort.heleTimer', { t: h }) : t('kort.timer', { t: h, min });
+}
+
+/**
+ * The parts of index.html that no component draws. The built page is Norwegian, so only English changes anything:
+ * the title, the description, every element with data-t and the two fixed footer lines (data-tekst). The link stays.
+ */
+export function brukSprak(dok: Document = document): void {
+  dok.documentElement.lang = valgtSprak;
+  if (valgtSprak === 'nb') return;
+  dok.title = t('app.navn');
+  dok.querySelector('meta[name="description"]')?.setAttribute('content', t('app.beskrivelse'));
+  for (const el of Array.from(dok.querySelectorAll('[data-t], footer [data-tekst]'))) {
+    const nokkel = (el.getAttribute('data-t') ?? el.getAttribute('data-tekst'))!;
+    if (!finnes(nokkel)) continue;
+    const tekst = t(nokkel);
+    const lenke = el.querySelector('a');
+    if (!lenke) { el.textContent = tekst; continue; }
+    const [foran, etter = ''] = tekst.split(lenke.textContent!);
+    el.replaceChildren(foran!, lenke, etter);
+  }
 }

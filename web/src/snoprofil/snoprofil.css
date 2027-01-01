@@ -11,7 +11,7 @@
 .sp-tegn-nysno { stroke: var(--sno-ny-tegn); stroke-width: 1.1; fill: none; }
 .sp-tegn-los { fill: var(--sno-los-tegn); }
 .sp-tegn-gammel { stroke: var(--sno-gammel-tegn); stroke-width: 1; fill: none; }
-.sp-tegn-vind { stroke: var(--sno-vind-tegn); stroke-width: 2; fill: none; }
+.sp-tegn-vind { stroke: var(--sno-vind-tegn); stroke-width: 1.5; fill: none; }
 .sp-tegn-skare { fill: none; stroke: var(--sno-skare-tegn); stroke-width: 1; }
 
 .sp-stopp-nysno { stop-color: var(--sno-ny); }
@@ -21,6 +21,40 @@
 
 /* Paler for forecast days: a veil in the background colour over the drawing. */
 .sp-prognose { fill: var(--bunn); opacity: 0.16; }
+
+/* The full profile (place page). */
+.sp-stor-full { max-width: 34rem; }
+.sp-skarestrek { stroke: var(--sno-skare-tegn); stroke-width: 2.5; stroke-dasharray: 5 1.5; fill: none; }
+.sp-ukjent { stroke: var(--blekk); stroke-width: 1.5; stroke-dasharray: 3 2; fill: none; }
+.sp-skille { stroke: var(--blekk); stroke-width: 1.5; fill: none; }
+.sp-idag { fill: none; stroke: var(--blekk); stroke-width: 1; stroke-dasharray: 2 3; }
+.sp .sp-tid text { font-size: 10px; font-weight: 700; fill: var(--blekk-svak); }
+.sp-stor-full text.sp-verdi { font-size: 11px; }
+.sp-stor-full .sp-dag text { font-size: 10px; }
+.sp-stor-full .sp-dag text.sp-idagnavn { font-size: 9px; font-stretch: 75%; font-weight: 800; }
+.sp-stor-full text.sp-dybde { font-size: 9px; font-stretch: 75%; }
+.sp-trykk { fill: transparent; cursor: pointer; }
+
+.profil-full { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.profil-merke { font-size: var(--tekst-liten); font-weight: 700; }
+.profil-bla { width: 100%; max-width: 34rem; min-height: 2.75rem; margin: 0; accent-color: var(--handling); }
+.profil-melding { color: var(--blekk-svak); }
+.profil-full .sp-forklaring ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); padding-left: 0; }
+
+/* The pit for one day: the column grows and shrinks when the day changes. */
+.sjakt h4 { font-size: var(--tekst-stor); margin-bottom: 0.4rem; }
+.sjakt-rad { display: flex; gap: min(1rem, 4vw); align-items: flex-end; min-height: 4rem; }
+.sjakt-vegg { flex: none; width: min(5.5rem, 24vw); display: flex; flex-direction: column; border-bottom: 3px solid var(--blekk); }
+.sjakt-lag { height: 0; overflow: hidden; transition: height 220ms ease-out; }
+.sjakt-lag svg { height: 100%; }
+.sjakt-lag.sjakt-flate { border-bottom: 1px solid var(--blekk); }
+.sjakt-tall { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.sjakt-tall li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.75rem; border-top: 1px solid var(--strek); padding: 0.15rem 0; max-width: 16rem; }
+.sjakt-tall span { min-width: 0; overflow-wrap: break-word; }
+.sjakt-tall b { font-size: 1.125rem; font-weight: 800; font-stretch: 75%; white-space: nowrap; }
+.sjakt-sum { font-weight: 800; margin-top: 0.5rem; }
+
+.er-gammel .sjakt-vegg { filter: grayscale(1); opacity: 0.55; }
 
 .sp-flate { stroke: var(--blekk); stroke-width: 1; fill: none; }
 .sp-bakke { stroke: var(--blekk); stroke-width: 1.6; fill: none; stroke-linejoin: round; }
@@ -50,5 +84,5 @@
 .er-gammel .sp-lag { filter: grayscale(1); opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-valgt { transition: none; }
+  .sp-valgt, .sjakt-lag { transition: none; }
 }

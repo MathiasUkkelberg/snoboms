@@ -13,6 +13,8 @@ export interface FarefeltProps {
   dagerFrem: number;
   /** Set when the warnings were fetched too long ago: the time, or true when the time is unknown. */
   gammeltFra?: Tid | true | null;
+  /** Names the day in "not published yet": for a day that isn't the one the page is showing. */
+  dagNavn?: string;
 }
 
 const KJENT = ['varslet', 'tendens', 'ikke-vurdert', 'utenfor-norge', 'mangler'];
@@ -51,7 +53,7 @@ function forklaring(fare: Fare, regionType: RegionType, dagerFrem: number): Nokk
   return 'fare.manglerForklaring';
 }
 
-export function Farefelt({ fare, vent, regionType, dagerFrem, gammeltFra = null }: FarefeltProps) {
+export function Farefelt({ fare, vent, regionType, dagerFrem, gammeltFra = null, dagNavn }: FarefeltProps) {
   const sverige = fare.status === 'utenfor-norge';
   const bRegion = fare.status === 'ikke-vurdert' && regionType === 'B';
   const linje = forklaring(fare, regionType, dagerFrem);
@@ -73,7 +75,9 @@ export function Farefelt({ fare, vent, regionType, dagerFrem, gammeltFra = null 
             <span class="bare-skjermleser">{`${t('fare.overskrift')}: `}</span>
             {vent && sverige ? t('fare.ikkeVurdert') : tittel(fare)}
           </p>
-          {linje && !(vent && bRegion) && <p class="fm-linje">{t(linje)}</p>}
+          {linje && !(vent && bRegion) && (
+            <p class="fm-linje">{linje === 'fare.ikkePublisert' && dagNavn ? t('fare.ikkePublisertDag', { dag: dagNavn }) : t(linje)}</p>
+          )}
           <p class="fm-linje">
             {fare.status === 'varslet' || fare.status === 'tendens' ? <span>{`${t('fare.utgitt', { tid: tidspunkt(fare.publisert) })}. `}</span> : null}
             <a class="fm-lenke" href={fare.lenke}>{t(sverige ? 'fare.lesSverige' : 'fare.les')}</a>

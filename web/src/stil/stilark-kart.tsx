@@ -5,7 +5,7 @@ import { dempet, hullfarge, SKYGGE, SNO_DEKK, snofarge, SNOGRENSER, type Tema } 
 import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, Stedsymbol, trinnTekst } from './komponenter/Kartdeler.tsx';
 import { Rutepanel, type RutepanelProps } from './komponenter/Rutepanel.tsx';
 import { DAGER, I_DAG, SVERIGE, uten, varslet } from './eksempler.ts';
-import { Del, Prove } from './stilark.tsx';
+import { Del, Prove } from './stilark-del.tsx';
 
 const bilde = (sti: string) => new Promise<HTMLImageElement>((ok, feil) => {
   const b = new Image();

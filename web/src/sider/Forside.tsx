@@ -1,25 +1,38 @@
-// The front page, top to bottom: the answer and its danger, old data, the day, the list and the map, what we don't know.
-// On a phone the list or the map; from 1000 px side by side.
+// The front page, top to bottom: the answer and its danger, old data, day, mode and filters, the list and the map, the days
+// ahead, what we don't know. On a phone the list or the map; from 1000 px side by side.
+import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { alder, ferskhet, trinn, type Dato, type Sjanse, type Sted } from '../contracts.ts';
-import { t } from '../i18n/index.ts';
+import { alder, ferskhet, trinn, type Dato, type Modus, type Sjanse, type Sted } from '../contracts.ts';
+import { dagNavn, t } from '../i18n/index.ts';
 import { sterkeste } from '../i18n/grunn.ts';
 import { BratteBryter, Dagvelger, Grunner, Melding, Visvelger, type Vis } from '../stil/komponenter/Smatt.tsx';
 import { Stedskort, type Region } from '../stil/komponenter/Stedskort.tsx';
 import { Svar } from '../stil/komponenter/Svar.tsx';
+import { NesteDager } from '../stil/komponenter/NesteDager.tsx';
+import { Fritekst } from '../stil/komponenter/Sprak.tsx';
+import { Filtre, Modusvelger, StormdagLinje, TomtFilter, type Filter } from '../stil/komponenter/Valg.tsx';
 import type { Data } from '../app/data.ts';
+import { hentOmrader, useEkstra } from '../app/ekstra.ts';
 import { Kartdel } from '../app/Kartdel.tsx';
-import { dagValg, hentetTid, kartRader, svarValg, utvalg, type Rad, type Svarvalg } from '../app/utvalg.ts';
+import { dagValg, filtrer, helgeDager, hentetTid, kartRader, svarValg, utvalg, type Rad, type Svarvalg } from '../app/utvalg.ts';
 
 export interface ForsideProps {
   data: Data;
+  /** The data is the copy saved on the device: the network didn't answer. */
+  lagret: boolean;
   na: Date;
-  /** The day in the URL, unchecked. */
+  /** The day in the URL, unchecked: a date or "helg". */
   onske: string | null;
-  velg: (dato: Dato) => void;
+  velg: (dag: string) => void;
   /** List or map, on a narrow screen. */
   vis: Vis;
   velgVis: (vis: Vis) => void;
+  modus: Modus;
+  velgModus: (modus: Modus) => void;
+  filter: Filter;
+  velgFilter: (filter: Filter) => void;
+  /** A place page is open over the front page. It stays as it was, out of sight. */
+  skjules: boolean;
 }
 
 /** The same width as the side-by-side layout in side.css. */
@@ -35,7 +48,7 @@ function useBred(): boolean {
   return bred;
 }
 
-export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
+export function Forside({ data, lagret, na, onske, velg, vis, velgVis, modus, velgModus, filter, velgFilter, skjules }: ForsideProps) {
   const { meta, steder, prognose, varsom, treff } = data;
   // Off every time the page opens, on purpose.
   const [visBratte, settVisBratte] = useState(false);
@@ -48,11 +61,31 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
   const fersk = ferskhet(meta, na);
   const varselAlder = trinn(alder(meta, 'varsom', na));
   const hentet = hentetTid(meta, na);
-  const { iDag, dager, valgt } = dagValg(prognose.dager, na, onske);
+  const { iDag, dager, valgt } = dagValg(prognose.dager, na, onske === 'helg' ? null : onske);
   // With no day left in the data, everything we have is from the past.
   const skjult = fersk === 'skjul' || dager.length === 0;
-  const { turer, bratte } = utvalg(steder, prognose, valgt, varselAlder, skjult);
+  const helgedager = helgeDager(dager, iDag);
+  const erHelg = onske === 'helg' && helgedager.length > 0;
+  const utvalgte = filtrer(steder, filter);
+  const liste = utvalg(utvalgte, prognose, erHelg ? helgedager : valgt, varselAlder, skjult, modus);
+  const { turer, bratte } = liste;
+  // One day for the sentence and the map: in "Helga" the top place's, so that badges, terrain and symbols agree.
+  const visDato = erHelg ? ((skjult ? undefined : turer.rangert[0]?.dag.dato) ?? helgedager[0]!) : valgt;
+  const kartet = erHelg ? utvalg(utvalgte, prognose, visDato, varselAlder, skjult, modus) : liste;
+  // Said in place of the answer: a filter that leaves no tour or lift.
+  const tomtFilter = (filter.kjoretid !== null || filter.type !== null) && !utvalgte.some((s) => s.type !== 'bratt');
   const antallBratte = bratte.rangert.length + bratte.urangert.length;
+  // The map is not loaded under a place page opened from a link: nothing has shown it yet, and it has no size there.
+  const harVaertSynlig = useRef(false);
+  harVaertSynlig.current ||= !skjules;
+  // The button that removes a filter removes itself: the focus goes to what it changed.
+  const fraTomt = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (fraTomt.current === null) return;
+    document.querySelectorAll('.filtre fieldset')[fraTomt.current]?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    fraTomt.current = null;
+  });
+  const omrader = useEkstra(meta.kjort, () => hentOmrader(meta.kjort));
   const region = (s: Sted): Region | null => varsom.regioner.find((r) => r.id === s.varsomRegion) ?? null;
 
   const { pastander } = treff;
@@ -61,14 +94,18 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
   const uprovd = pastander.filter((p) => p.dom !== 'bevist' && p !== vinter);
 
   const kort = (r: Rad) => (
-    <Stedskort
-      key={r.sted.id} sted={r.sted} prognose={r.prognose} dato={valgt} iDag={iDag} region={region(r.sted)}
-      varsom={varselAlder} skjult={skjult} hentet={hentet}
-    />
+    <Fragment key={r.sted.id}>
+      {/* A card that compared the two weekend days names its day itself. */}
+      {erHelg && !r.helg && <p class="helgedag">{dagNavn(r.dag.dato, iDag)}</p>}
+      <Stedskort
+        sted={r.sted} prognose={r.prognose} dato={r.dag.dato} iDag={iDag} region={region(r.sted)}
+        varsom={varselAlder} skjult={skjult} hentet={hentet} modus={modus} helg={erHelg && r.helg === true} side
+      />
+    </Fragment>
   );
 
   // A place that isn't on show (another filter, steep lines off) is not chosen.
-  const rader = kartRader(turer, bratte, visBratte);
+  const rader = kartRader(kartet.turer, kartet.bratte, visBratte);
   const valgtRad = rader.find((r) => r.sted.id === onsketSted) ?? null;
   const valgtId = valgtRad?.sted.id ?? null;
   const harKart = dager.length > 0;
@@ -93,6 +130,15 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
   useLayoutEffect(() => {
     if (tilKartet) document.querySelector('.visvelger')?.scrollIntoView({ block: 'start' });
   }, [tilKartet]);
+
+  // The skip link stands first in index.html, so that Tab reaches it before the header. Shown when there is a list.
+  const harHopp = !skjules && listeVises && harKart;
+  useLayoutEffect(() => {
+    const hopp = document.querySelector<HTMLElement>('.hopp');
+    if (!hopp || !harHopp) return;
+    hopp.hidden = false;
+    return () => { hopp.hidden = true; };
+  }, [harHopp]);
 
   const velgIKartet = (id: string | null) => {
     settSted(id);
@@ -125,7 +171,7 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
     document.querySelector<HTMLElement>('.kart-flate canvas')?.focus({ preventScroll: true });
   };
   const bratteBryter = antallBratte > 0 && <BratteBryter antall={antallBratte} pa={visBratte} endre={settVisBratte} />;
-  const vinterForbehold = vinter && <p class="forbehold">{vinter.tekst.nb}</p>;
+  const vinterForbehold = vinter && <p class="forbehold"><Fritekst tekst={vinter.tekst} /></p>;
 
   // On a narrow screen nine days don't fit: keep the chosen one in view without moving the page.
   const velger = useRef<HTMLDivElement>(null);
@@ -137,23 +183,47 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
     const k = knapp.getBoundingClientRect();
     if (k.right > r.right) rad.scrollLeft += k.right - r.right;
     else if (k.left < r.left) rad.scrollLeft -= r.left - k.left;
-  }, [valgt]);
+  }, [valgt, erHelg, skjules]);
 
   return (
-    <div class={skjult ? 'forside forside-skjult' : 'forside'}>
-      {listeVises && harKart && <a class="hopp" href="#lista">{t('nav.hopp')}</a>}
-      <div aria-live="polite" aria-atomic="true">
-        <Sentence valg={svarValg(turer, varselAlder, skjult)} dato={valgt} iDag={iDag} region={region} varsomFersk={varselAlder === 'fersk'} />
-      </div>
-      {skjult ? <Melding slag="skjul" hentet={hentet} /> : fersk === 'gammel' && <Melding slag="gammel" hentet={hentet} />}
+    <div class={skjult ? 'forside forside-skjult' : 'forside'} hidden={skjules}>
+      {tomtFilter ? (
+        <>
+          <h1 class="bare-skjermleser">{t('app.undertittel')}</h1>
+          <TomtFilter
+            filter={filter}
+            endre={(f) => {
+              fraTomt.current = f.kjoretid !== filter.kjoretid ? 0 : 1;
+              velgFilter(f);
+            }}
+          />
+        </>
+      ) : (
+        <div aria-live="polite" aria-atomic="true">
+          <Sentence
+            valg={svarValg(turer, varselAlder, skjult, liste.utenfor)} dato={visDato} iDag={iDag} region={region}
+            varsomFersk={varselAlder === 'fersk'} modus={modus}
+          />
+        </div>
+      )}
+      {/* A saved copy is called old whatever its age: a newer warning may be out. */}
+      {skjult ? <Melding slag="skjul" hentet={hentet} /> : (fersk === 'gammel' || lagret) && <Melding slag="gammel" hentet={hentet} />}
 
       {dager.length > 0 && (
         <div ref={velger} class="velger">
-          <Dagvelger dager={dager} valgt={valgt} iDag={iDag} velg={velg} />
+          <Dagvelger
+            dager={dager} valgt={valgt} iDag={iDag} velg={velg}
+            {...(helgedager.length > 0 ? { helg: { valgt: erHelg, velg: () => velg('helg') } } : {})}
+          />
         </div>
       )}
+      {/* Never folded away: in Stormdag its fixed line about avalanches has to be on the page. */}
+      <div class="valg">
+        <Modusvelger valgt={modus} velg={velgModus} iDag={iDag} />
+        <Filtre filter={filter} endre={velgFilter} />
+      </div>
       {harKart && <Visvelger vis={vis} velg={velgVisning} />}
-      {valgt > iDag && fram && <p class="forbehold">{fram.tekst.nb}</p>}
+      {(erHelg ? helgedager.some((d) => d > iDag) : valgt > iDag) && fram && <p class="forbehold"><Fritekst tekst={fram.tekst} /></p>}
 
       {harKart && (
         <div class="spalter">
@@ -195,7 +265,13 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
               {/* Beside the list these stand in the list. */}
               {!bred && vinterForbehold}
               {!bred && bratteBryter}
-              <Kartdel data={data} dato={valgt} iDag={iDag} na={na} rader={rader} valgt={valgtId} velg={velgIKartet} />
+              {/* The switch to the map scrolls past the mode row, so the line comes along. */}
+              {!bred && modus === 'stormdag' && <StormdagLinje />}
+              {/* In "Helga" no day is pressed, and the map shows one of the two. */}
+              {erHelg && <p class="helgedag">{dagNavn(visDato, iDag)}</p>}
+              {harVaertSynlig.current && (
+                <Kartdel data={data} dato={visDato} iDag={iDag} na={na} rader={rader} valgt={valgtId} velg={velgIKartet} modus={modus} />
+              )}
               {!bred && (
                 <>
                   <p class="bare-skjermleser" role="status">{valgtRad?.sted.navn}</p>
@@ -212,10 +288,12 @@ export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
         </div>
       )}
 
+      {listeVises && <NesteDager omrader={omrader} iDag={iDag} regioner={varsom.regioner} varsom={varselAlder} skjult={skjult} />}
+
       {uprovd.length > 0 && (
         <section aria-labelledby="ubevist" class="ubevist">
           <h2 class="seksjon" id="ubevist">{t('ubevist.overskrift')}</h2>
-          {uprovd.map((p) => <p key={p.id}>{p.tekst.nb}</p>)}
+          {uprovd.map((p) => <p key={p.id}><Fritekst tekst={p.tekst} /></p>)}
         </section>
       )}
     </div>
@@ -228,19 +306,20 @@ interface SentenceProps {
   iDag: Dato;
   region: (s: Sted) => Region | null;
   varsomFersk: boolean;
+  modus: Modus;
 }
 
-function Sentence({ valg, dato, iDag, region, varsomFersk }: SentenceProps) {
+function Sentence({ valg, dato, iDag, region, varsomFersk, modus }: SentenceProps) {
   if (valg === null) return <section class="svar"><h1>{t('liste.ingenSteder')}</h1></section>;
-  if (!valg.topp) return <Svar dato={dato} iDag={iDag} topp={null} grunn={valg.grunn} />;
+  if (!valg.topp) return <Svar dato={dato} iDag={iDag} modus={modus} topp={null} grunn={valg.grunn} />;
   const { sted, dag } = valg.topp;
   const r = region(sted);
-  const grunner = sterkeste(dag.grunner);
+  const grunner = sterkeste(dag.grunner, modus);
   return (
     <>
       <Svar
-        dato={dato} iDag={iDag}
-        // A ranked place always has a chance: without one, modus.pudder is null and rangverdi() keeps it out.
+        dato={dato} iDag={iDag} modus={modus}
+        // A ranked place always has a chance: without one, every mode value is null and rangverdi() keeps it out.
         topp={{ sted, dag: dag as typeof dag & { sjanse: Sjanse }, regionType: r?.type ?? null }}
         gammeltFra={varsomFersk ? null : (r?.hentet ?? true)}
       />
