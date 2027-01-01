@@ -12,7 +12,7 @@
 .farefelt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; overflow-wrap: anywhere; }
 .farefelt-alvor { border: 3px solid var(--blekk); padding: min(0.6rem, 2.5vw); }
 /* Grows with the reader's text size, but never breaks "skredvarselet" apart on a narrow phone. */
-.vent { hyphens: auto; font-size: min(var(--tekst-stor), max(1rem, 8vw)); line-height: 1.25; font-stretch: 87%; }
+.vent { hyphens: manual; font-size: min(var(--tekst-stor), max(1rem, 8vw)); line-height: 1.25; font-stretch: 87%; }
 .faremerke { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; }
 .fm-tekst { flex: 1 1 8rem; min-width: 0; }
 .fm-tittel { font-weight: 800; font-size: 1.125rem; line-height: 1.2; }

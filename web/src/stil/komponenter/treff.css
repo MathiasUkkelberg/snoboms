@@ -1,0 +1,45 @@
+/* "Treffer vi?". Flat and ruled like the rest. Snow blue for what happened, ink for what we said. */
+.tv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; overflow-wrap: anywhere; min-width: 0; }
+.tv > * { min-width: 0; }
+.tv-svar, .tv-del { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.tv-del { border-top: 2px solid var(--blekk); padding-top: 1rem; }
+.tv-del h2 { font-size: var(--tittel); }
+.tv-del h3 { font-size: var(--tekst-stor); }
+.tv-hovedsvar { font-size: var(--tekst-stor); font-weight: 800; line-height: 1.25; font-stretch: 87%; text-wrap: balance; }
+.tv-skredfare { border-block: 3px solid var(--blekk); padding: 0.5rem 0; font-weight: 800; }
+.tv-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.tv-rad { border-top: 1px solid var(--strek); padding-top: 0.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+.tv-tom { border: 2px dashed var(--strek); padding: 0.75rem; }
+
+/* ── Said against got ── */
+.tv-nokkel { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.tv-nokkel span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.tv-nokkel i { display: inline-block; flex: none; }
+.tv-prove-fikk { width: 1.25rem; height: 0.75rem; background: var(--sno-los); }
+.tv-prove-sagt { width: 3px; height: 1.1rem; background: var(--blekk); }
+.tv-fold { margin: 0.5rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.tv-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+.tv-band-hode { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.tv-spor { position: relative; height: 0.9rem; margin: 0.15rem 0; background: var(--bunn-2); }
+.tv-fikk { height: 100%; background: var(--sno-los); }
+.tv-sagt { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 3px; margin-left: -1.5px; background: var(--blekk); box-shadow: 0 0 0 1px var(--bunn); }
+.tv-par { display: inline-block; margin-right: 0.75rem; }
+.tv-mer > summary { cursor: pointer; font-weight: 700; color: var(--handling); min-height: 2.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.tv-mer > summary::before { content: '+'; font-size: 1.25rem; font-weight: 800; }
+.tv-mer[open] > summary::before { content: '−'; }
+.tv-mer > * + * { margin-top: 0.5rem; }
+
+/* ── Misses, regions, verdicts ── */
+.tv-bom-tall { font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
+.tv-lenke { display: inline-block; min-height: 1.5rem; padding-block: 0.25rem; }
+.tv-region { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tv-verdi { margin-left: auto; font-size: 1.25rem; }
+.tv-spor-tynt { height: 0.4rem; }
+.tv-strek { height: 100%; background: var(--blekk-svak); }
+/* The verdicts differ in their word first. The rule beside them is an extra: full, double, dashed, dotted. */
+.tv-pastand { border-left: 0.4rem solid var(--blekk); padding-left: 0.75rem; }
+.tv-pastand[data-dom='lovende'] { border-left-style: double; }
+.tv-pastand[data-dom='ikke-stottet'] { border-left-style: dashed; }
+.tv-pastand[data-dom='ikke-testet'] { border-left-style: dotted; }
+.tv-dom { font-weight: 800; }
+.tv-punkter { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; }

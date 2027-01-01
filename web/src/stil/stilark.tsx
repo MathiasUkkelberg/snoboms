@@ -14,6 +14,7 @@ import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
 import { Del, Prove } from './stilark-del.tsx';
 import { Kartdeler } from './stilark-kart.tsx';
 import { Sidedeler } from './stilark-side.tsx';
+import { Treffdeler } from './stilark-treff.tsx';
 import { Svar } from './komponenter/Svar.tsx';
 import { Fritekst, Sprakvelger } from './komponenter/Sprak.tsx';
 import { DAGER, dag, I_DAG, prognose, PROFILER, sted, SVERIGE, uten, VARSEL, varslet } from './eksempler.ts';
@@ -206,6 +207,7 @@ const Alt = ({ tema }: { tema: Tema }) => (
   <>
     <Komponenter tema={tema} />
     <Sidedeler />
+    <Treffdeler />
     <Del id="data" navn="Fra datamappa"><Data /></Del>
   </>
 );

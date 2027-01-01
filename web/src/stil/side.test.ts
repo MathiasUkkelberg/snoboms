@@ -44,6 +44,15 @@ test('the full profile says it is drawn by the model, marks missing days and blu
   expect(tegn(h(FullProfil, { profil: null, iDag: I_DAG, valgt: I_DAG })).textContent).toBe(t('profil.mangler'));
 });
 
+test('a range with the same number at both ends is left out', () => {
+  const med = (spenn: [number, number]) => {
+    const dager = FULLE.storm.dager.map((d) => (d.prognose ? { ...d, spenn } : d));
+    return tegn(h(FullProfil, { profil: { ...FULLE.storm, dager }, iDag: I_DAG, valgt: DAGER[2]! })).querySelector('.sjakt')!.textContent!;
+  };
+  expect(med([129.6, 130.4])).not.toContain('Trolig mellom');
+  expect(med([129, 130])).toContain('Trolig mellom 129 og 130 cm');
+});
+
 test('the slider leafs through the days, and the number over a column is the soft snow only', async () => {
   const e = tegn(h(FullProfil, { profil: FULLE.storm, iDag: I_DAG, valgt: I_DAG }));
   const pit = () => e.querySelector('.sjakt')!.textContent!;

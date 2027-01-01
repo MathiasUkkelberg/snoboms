@@ -55,9 +55,10 @@ export function Sjakt({ dag, iDag }: { dag: ProfilDag; iDag: Dato }) {
       {dag.lag !== null && (
         <p class="sjakt-sum">{sum < 0.5 ? t('profil.bar') : t('profil.sale', { cm: tall(sum) })}</p>
       )}
-      {dag.lag !== null && dag.prognose && (
-        <p class="liten">{dag.spenn ? t('profil.spenn', { lav: tall(dag.spenn[0]), hoy: tall(dag.spenn[1]) }) : t('profil.ukjentSpenn')}</p>
-      )}
+      {/* A range whose ends round to the same number says nothing ("between 130 and 130"): no sentence then. */}
+      {dag.lag !== null && dag.prognose && (!dag.spenn ? <p class="liten">{t('profil.ukjentSpenn')}</p> : tall(dag.spenn[0]) !== tall(dag.spenn[1]) && (
+        <p class="liten">{t('profil.spenn', { lav: tall(dag.spenn[0]), hoy: tall(dag.spenn[1]) })}</p>
+      ))}
     </div>
   );
 }

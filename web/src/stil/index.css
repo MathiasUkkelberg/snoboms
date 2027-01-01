@@ -1,4 +1,5 @@
 @import './tokens.css';
 @import './base.css';
 @import './komponenter.css';
+@import './komponenter/treff.css';
 @import '../snoprofil/snoprofil.css';
