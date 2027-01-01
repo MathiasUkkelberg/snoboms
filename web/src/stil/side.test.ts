@@ -13,6 +13,7 @@ import { dag, DAGER, FULLE, I_DAG, OBS, OMRADER, omrade, sted, uten, VARSEL, var
 import { NesteDager } from './komponenter/NesteDager.tsx';
 import { Stedskort, type Region } from './komponenter/Stedskort.tsx';
 import { BesteDag, Stedsside } from './komponenter/Stedsside.tsx';
+import { Svar } from './komponenter/Svar.tsx';
 import { Modusvelger, moduserFor } from './komponenter/Valg.tsx';
 
 function tegn<P>(v: VNode<P>): HTMLElement {
@@ -149,16 +150,35 @@ test('rule 5 stands on the day it is about, the best day included, and always th
   const vent = (e: HTMLElement) => [...e.querySelectorAll('.farefelt .vent')].map((x) => x.textContent);
 
   // Two warning days in a row, the second is the best day: both carry the sentence.
-  const to = vis(9000, DAGER[4]!, { 3: { nysno: 35 }, 4: { nysno: 35 } });
+  const to = vis(9000, DAGER[4]!, { 3: { vent: 'mye-nysno' }, 4: { vent: 'mye-nysno' } });
   expect(vent(to)).toHaveLength(2);
   expect(to.querySelector('.beste-dag')).not.toBeNull();
   expect(to.querySelectorAll('.vent')).toHaveLength(2);
-  // Snow that fell the day before the best day counts for it too (label D).
-  expect(omradeVentDag(omrade(9000, 'A', 'likt', null, dager({ 6: { nysno: 35 } })), DAGER[7]!)).toBe('mye-nysno');
+  // The pipeline counts the places' own answers; the medians here say nothing either way.
+  expect(omradeVentDag(omrade(9000, 'A', 'likt', null, dager({ 7: { nysno: 35, regn: true } })), DAGER[7]!)).toBeNull();
+  expect(omradeVentDag(omrade(9000, 'A', 'likt', null, dager({ 7: { vent: 'mye-nysno' } })), DAGER[7]!)).toBe('mye-nysno');
   // A best day beyond the horizon is checked as well.
-  expect(vent(vis(9000, DAGER[7]!, { 7: { nysno: 35 } }))).toEqual(['Mye nysnø: vent på skredvarselet.']);
+  expect(vent(vis(9000, DAGER[7]!, { 7: { vent: 'mye-nysno' } }))).toEqual(['Mye nysnø: vent på skredvarselet.']);
   // Sweden and B regions: said at once that no warning is coming.
-  expect(vent(vis(9001, DAGER[4]!, { 2: { regn: true } }, []))[0]).toContain('Sjekk lavinprognoser.se');
+  expect(vent(vis(9001, DAGER[4]!, { 2: { vent: 'regn-pa-sno' } }, []))[0]).toContain('Sjekk lavinprognoser.se');
   const b = { ...region(uten('ikke-vurdert')), type: 'B' as const };
-  expect(vent(vis(9000, DAGER[4]!, { 2: { nysno: 40 } }, [b]))[0]).toContain('Varsom varsler ikke daglig her.');
+  expect(vent(vis(9000, DAGER[4]!, { 2: { vent: 'mye-nysno' } }, [b]))[0]).toContain('Varsom varsler ikke daglig her.');
+});
+
+test('rain on snow in the forest is said in Stormdag, first on card and answer, and not in Pudder', () => {
+  const over = { ventSkog: 'regn-pa-sno' as const };
+  const p = prognose({ dager: DAGER.map((_, i) => dag(i, over)), besteDag: null });
+  const felles = { sted: sted('eks-1', 'A'), prognose: p, dato: I_DAG, iDag: I_DAG, region: region(varslet(2)), varsom: 'fersk' as const };
+  const vis = (modus: 'pudder' | 'stormdag') => [
+    tegn(h(Stedskort, { ...felles, modus })),
+    tegn(h(Stedsside, { ...felles, modus, profil: null, observasjoner: [] })),
+    tegn(h(Svar, { dato: I_DAG, iDag: I_DAG, modus, topp: { sted: felles.sted, dag: dag(0, over) as never, regionType: 'A' } })),
+  ];
+  const storm = vis('stormdag');
+  for (const e of storm) expect(e.querySelector('.farefelt .vent')).not.toBeNull();
+  const foran = (e: HTMLElement, tittel: string) =>
+    !!(e.querySelector('.farefelt')!.compareDocumentPosition(e.querySelector(tittel)!) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(foran(storm[0]!, 'h2')).toBe(true);
+  expect(foran(storm[2]!, 'h1')).toBe(true);
+  for (const e of vis('pudder')) expect(e.querySelector('.vent')).toBeNull();
 });

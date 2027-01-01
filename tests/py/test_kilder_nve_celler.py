@@ -156,9 +156,47 @@ def test_a_place_among_all_places_gets_what_it_gets_alone(grunnlag):
         assert n == k and a["z_celle"] == b["z_celle"]
         for navn in ("rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks"):
             np.testing.assert_array_equal(a[navn], b[navn])
+        assert ("rrl_skog" in a) == ("rrl_skog" in b) == bool(steder[i].get("skog"))
+        np.testing.assert_array_equal(a.get("rrl_skog", []), b.get("rrl_skog", []))
         for navn in ("dagvaer", "spredning"):
             for felt in a[navn]:
                 np.testing.assert_array_equal(a[navn][felt], b[navn][felt])
+
+
+@pytest.mark.parametrize("skogen,kortet", [(1.0, -5.0), (-5.0, 1.0)], ids=["thaw in the forest", "inversion"])
+def test_rain_in_the_forest_is_judged_at_the_height_of_the_forest(grunnlag, monkeypatch, skogen, kortet):
+    steder, blokker, data, vaer, dager = grunnlag
+    SKOG = 123.0                                                     # a height nothing else has
+    ekte = vaer.ved
+
+    def ved(lat, lon, z):
+        z = np.broadcast_arrays(np.asarray(z, float), np.asarray(lat, float))[0]
+        ut = ekte(lat, lon, z)
+        ut["temp"] = np.broadcast_to(np.where(z == SKOG, skogen, kortet)[..., None], ut["temp"].shape).copy()
+        return ut
+
+    monkeypatch.setattr(vaer, "ved", ved)
+    uten = [{k: v for k, v in s.items() if k != "skog"} for s in steder]
+    assert len(uten) > 3
+    blandet = [s | {"skog": {"hoyde": SKOG, "ha": 100}} if i % 3 == 0 else s | {"skog": None} if i % 3 == 1 else s
+               for i, s in enumerate(uten)]                          # forest, looked and found none, never looked
+    alle, bare = kjor.lag_alle_inn(blandet, data, blokker, vaer, dager), kjor.lag_alle_inn(uten, data, blokker, vaer, dager)
+    frem, loftet = data.datoer().index(dager[0]) + 1, False
+    for i, ((inn, _), (foer, _)) in enumerate(zip(alle, bare)):
+        assert ("rrl_skog" in inn) == (i % 3 == 0)
+        for navn in ("rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks"):
+            np.testing.assert_array_equal(inn[navn], foer[navn])     # the forest moves nothing else, so no chance
+        if i % 3:
+            continue
+        raa = nve.velg_celle(data, blokker[steder[i]["id"]])[2]
+        ventet = raa["rrl"].copy()
+        if skogen >= 0:
+            ventet[frem:] = np.fmax(raa["rrl"], raa["rr"])[frem:]    # from tomorrow on; today and before are NVE's own
+        np.testing.assert_array_equal(inn["rrl_skog"], ventet)
+        assert inn["rrl_skog"].shape == inn["rrl"].shape
+        loftet = loftet or bool((np.nan_to_num(inn["rrl_skog" if skogen >= 0 else "rrl"])
+                                 > np.nan_to_num(inn["rrl" if skogen >= 0 else "rrl_skog"])).any())
+    assert loftet                                                    # the two heights really did disagree
 
 
 def test_a_cell_with_a_places_data_gets_the_places_chance_and_rule_5(grunnlag):

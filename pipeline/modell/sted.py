@@ -60,6 +60,7 @@ def lag_sted(sted, inn, dager, fare, modell):
     sted: type, topp, stengt, heng, skog (contract's Sted; without heng or skog there is no Vårføre or Stormdag).
     dager: today … +8. fare: the contract's Fare for each of them.
     inn: datoer (consecutive, today-45 … today+9), rr rrl tm sd nve_vind ec_vind ec_vind_maks per date, z_celle,
+         rrl_skog per date: rrl with the thaw judged at the height of `skog` (absent or None: rrl is used there too),
          dagvaer {temp vind vindFra sky vindTopp, and for Vårføre nattTemp nattSky temp12: see modus.varfore} and
          spredning {t850 ws850 tpg5 tpg10} per ski day.
     State for ski day D is label D. Label D+1 is needed too (snow during the day, rule 5): without it D has no chance.
@@ -78,7 +79,10 @@ def lag_sted(sted, inn, dager, fare, modell):
     stengt = [er_stengt(sted.get("stengt"), dato) for dato in dager]
 
     skog = sted.get("skog")
-    i_skogen = regn_sted(sted, inn, dager, modell, skog["hoyde"], ("VINDSKADE",))[0] if modus.nok_skog(skog) else None
+    i_skogen = None
+    if modus.nok_skog(skog):                               # rrl is used for rule 5 only, so the value of Stormdag doesn't depend on it
+        rrl = inn.get("rrl") if inn.get("rrl_skog") is None else inn["rrl_skog"]
+        i_skogen = regn_sted(sted, {**inn, "rrl": rrl}, dager, modell, skog["hoyde"], ("VINDSKADE",))[0]
 
     ut, arkiv = [], []
     for d, dato in enumerate(dager):
@@ -117,6 +121,8 @@ def lag_sted(sted, inn, dager, fare, modell):
             "modus": {"pudder": sjanse, "blatur": blatur, "stormdag": stormdag, "varfore": varfore},
             "rangering": rangering(sted["type"], fare[d], stengt[d], sjanse),
         })
+        if i_skogen is not None:                           # like `vent`, also on days without a chance
+            ut[-1]["ventSkog"] = VENT[i_skogen["vent"][0, d]]
         arkiv.append(_tall(score[d], 1))
     best = beste_dag(r["raa"][0], [kan_vaere_best(f) and not s for f, s in zip(fare, stengt)], r["sprik"][0], modell)
     return {"hoyde": _tall(h), "dager": ut, "besteDag": None if best is None else dager[best]}, arkiv

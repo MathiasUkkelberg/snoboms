@@ -316,7 +316,7 @@ function medOmrader(d: Sett, ider: string[], dato: string | null): Sett {
     const sted = d.steder.find((x) => x.id === id)!;
     return {
       region: sted.varsomRegion ?? 9001, navn: `Område ${id}`, antall: 3, retning: 'likt', besteDag: dato,
-      dager: d.prognose.dager.map((x) => ({ dato: x, sjanse: 70, nysno: 5, vind: 3, temp: -6, regn: false, sprik: 'enig' })),
+      dager: d.prognose.dager.map((x) => ({ dato: x, sjanse: 70, nysno: 5, vind: 3, temp: -6, regn: false, sprik: 'enig', vent: null })),
     };
   });
   for (const id of ider) Object.assign(d.prognose.steder[id]!, { besteDag: dato });
@@ -359,7 +359,7 @@ test('rule 5 in an area stands before anything about its snow', async ({ page, v
   kunMobil(info);
   const dager = les('sikkerhet').prognose.dager;
   const d = medOmrader(les('sikkerhet'), ['varslet-2-tur'], dager[1]!);
-  d.omrader!.omrader[0]!.dager[1]!.nysno = 40;
+  d.omrader!.omrader[0]!.dager[1]!.vent = 'mye-nysno';
   await vis(page, vakt, d, NA);
   const omrade = page.locator('.neste .omrade');
   await expect(omrade.locator('.vent strong').first()).toHaveText(VENT_TEKST['mye-nysno']!);

@@ -190,6 +190,10 @@ def verdier(dager, navn):
     return [d["modus"][navn] for d in dager]
 
 
+def verdier_(dager, felt):
+    return [d[felt] for d in dager]
+
+
 def test_stormdag_uten_vind_er_pudder_i_samme_hoyde():
     """Same model, same pull: with no wind to take away, and the forest at the card's height, the two must agree every day."""
     dager = storm(rr=SNO, spredning={"t850": [2.0] * 9, "ws850": [1.0] * 9, "tpg5": [2.0] * 9, "tpg10": [0.0] * 9})
@@ -244,6 +248,33 @@ def test_stormdag_mangler():
     assert verdier(storm(rr=[None] * N), "stormdag") == [None] * 9
     assert verdier(storm(None, rr=[None] * N), "stormdag") == [None] * 9
     assert verdier(storm(rr={T + 4: None}), "stormdag")[3:] == [None] * 6
+
+
+def test_regn_bare_i_skogen_gir_vent_i_stormdag():
+    """SAFETY rule 5: snow at the card's height and, by rrl_skog alone, rain on the snow in the forest. Nothing else may notice."""
+    skog, regn = {"ha": 40, "hoyde": 800}, [0.0] * N
+    regn[T + 4] = 4.3
+    uten, med = storm(skog, rr={T + 4: 4.3}), storm(skog, rr={T + 4: 4.3}, rrl_skog=regn)
+    assert verdier_(uten, "ventSkog") == verdier_(uten, "vent") == verdier_(med, "vent") == [None] * 9
+    assert verdier_(med, "ventSkog") == [None] * 3 + ["regn-pa-sno"] * 2 + [None] * 4        # label D+1, then D
+    assert [{**d, "ventSkog": None} for d in med] == uten
+
+
+def test_regn_i_skogen_ogsaa_uten_rrl_skog():
+    """Our own rain at the forest's height counts too, and without rrl_skog the forest at least gets the cell's rrl."""
+    d = storm({"ha": 40, "hoyde": 400}, rr={T: 12}, tm={T: -1.0})[0]
+    assert (d["vent"], d["ventSkog"]) == (None, "regn-pa-sno")
+    d = storm(rrl={T: 4.3}, rrl_skog=None)[0]
+    assert d["vent"] == d["ventSkog"] == "regn-pa-sno"
+
+
+def test_vent_i_skogen_trenger_ikke_sjanse_men_skog():
+    regn = [4.3] * N
+    dager = storm(rr=[None] * N, rrl_skog=regn)
+    assert verdier_(dager, "sjanse") == [None] * 9 and verdier_(dager, "ventSkog") == ["regn-pa-sno"] * 9
+    for skog in (None, {"ha": 9, "hoyde": 1000}):
+        assert not any("ventSkog" in d for d in storm(skog, rrl_skog=regn))
+    assert not any("ventSkog" in d for d in sted(rrl_skog=regn)["dager"])
 
 
 def test_stormdag_og_fare():
@@ -317,7 +348,7 @@ def test_varfore_tre_doegn_uten_regn(felt):
 def test_modusene_roerer_ikke_resten():
     """With forest, aspects and night weather, everything else on the card is the same as without them."""
     def uten_modus(dager):
-        return [{**d, "modus": {k: d["modus"][k] for k in ("pudder", "blatur")},
+        return [{**{k: v for k, v in d.items() if k != "ventSkog"}, "modus": {k: d["modus"][k] for k in ("pudder", "blatur")},
                  "grunner": [g for g in d["grunner"] if g.get("modus") not in ("stormdag", "varfore")]} for d in dager]
     for endret in ({"rr": SNO}, {"rr": SNO, "nve_vind": {T: 15.0}}, {"rr": SNO, "tm": {T + 2: 4.0}}, {"sd": [30.0] * N}):
         med = vaar(sted_={"skog": {"ha": 40, "hoyde": 500}}, **endret)
@@ -469,9 +500,44 @@ def test_omrade_beste_dag():
     raa = [25, 25, 60, 25, 25, 25, 25, 25, 60]
     assert omrader([raa_rad(raa)] * 3)[0]["besteDag"] == DAGER[2]
     fire = [FARE] * 2 + [{**FARE, "niva": 4}] + [UTEN] * 6
-    assert omrader([raa_rad(raa, fare=fire)] * 3)[0]["besteDag"] == DAGER[8]
+    assert omrader([raa_rad(raa, fare=fire)] * 3)[0]["besteDag"] is None                     # level 4, and day 8 is past the section
     assert omrader([raa_rad(raa, fare=[{**FARE, "niva": 5}] * 9)] * 3)[0]["besteDag"] is None
     assert omrader([raa_rad(raa), raa_rad([25] * 9), raa_rad([25] * 9)])[0]["besteDag"] is None      # one place is not the area
+
+
+@pytest.mark.parametrize("topp, ventet", [(0, 0), (6, 6), (7, None), (8, None)])
+def test_omrade_beste_dag_er_en_dag_seksjonen_viser(topp, ventet):
+    raa = [25] * 9
+    raa[topp] = 80
+    assert omrader([raa_rad(raa)] * 3)[0]["besteDag"] == (None if ventet is None else DAGER[ventet])
+
+
+def test_omrade_medianen_er_over_de_samme_dagene():
+    """Over all nine days the median would be 60, and nothing would stand out."""
+    assert omrader([raa_rad([30] * 4 + [60] * 5)] * 3)[0]["besteDag"] == DAGER[4]
+
+
+def vent_i_omradet(*vent, raa=50):
+    return omrader([raa_rad([raa] * 9, vent=v) for v in vent])[0]["dager"][0]["vent"]
+
+
+def test_omrade_vent_fra_en_firedel_av_stedene():
+    R, V, S = "regn-pa-sno", "nysno-og-vind", "mye-nysno"
+    assert vent_i_omradet(*[None] * 4) is None
+    assert vent_i_omradet(S, *[None] * 3) == S and vent_i_omradet(S, *[None] * 4) is None
+    assert vent_i_omradet(V, R, *[None] * 6) == R and vent_i_omradet(S, V, *[None] * 6) == V   # a tie. Alone neither is a quarter
+    assert vent_i_omradet(S, S, R) == S                                                     # the most common wins, also over rain
+
+
+def test_omrade_vent_uten_sjanse():
+    """The sentence stands on a day without a number, and places we know nothing about don't thin it out."""
+    def dag(*rader):
+        return omrader([*rader])[0]["dager"][5]
+    hull = [50] * 5 + [None] * 4
+    d = dag(raa_rad(hull, vent="mye-nysno"), raa_rad(hull), raa_rad(hull))
+    assert d["sjanse"] is None and d["vent"] == "mye-nysno"
+    assert dag(raa_rad([50] * 9, vent="mye-nysno"), *[raa_rad([50] * 9)] * 3, *[raa_rad(hull)] * 4)["vent"] == "mye-nysno"
+    assert dag(*[raa_rad(hull)] * 3)["vent"] is None
 
 
 def test_omrade_trenger_tre_steder_med_data():

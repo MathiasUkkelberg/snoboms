@@ -127,6 +127,11 @@ export type IkkeRangert = { rangert: false; hvorforIkke: HvorforIkke };
 
 export interface StedDagFelles {
   dato: Dato; fare: Fare; vent: Vent | null;
+  /**
+   * Rule 5 at the height of `Sted.skog`, for Stormdag: it can rain on the snow in the forest and snow higher up. Given for every
+   * place with enough forest for the mode, null = the rule doesn't apply there. Read `vent` and this only through ventFor().
+   */
+  ventSkog?: Vent | null;
   // State at 06 UTC on dato, at `StedPrognose.hoyde`
   losSno: Tall; sale: Tall;
   nysno24: Tall; nysno72: Tall;                               // snow in the 24/72 h ending 06 UTC on dato
@@ -183,8 +188,16 @@ export interface OmradeDag {
   dato: Dato; sjanse: Sjanse | null; nysno: Tall;             // nysno: cm in the 24 h after 06 UTC on dato
   vind: Tall; temp: Tall; regn: boolean | null;               // wind and temperature in ski hours. regn: rain on snow at half the places or more
   sprik: Sprik | null;
+  /**
+   * SAFETY rule 5, counted from the places' own `vent` and never worked out from the medians above: set when at least a quarter of the
+   * places have one, whichever it is. The most common one; on a tie regn-pa-sno, then nysno-og-vind, then mye-nysno.
+   */
+  vent: Vent | null;
 }
-/** retning is judged on the chance before the pull towards normal, besteDag by the same rule as StedPrognose.besteDag. null = can't say. */
+/**
+ * retning is judged on the chance before the pull towards normal. besteDag: the same rule as StedPrognose.besteDag, but only among today
+ * and the six days after it, which are the days the section shows weather for. null = can't say.
+ */
 export interface Omrade {
   region: number; navn: string; antall: number; dager: OmradeDag[];   // region: Varsom id, SVERIGE = Sweden
   retning: 'bedre' | 'likt' | 'verre' | null; besteDag: Dato | null;
@@ -247,7 +260,7 @@ export interface ArkivDag {
     hoyde: number; score: Tall[]; sjanse: Tall[]; losSno: Tall[]; nysno24: Tall[]; sale: Tall[]; temp: Tall[]; vind: Tall[];
     sprik: (Sprik | null)[]; niva: (Faregrad | null)[]; rangert: boolean[];
     // From Phase 2, so the unproven modes can be tested later. Older files don't have them.
-    sky?: Tall[]; vindTopp?: Tall[]; blatur?: Tall[]; stormdag?: Tall[];
+    sky?: Tall[]; vindTopp?: Tall[]; blatur?: Tall[]; stormdag?: Tall[]; varfore?: Tall[];
   }>;
 }
 
@@ -292,6 +305,10 @@ export function rangeringNa(type: StedType, dag: StedDag, varsom: Ferskhet): Ran
   if (type === 'bratt') return { rangert: false, hvorforIkke: 'bratt-uten-varsel' };
   return { rangert: true, faktor: dag.rangering.faktor === 0.7 ? 0.7 : 0.9 };
 }
+
+/** SAFETY rule 5 for the mode being shown. Stormdag sends people to the forest, so the forest's own answer counts there too. */
+export const ventFor = (dag: Pick<StedDagFelles, 'vent' | 'ventSkog'>, modus: Modus): Vent | null =>
+  dag.vent ?? (modus === 'stormdag' ? dag.ventSkog ?? null : null);
 
 /** Sort key for the list, and the only way to sort it. varsom = trinn(alder(meta, 'varsom', now)). null = not in the list. Never show it. */
 export function rangverdi(type: StedType, dag: StedDag, modus: Modus, varsom: Ferskhet): number | null {

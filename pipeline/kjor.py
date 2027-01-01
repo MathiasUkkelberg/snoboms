@@ -156,6 +156,14 @@ def kl12(vaer: ecmwf.Vaer, serie: dict, datoer: list[str]) -> np.ndarray:
     return ut
 
 
+def regn_paa_sno(vaer: ecmwf.Vaer, ved: dict, datoer: list[str], frem: int, serier: dict) -> np.ndarray:
+    """NVE's rrl, with all of NVE's precipitation counted as rain where ECMWF thaws at the height of `ved` (SAFETY rule 5).
+    No offset on the temperature. Only labels from `frem` (tomorrow) on are changed."""
+    mildt = kl12(vaer, ved, datoer) >= 0
+    mildt[..., :frem] = False
+    return np.where(mildt, np.fmax(serier["rrl"], serier["rr"]), serier["rrl"])
+
+
 def vaer_inn(vaer: ecmwf.Vaer, datoer: list[str], dager: list[str], lat, lon, z_celle, z, topp, serier: dict) -> tuple[dict, np.ndarray]:
     """(`inn` for n rows, forecast temperatures replaced per row). All places at once and a block of cells go through here
     and nowhere else, so the map and the list can't be given different weather.
@@ -166,11 +174,7 @@ def vaer_inn(vaer: ecmwf.Vaer, datoer: list[str], dager: list[str], lat, lon, z_
     frem = datoer.index(dager[0]) + 1                              # the first label after today
     ved = vaer.ved(lat, lon, z)                                    # the skiing height
     tm, byttet = nve.rett_tm(serier["tm"], kl12(vaer, vaer.ved(lat, lon, z_celle), datoer), frem)
-    # Rain on snow (SAFETY rule 5): ECMWF thawing at the skiing height, without any offset, makes NVE's precipitation
-    # rain. The model uses rrl for that rule only, so no chance changes.
-    mildt = kl12(vaer, ved, datoer) >= 0
-    mildt[..., :frem] = False
-    rrl = np.where(mildt, np.fmax(serier["rrl"], serier["rr"]), serier["rrl"])
+    rrl = regn_paa_sno(vaer, ved, datoer, frem, serier)            # the model uses rrl for rule 5 only, so no chance changes
     middel, _ = vaer.doegn(ved, datoer)
     oppe = vaer.ved(lat, lon, topp)                                # rule 5 means ridge wind: at the summit
     _, maks = vaer.doegn(oppe, datoer)
@@ -181,17 +185,23 @@ def vaer_inn(vaer: ecmwf.Vaer, datoer: list[str], dager: list[str], lat, lon, z_
 
 
 def lag_alle_inn(steder: list[dict], data: nve.NveData, blokker: dict, vaer: ecmwf.Vaer, dager: list[str]) -> list[tuple[dict, int]]:
-    """(`inn` for modell.lag_sted, forecast temperatures replaced) for each place."""
+    """(`inn` for modell.lag_sted, forecast temperatures replaced) for each place. A place with `skog` also gets
+    inn["rrl_skog"]: rrl by the same rule at the height of the forest, for Stormdag."""
     datoer = data.datoer()
     valg = [nve.velg_celle(data, blokker[s["id"]]) for s in steder]
     z_celle = np.array([z for _, z, _ in valg])
     topp = np.array([s["topp"] for s in steder], float)
-    inn, byttet = vaer_inn(vaer, datoer, dager, np.array([s["lat"] for s in steder]), np.array([s["lon"] for s in steder]), z_celle,
-                           m.hoyde(z_celle, topp), topp, {t: np.stack([serie[t] for _, _, serie in valg]) for t in nve.TEMAER})
+    lat, lon = np.array([s["lat"] for s in steder]), np.array([s["lon"] for s in steder])
+    serier = {t: np.stack([serie[t] for _, _, serie in valg]) for t in nve.TEMAER}
+    inn, byttet = vaer_inn(vaer, datoer, dager, lat, lon, z_celle, m.hoyde(z_celle, topp), topp, serier)
+    skog_z = np.array([s["skog"]["hoyde"] if s.get("skog") else np.nan for s in steder], float)
+    rrl_skog = regn_paa_sno(vaer, vaer.ved(lat, lon, skog_z), datoer, datoer.index(dager[0]) + 1, serier)
     ut = []
     for i, (celle, z, _) in enumerate(valg):
         en = {k: inn[k][i] for k in ("rr", "rrl", "tm", "sd", "nve_vind", "ec_vind", "ec_vind_maks")}
         en |= {k: {navn: v[i] for navn, v in inn[k].items()} for k in ("dagvaer", "spredning")}
+        if steder[i].get("skog"):
+            en["rrl_skog"] = rrl_skog[i]
         ut.append((en | {"datoer": datoer, "z_celle": None if celle is None else z}, int(byttet[i])))
     return ut
 

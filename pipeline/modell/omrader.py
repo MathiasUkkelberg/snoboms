@@ -2,13 +2,14 @@
 import numpy as np
 
 from .bestedag import beste_dag
-from .fare import kan_vaere_best
+from .fare import VENT, kan_vaere_best
 from .tilpasning import kalibrer
 from .usikkerhet import ENIG, KLASSER, UKJENT
 
 MIN_STEDER = 3
 ENDRING = 8.0                                             # points, ASSUMED: smaller changes are `likt`
 NAA, SENERE = slice(0, 2), slice(3, 7)                    # days 0–1 against days 3–6
+VALGBARE = slice(0, 7)                                    # the best day is one the section shows weather for: today and the six after it
 
 
 def _tabell(steder, navn):
@@ -35,6 +36,16 @@ def _retning(raa):
     return "bedre" if endring >= ENDRING else "verre" if endring <= -ENDRING else "likt"
 
 
+def _vent(dag):
+    """SAFETY rule 5 for the area. dag: every place's StedDag. The most common `vent` when at least a quarter of the places have one.
+
+    A place with neither a chance nor a `vent` that day says nothing either way, so it isn't counted among the places.
+    """
+    har = [x["vent"] for x in dag if x["vent"] is not None]
+    antall = sum(x["vent"] is not None or x["sjanse"] is not None for x in dag)
+    return max(VENT[1:], key=har.count) if har and 4 * len(har) >= antall else None      # a tie: the first in VENT, rain first
+
+
 def _omrade(region, steder, modell):
     sjanse = _tabell(steder, "sjanse")
     nysno, vind, temp = (_median(_tabell(steder, navn)) for navn in ("nysnoDag", "vind", "temp"))
@@ -56,8 +67,9 @@ def _omrade(region, steder, modell):
             # Rain comes first in rule 5, so `vent` always says it. A place with a chance has known precipitation.
             "regn": 2 * sum(x["vent"] == "regn-pa-sno" for x in med) >= len(med) if kjent else None,
             "sprik": KLASSER[klasse] if klasse >= ENIG else None,
+            "vent": _vent(dag),
         })
-    best = beste_dag(raa, kan, klasser, modell)
+    best = beste_dag(raa[VALGBARE], kan[VALGBARE], klasser[VALGBARE], modell)
     return {"region": region, "navn": steder[0]["navn"], "antall": len(steder), "dager": dager, "retning": _retning(100 * raa),
             "besteDag": None if best is None else dager[best]["dato"]}
 

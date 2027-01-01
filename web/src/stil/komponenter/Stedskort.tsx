@@ -1,7 +1,7 @@
 // One place on one day. The card works out the ranking itself with rangeringNa(), so it can't disagree with the sort.
 import { useState } from 'preact/hooks';
 import {
-  rangeringNa, type Dato, type Ferskhet, type IkkeRangert, type Modus, type Rangert, type Sted, type StedDag, type StedPrognose, type Tid,
+  rangeringNa, ventFor, type Dato, type Ferskhet, type IkkeRangert, type Modus, type Rangert, type Sted, type StedDag, type StedPrognose, type Tid,
   type VarsomDag, type VarsomFil,
 } from '../../contracts.ts';
 import { forModus, sterkeste } from '../../i18n/grunn.ts';
@@ -173,7 +173,7 @@ function Innhold({ sted, hoyde, dag, iDag, data, varsomDag, urangert, hentet, mo
   const grunner = forModus(dag.grunner, modus);
   return (
     <>
-      {modus === 'pudder' && urangert && dag.sjanse !== null && <p>{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
+      {modus === 'pudder' && urangert && dag.sjanse !== null && <p class="sjanse-inne">{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
       <Snoprofil data={data} iDag={iDag} valgt={dag.dato} storrelse="kort" />
       <Tegnforklaring />
       <p class="liten">{t('kort.hoyde', { m: hoyde })}</p>
@@ -197,18 +197,19 @@ export function Stedskort({ sted, prognose, dato, iDag, region, varsom, skjult =
   const dag = prognose.dager.find((d) => d.dato === dato);
   if (!dag) return null;
   const r = rangeringNa(sted.type, dag, varsom);
+  const vent = ventFor(dag, modus);
   const data = fraPrognose(prognose, iDag);
   const varsomDag = region?.dager.find((d) => d.dato === dato) ?? null;
   // Old data is greyed also when we don't know what time it is from.
   const gammel = skjult ? (hentet ?? true) : null;
   const fare = (
     <Farefelt
-      fare={dag.fare} vent={dag.vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
+      fare={dag.fare} vent={vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
       gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
     />
   );
   // Level 3 and "vent" come first in the card. Otherwise the badge has its fixed place under the name.
-  const forst = dag.vent !== null || (dag.fare.niva ?? 0) >= 3;
+  const forst = vent !== null || (dag.fare.niva ?? 0) >= 3;
   const ned = r.rangert && !skjult ? nedTekst(dag, r) : null;
   const korte = sterkeste(dag.grunner, modus);
   const meta = stedMeta(sted);

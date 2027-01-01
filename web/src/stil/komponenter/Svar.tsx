@@ -1,5 +1,5 @@
 // The front page sentence. The danger stands in the same block, always, and first when it is level 3 or "vent".
-import type { Dato, HvorforIkke, Modus, Sjanse, Sted, StedDag, Tid } from '../../contracts.ts';
+import { ventFor, type Dato, type HvorforIkke, type Modus, type Sjanse, type Sted, type StedDag, type Tid } from '../../contracts.ts';
 import { dagerMellom, dagNavn, t, type Nokkel } from '../../i18n/index.ts';
 import { SNOGRENSER } from '../skala.ts';
 import { Farefelt, type RegionType } from './Faremerke.tsx';
@@ -32,8 +32,9 @@ export function Svar(props: SvarProps) {
     return <section class="svar"><h1>{tekst}</h1></section>;
   }
   const { sted, dag: d, regionType } = props.topp;
-  const fare = <Farefelt fare={d.fare} vent={d.vent} regionType={regionType} dagerFrem={dagerMellom(props.iDag, props.dato)} gammeltFra={props.gammeltFra ?? null} />;
-  const forst = d.vent !== null || (d.fare.niva ?? 0) >= 3;
+  const vent = ventFor(d, modus);
+  const fare = <Farefelt fare={d.fare} vent={vent} regionType={regionType} dagerFrem={dagerMellom(props.iDag, props.dato)} gammeltFra={props.gammeltFra ?? null} />;
+  const forst = vent !== null || (d.fare.niva ?? 0) >= 3;
   // The name is a link inside the sentence, so the text is split where {sted} stands.
   // Only Pudder is tested enough for a verdict and a percentage. The other modes just say who stands first.
   const tekst = modus === 'pudder'

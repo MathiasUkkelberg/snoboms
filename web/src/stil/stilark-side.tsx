@@ -21,6 +21,7 @@ const REGIONER = [region(9000, 2), region(9100, 4), region(9200, 3)];
 const rader = PROFILER.dump.dager.map((d) => [d.sale!, d.losSno!, d.nysno24!] as [number, number, number]);
 const fremover = (i: number) => ({ dato: DAGER[i]!, fare: i < 3 ? varslet(2) : uten('ikke-vurdert') });
 const PROGNOSE = { ...prognose(rader, fremover), besteDag: DAGER[4]! };
+const VAT_SKOG = { ...prognose(rader, (i) => ({ ...fremover(i), ventSkog: 'regn-pa-sno' })), besteDag: null };
 const STED = sted('eks-1', 'Eksempeltinden', 'tur', {
   ferje: true, hensyn: [{ tekst: { nb: 'Eksempeltekst: villreinområde. Hold god avstand til dyrene.', en: null }, url: 'https://www.villrein.no/' }],
 });
@@ -53,6 +54,15 @@ export function Sidedeler() {
         <Prove navn="Ingen passer"><Svar dato={DAGER[1]!} iDag={I_DAG} modus="blatur" topp={null} grunn="ingen-passer" /></Prove>
         <Prove navn="Kort i Stormdag">
           <Stedskort sted={STED} prognose={PROGNOSE} dato={I_DAG} iDag={I_DAG} region={REGIONER[0]!} varsom="fersk" modus="stormdag" side />
+        </Prove>
+        <Prove navn="Stormdag, regn på snø i skogen: svaret">
+          <Svar dato={I_DAG} iDag={I_DAG} modus="stormdag" topp={{ sted: STED, dag: dag(0, { ventSkog: 'regn-pa-sno' }) as never, regionType: 'A' }} />
+        </Prove>
+        <Prove navn="Stormdag, regn på snø i skogen: kortet">
+          <Stedskort sted={STED} prognose={VAT_SKOG} dato={I_DAG} iDag={I_DAG} region={REGIONER[0]!} varsom="fersk" modus="stormdag" side />
+        </Prove>
+        <Prove navn="Stormdag, regn på snø i skogen: stedssida">
+          <Stedsside sted={STED} prognose={VAT_SKOG} dato={I_DAG} iDag={I_DAG} region={REGIONER[0]!} varsom="fersk" modus="stormdag" profil={null} observasjoner={[]} />
         </Prove>
         <Prove navn="Kort i Helga">
           <Stedskort sted={STED} prognose={PROGNOSE} dato={DAGER[2]!} iDag={I_DAG} region={REGIONER[0]!} varsom="fersk" helg side />

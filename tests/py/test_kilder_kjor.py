@@ -139,7 +139,7 @@ def test_the_archive_has_every_place_and_only_approved_ones_are_ranked(normal, t
     ikke = [i for i in dag["steder"] if fakta[i]["status"] != "godkjent"]
     assert ikke and not any(any(dag["steder"][i]["rangert"]) for i in ikke)
     for i, p in les(normal[0] / "data", "prognose")["steder"].items():
-        for modus in ("blatur", "stormdag"):
+        for modus in ("blatur", "stormdag", "varfore"):
             assert dag["steder"][i][modus] == [d["modus"][modus] for d in p["dager"]]
     assert all(len(dag["steder"][ikke[0]][k]) == 9 for k in ("score", "sjanse", "losSno", "niva", "rangert", "sprik"))
     foer = fil.read_bytes()

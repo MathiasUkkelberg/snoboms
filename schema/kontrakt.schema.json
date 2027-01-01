@@ -1173,6 +1173,17 @@
       }
      ]
     },
+    "ventSkog": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Vent"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Rule 5 at the height of `Sted.skog`, for Stormdag: it can rain on the snow in the forest and snow higher up. Given for every place with enough forest for the mode, null = the rule doesn't apply there. Read `vent` and this only through ventFor()."
+    },
     "losSno": {
      "$ref": "#/definitions/Tall"
     },
@@ -1294,6 +1305,17 @@
         }
        ]
       },
+      "ventSkog": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Vent"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Rule 5 at the height of `Sted.skog`, for Stormdag: it can rain on the snow in the forest and snow higher up. Given for every place with enough forest for the mode, null = the rule doesn't apply there. Read `vent` and this only through ventFor()."
+      },
       "losSno": {
        "$ref": "#/definitions/Tall"
       },
@@ -1407,6 +1429,17 @@
          "type": "null"
         }
        ]
+      },
+      "ventSkog": {
+       "anyOf": [
+        {
+         "$ref": "#/definitions/Vent"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Rule 5 at the height of `Sted.skog`, for Stormdag: it can rain on the snow in the forest and snow higher up. Given for every place with enough forest for the mode, null = the rule doesn't apply there. Read `vent` and this only through ventFor()."
       },
       "losSno": {
        "$ref": "#/definitions/Tall"
@@ -1777,6 +1810,17 @@
        "type": "null"
       }
      ]
+    },
+    "vent": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/Vent"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "SAFETY rule 5, counted from the places' own `vent` and never worked out from the medians above: set when at least a quarter of the places have one, whichever it is. The most common one; on a tie regn-pa-sno, then nysno-og-vind, then mye-nysno."
     }
    },
    "required": [
@@ -1786,7 +1830,8 @@
     "vind",
     "temp",
     "regn",
-    "sprik"
+    "sprik",
+    "vent"
    ],
    "additionalProperties": false,
    "description": "Medians over the places in the area (every place that isn't avvist and has data; at least 3, else the area is left out)."
@@ -1841,7 +1886,7 @@
     "besteDag"
    ],
    "additionalProperties": false,
-   "description": "retning is judged on the chance before the pull towards normal, besteDag by the same rule as StedPrognose.besteDag. null = can't say."
+   "description": "retning is judged on the chance before the pull towards normal. besteDag: the same rule as StedPrognose.besteDag, but only among today and the six days after it, which are the days the section shows weather for. null = can't say."
   },
   "OmraderFil": {
    "type": "object",
@@ -2255,6 +2300,12 @@
         "items": {
          "$ref": "#/definitions/Tall"
         }
+       },
+       "varfore": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/Tall"
+        }
        }
       },
       "required": [
@@ -2472,6 +2523,55 @@
       "type",
       "dag",
       "varsom"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "ventFor": {
+   "$comment": "(dag: Pick<StedDagFelles, 'vent' | 'ventSkog'>, modus: Modus) => Vent | null",
+   "type": "object",
+   "properties": {
+    "namedArgs": {
+     "type": "object",
+     "properties": {
+      "dag": {
+       "type": "object",
+       "properties": {
+        "vent": {
+         "anyOf": [
+          {
+           "$ref": "#/definitions/Vent"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "ventSkog": {
+         "anyOf": [
+          {
+           "$ref": "#/definitions/Vent"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Rule 5 at the height of `Sted.skog`, for Stormdag: it can rain on the snow in the forest and snow higher up. Given for every place with enough forest for the mode, null = the rule doesn't apply there. Read `vent` and this only through ventFor()."
+        }
+       },
+       "required": [
+        "vent"
+       ],
+       "additionalProperties": false
+      },
+      "modus": {
+       "$ref": "#/definitions/Modus"
+      }
+     },
+     "required": [
+      "dag",
+      "modus"
      ],
      "additionalProperties": false
     }

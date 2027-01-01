@@ -119,15 +119,15 @@ export const FULLE = {
 export function omrade(region: number, navn: string, retning: Omrade['retning'], besteDag: string | null, dager: Partial<OmradeDag>[] = []): Omrade {
   return {
     region, navn, antall: 12, retning, besteDag,
-    dager: DAGER.map((dato, i) => ({ dato, sjanse: 50, nysno: [0, 2, 1, 4, 17, 9, 0, 0, 0][i]!, vind: 5, temp: -8, regn: false, sprik: 'enig' as const, ...dager[i] })),
+    dager: DAGER.map((dato, i) => ({ dato, sjanse: 50, nysno: [0, 2, 1, 4, 17, 9, 0, 0, 0][i]!, vind: 5, temp: -8, regn: false, sprik: 'enig' as const, vent: null, ...dager[i] })),
   };
 }
 
 export const OMRADER: Omrade[] = [
   omrade(9000, 'Eksempelfjella', 'bedre', DAGER[4]!),
-  omrade(9100, 'Blåsedalen', 'verre', DAGER[1]!, [{ vind: 7 }, { vind: 12 }, { temp: 2, regn: true }, { temp: 3, regn: true }, {}, { sprik: 'mye' }]),
+  omrade(9100, 'Blåsedalen', 'verre', DAGER[1]!, [{ vind: 7 }, { vind: 12 }, { temp: 2, regn: true, vent: 'regn-pa-sno' }, { temp: 3, regn: true, vent: 'regn-pa-sno' }, {}, { sprik: 'mye' }]),
   omrade(9001, 'Sverige', 'likt', null, [{ nysno: 0 }, { nysno: 0 }, { nysno: 0 }, { nysno: 1 }, { nysno: 0 }, { nysno: 0 }, { nysno: 0 }]),
-  omrade(9200, 'Hullheia', null, null, [{ nysno: null }, {}, { nysno: null, vind: null, temp: null }, { nysno: 22, vind: null }]),
+  omrade(9200, 'Hullheia', null, null, [{ nysno: null }, {}, { nysno: null, vind: null, temp: null }, { nysno: 22, vind: null, vent: 'nysno-og-vind' }, { vent: 'nysno-og-vind' }]),
 ];
 
 export const OBS: Observasjon[] = [

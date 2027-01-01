@@ -61,16 +61,8 @@ export function omradeFakta(o: Omrade, iDag: Dato): string[] {
   return ut;
 }
 
-/**
- * SAFETY rule 5 for one ski day, on the area's medians. Rule 5 looks at labels D and D+1: `nysno` is the 24 h AFTER 06 UTC on its
- * date, so both the entry before and the day's own count. `regn` already covers both labels. Unknown wind counts as strong.
- */
-export function omradeVentDag(o: Omrade, dato: Dato): Vent | null {
-  const dager = o.dager.filter((d) => { const n = dagerMellom(d.dato, dato); return n === 0 || n === 1; });
-  if (dager.some((d) => d.dato === dato && d.regn === true)) return 'regn-pa-sno';
-  if (dager.some((d) => d.nysno !== null && d.nysno >= 30)) return 'mye-nysno';
-  return dager.some((d) => d.nysno !== null && d.nysno >= 20 && (d.vind === null || d.vind > 10)) ? 'nysno-og-vind' : null;
-}
+/** SAFETY rule 5 for one ski day: the pipeline's count of the places' own answers. Never worked out here from the medians. */
+export const omradeVentDag = (o: Omrade, dato: Dato): Vent | null => o.dager.find((d) => d.dato === dato)?.vent ?? null;
 
 /** The first day in the horizon that rule 5 applies to. */
 export function omradeVent(o: Omrade, iDag: Dato): { vent: Vent; dato: Dato } | null {

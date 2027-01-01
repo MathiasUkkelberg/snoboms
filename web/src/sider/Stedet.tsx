@@ -1,6 +1,6 @@
 // The place page. The design's Stedsside draws the place; this gives it its files, and says what the front page says above
 // the numbers: old data (SAFETY rule 6) and what isn't proven.
-import { alder, ferskhet, trinn, type Dato, type Modus, type Sted, type StedPrognose } from '../contracts.ts';
+import { alder, ferskhet, trinn, ventFor, type Dato, type Modus, type Sted, type StedPrognose } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
 import { Melding } from '../stil/komponenter/Smatt.tsx';
 import { Fritekst } from '../stil/komponenter/Sprak.tsx';
@@ -42,7 +42,7 @@ export function Stedet({ data, lagret, na, valg: { sted, prognose, dato }, modus
   );
   // At level 3 and up, and with rule 5, nothing but the age of the data stands before the danger.
   const dag = prognose.dager.find((d) => d.dato === dato);
-  const alvor = dag !== undefined && (dag.vent !== null || (dag.fare.niva ?? 0) >= 3);
+  const alvor = dag !== undefined && (ventFor(dag, modus) !== null || (dag.fare.niva ?? 0) >= 3);
 
   return (
     <div class="stedet">

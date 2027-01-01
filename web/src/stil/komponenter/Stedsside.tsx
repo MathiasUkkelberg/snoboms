@@ -2,7 +2,7 @@
 // drive and parking, considerations, links, rule 10. The app owns the route, the back button and the focus.
 import { Fragment } from 'preact';
 import {
-  rangeringNa, type Dato, type Ferskhet, type Modus, type Observasjon, type Profil, type Sted, type StedPrognose, type Tid,
+  rangeringNa, ventFor, type Dato, type Ferskhet, type Modus, type Observasjon, type Profil, type Sted, type StedPrognose, type Tid,
 } from '../../contracts.ts';
 import { forModus } from '../../i18n/grunn.ts';
 import { dagerMellom, dagNavn, kjoretid, t, tall, tidspunkt } from '../../i18n/index.ts';
@@ -46,7 +46,7 @@ export function BesteDag({ sted, prognose, iDag, region, varsom, skjult = false,
         <SjanseTall sjanse={dag.sjanse} />
       </div>
       <Farefelt
-        fare={dag.fare} vent={dag.vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} dagNavn={navn}
+        fare={dag.fare} vent={ventFor(dag, 'pudder')} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)} dagNavn={navn}
         gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
       />
       {velg && <button type="button" class="knapp" onClick={() => velg(dato)}>{t('beste.vis', { dag: navn })}</button>}
@@ -150,7 +150,7 @@ export function Stedsside({
         <h3 class="bare-skjermleser">{t('fare.overskrift')}</h3>
         {!r.rangert && <p class="kort-ikke">{ikkeTekst(sted, dag, r, iDag)}</p>}
         <Farefelt
-          fare={dag.fare} vent={dag.vent} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
+          fare={dag.fare} vent={ventFor(dag, modus)} regionType={region?.type ?? null} dagerFrem={dagerMellom(iDag, dato)}
           gammeltFra={varsom === 'fersk' ? null : (region?.hentet ?? true)}
         />
         {sted.type === 'bratt' && r.rangert && <Skredproblem dag={varsomDag} />}
@@ -170,7 +170,7 @@ export function Stedsside({
             : r.rangert ? <SjanseTall sjanse={dag.sjanse} gammel={skjult ? (hentet ?? true) : null} />
             : null}
         </div>
-        {modus === 'pudder' && !r.rangert && dag.sjanse !== null && <p>{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
+        {modus === 'pudder' && !r.rangert && dag.sjanse !== null && <p class="sjanse-inne">{t('kort.sjanseInne', { n: dag.sjanse })}</p>}
         {ned && <p class="liten">{ned}</p>}
         {grunner.length > 0 ? <Grunner grunner={grunner} dato={dato} /> : <p>{t('kort.ingenGrunner')}</p>}
       </section>

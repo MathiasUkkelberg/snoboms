@@ -40,7 +40,7 @@ export const lesFil = <T>(sti: string): T => JSON.parse(readFileSync(`${FIXTURER
 
 export interface OmradeData {
   region: number; navn: string; antall: number; retning: string | null; besteDag: string | null;
-  dager: { dato: string; sjanse: number | null; nysno: number | null; vind: number | null; temp: number | null; regn: boolean | null; sprik: string | null }[];
+  dager: { dato: string; sjanse: number | null; nysno: number | null; vind: number | null; temp: number | null; regn: boolean | null; sprik: string | null; vent: string | null }[];
 }
 export interface ProfilData { id: string; kjort: string; dager: { dato: string; prognose: boolean; lag: { type: string; cm: number }[] | null; spenn: number[] | null }[] }
 /** A data set with the files of Phase 2b beside it: the areas and the snow profiles. A set without them serves them empty. */
