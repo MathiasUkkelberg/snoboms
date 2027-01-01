@@ -135,15 +135,24 @@ for (const sprak of SPRAK) {
   });
 }
 
+// Full, nearly empty (what readers see the first weeks) and empty, whose dashed boxes are drawn only there.
 for (const tema of ['light', 'dark'] as const) {
-  test(`no serious accessibility problems on the page, ${tema}`, async ({ page, vakt }) => {
-    await page.emulateMedia({ colorScheme: tema });
-    await aapne(page, vakt, full(les('normal')), 'nb');
-    await aapneAlt(page);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);
-  });
+  for (const sprak of SPRAK) {
+    test(`no serious accessibility problems on the page, ${tema}, ${sprak}`, async ({ page, vakt }) => {
+      await page.emulateMedia({ colorScheme: tema });
+      const sett = { full: full(les('normal')), 'nearly empty': les('normal'), empty: tom(les('normal')) };
+      const s = await aapne(page, vakt, sett.full, sprak);
+      for (const [navn, data] of Object.entries(sett)) {
+        s.data = data;
+        await page.reload();
+        await expect(page.locator('.tekstside .tv')).toBeVisible();
+        await aapneAlt(page);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`), navn).toEqual([]);
+      }
+    });
+  }
 }
 
 test('both links open it, and back returns to the front page', async ({ page, vakt }) => {
