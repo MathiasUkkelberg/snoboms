@@ -132,7 +132,7 @@
 /* ── Mode and filters: one row of words, the chosen one inked in ── */
 .valgrad { display: flex; flex-wrap: wrap; gap: 2px; }
 .valgrad button {
-  flex: 1 0 auto; min-height: 2.75rem; padding: 0.25rem 0.75rem; font: inherit; font-weight: 800; font-stretch: 87%;
+  flex: 1 0 auto; max-width: 100%; min-height: 2.75rem; padding: 0.25rem 0.75rem; font: inherit; font-weight: 800; font-stretch: 87%;
   background: var(--bunn); color: var(--blekk); border: 0; border-bottom: 3px solid var(--strek); cursor: pointer;
 }
 .valgrad button[aria-pressed='true'] { background: var(--handling); color: var(--handling-blekk); border-bottom-color: var(--blekk); }
