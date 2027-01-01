@@ -1,10 +1,11 @@
 // Gate check:bestedag (spec phase-2 §6, "the pull towards normal"). On the offline run's real output: the best day of every
 // published place and every area, and the areas' direction, worked out again from the scores and params.json with no code from
 // pipeline/. The shown chance drifts towards normal with lead time, so a rule read from it would point at day 8 for every bad
-// place. An area's best day is one of today and the six after it, and its rule 5 sentence is counted from its own places'
+// place. The season term (spec phase-3 §3) is worked out here too, per place and per ski day, before any area median, and
+// normal is the same term on `normal`. An area's best day is one of today and the six after it, and its rule 5 sentence is counted from its own places'
 // `vent` (contracts.ts, OmradeDag): those of the places not published come from the run where all are (lag-utdata.mjs).
-// `--data <dir>`, `--arkiv <file>` and `--alle <dir>` check other output; `--vist` judges by the shown chance instead (proves it
-// fails).
+// `--data <dir>`, `--arkiv <file>`, `--alle <dir>` and `--params <file>` check other output; `--vist` judges by the shown chance
+// instead (proves it fails).
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const alle = JSON.parse(readFileSync(join(valg('--alle', '.check/alle'), 'progno
 const omrader = les('omrader.json').omrader;
 const varsom = les('varsom.json').regioner;
 const arkiv = JSON.parse(readFileSync(valg('--arkiv', `.check/arkiv/${prognose.dager[0].slice(0, 4)}/${prognose.dager[0]}.json`), 'utf8'));
-const modell = JSON.parse(readFileSync(join(rot, 'pipeline/modell/params.json'), 'utf8'));
+const modell = JSON.parse(readFileSync(valg('--params', 'pipeline/modell/params.json'), 'utf8'));
 const steder = new Map(les('steder.json').map((s) => [s.id, s]));
 const terreng = new Map(JSON.parse(readFileSync(join(rot, 'tests/fixtures/pipeline/steder-terreng.json'), 'utf8')).map((s) => [s.id, s]));
 
@@ -28,17 +29,33 @@ const ENDRING = 8;                 // points for "bedre" and "verre"
 const VIST = 7;                    // days the area section shows weather for: today and the six after it
 const VENT = ['regn-pa-sno', 'nysno-og-vind', 'mye-nysno'];        // on a tie, the first
 const { x, y } = modell.kal;
+const { m: sM, k: sK, d: sD } = modell.sesong;
 const { w_dag, w_sprik } = modell.antatt;
 
-/** Score → raw chance in points: straight lines between the calibration's points, at most 95. */
-function raa(score) {
-  if (score === null) return null;
-  if (score <= x[0]) return 100 * y[0];
+/** Days since 1 November, kept within 30–212. September and October belong to the winter that is coming. */
+function sesongdag(dato) {
+  const aar = Number(dato.slice(0, 4)), maned = Number(dato.slice(5, 7));
+  const dag = (Date.parse(`${dato}T00:00:00Z`) - Date.UTC(maned < 9 ? aar - 1 : aar, 10, 1)) / 86_400_000;
+  return Math.min(212, Math.max(30, dag));
+}
+/** A chance 0–1 → the chance at that time of the winter, never above 0.95. */
+function sesong(p, dato) {
+  const q = Math.min(0.98, Math.max(0.02, p));
+  return Math.min(0.95, 1 / (1 + Math.exp(-(sM + sK * Math.log(q / (1 - q)) + (sD * (sesongdag(dato) - 100)) / 50))));
+}
+/** What is normal on a date, in points. */
+const normal = (dato) => 100 * sesong(modell.normal, dato);
+
+/** Score → chance 0–0.95 before the season term: straight lines between the calibration's points. */
+function kalibrert(score) {
+  if (score <= x[0]) return y[0];
   let i = 1;
   while (i < x.length - 1 && x[i] < score) i++;
   const del = x[i] === x[i - 1] ? 1 : Math.min(1, (score - x[i - 1]) / (x[i] - x[i - 1]));
-  return 100 * Math.min(0.95, y[i - 1] + del * (y[i] - y[i - 1]));
+  return Math.min(0.95, y[i - 1] + del * (y[i] - y[i - 1]));
 }
+/** Score → raw chance in points on a ski day. */
+const raa = (score, dato) => (score === null ? null : 100 * sesong(kalibrert(score), dato));
 const median = (liste) => {
   const s = [...liste].sort((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
@@ -54,7 +71,7 @@ function beste(verdier, kan, sprik, margin) {
   let best = null;
   med.forEach((v, i) => {
     if (v === null || v - m < margin) return;
-    const verdi = vekt(i, sprik[i]) * (v - Math.min(m, 100 * modell.normal));
+    const verdi = vekt(i, sprik[i]) * (v - Math.min(m, normal(prognose.dager[i])));
     if (best === null || verdi > best.verdi + 1e-6) best = { i, verdi };
   });
   return best?.i ?? null;
@@ -66,7 +83,9 @@ const godtatt = (verdier, kan, sprik) => [SKILLER - 0.06, SKILLER + 0.06].map((m
 });
 
 const feil = [];
-let testet = 0;
+let testet = 1;
+// The dates above are the forecast's, so the archive file must be about the same days.
+if (String(arkiv.dager) !== String(prognose.dager)) feil.push('the archive file and prognose.json have different days');
 const telling = { medDag: 0, utenDag: 0 };
 const KAN = (niva, status) => status !== 'mangler' && (niva ?? 0) < 4;
 const fakta = JSON.parse(readFileSync(join(rot, 'tests/fixtures/pipeline/steder.json'), 'utf8'));
@@ -81,11 +100,12 @@ for (const [id, p] of Object.entries(prognose.steder)) {
   testet++;
   const rad = arkiv.steder[id];
   if (!rad) { feil.push(`${id}: not in the archive`); continue; }
-  const verdier = rad.score.map((s, i) => (rad.sjanse[i] === null ? null : raa(s)));
+  const verdier = rad.score.map((s, i) => (rad.sjanse[i] === null ? null : raa(s, prognose.dager[i])));
   // The shown chance must follow from the raw one, or this gate reads the scores wrongly.
   verdier.forEach((v, i) => {
     if (v === null) return;
-    const ventet = Math.max(0, Math.min(95, 100 * modell.normal + vekt(i, rad.sprik[i]) * (v - 100 * modell.normal)));
+    const vanlig = normal(prognose.dager[i]);
+    const ventet = Math.max(0, Math.min(95, vanlig + vekt(i, rad.sprik[i]) * (v - vanlig)));
     if (Math.abs(ventet - rad.sjanse[i]) > 1) feil.push(`${id} day ${i}: shown ${rad.sjanse[i]}, but the score gives ${ventet.toFixed(1)}`);
   });
   const kan = p.dager.map((d) => KAN(d.fare.niva, d.fare.status) && !stengt(id, d.dato));
@@ -123,7 +143,7 @@ for (const o of omrader) {
     const v = g.map((rad) => f(rad, i)).filter((n) => n !== null);
     return v.length >= 3 ? median(v) : null;
   });
-  const verdier = perDag((rad, i) => (rad.sjanse[i] === null ? null : raa(rad.score[i])));
+  const verdier = perDag((rad, i) => (rad.sjanse[i] === null ? null : raa(rad.score[i], prognose.dager[i])));
   const sprik = prognose.dager.map((_, i) => {
     const med = g.filter((rad) => rad.sjanse[i] !== null);
     const k = med.map((rad) => ['enig', 'litt', 'mye'].indexOf(rad.sprik[i])).filter((n) => n >= 0);
