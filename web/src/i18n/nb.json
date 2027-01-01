@@ -300,6 +300,7 @@
   "kart.tegn.urangert": "Tom og stiplet: ikke rangert",
   "kart.merke.ikke": "Ikke {dag}",
   "kart.merke.gammelt": "Gammelt varsel",
+  "kart.merke.stripe": "Skredfare i områdene på kartet",
   "kart.sted.rangert": "{navn}, {type}, {sjanse} % sjanse for bra føre",
   "kart.sted.urangert": "{navn}, {type}, ikke rangert",
   "kart.lag": "Kartlag",

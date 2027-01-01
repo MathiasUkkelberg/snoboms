@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { Fare } from '../contracts.ts';
 import { dempet, hullfarge, SKYGGE, SNO_DEKK, snofarge, SNOGRENSER, type Tema } from './skala.ts';
-import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Stedsymbol, trinnTekst } from './komponenter/Kartdeler.tsx';
+import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, Stedsymbol, trinnTekst } from './komponenter/Kartdeler.tsx';
 import { Rutepanel, type RutepanelProps } from './komponenter/Rutepanel.tsx';
 import { DAGER, I_DAG, SVERIGE, uten, varslet } from './eksempler.ts';
 import { Del, Prove } from './stilark.tsx';
@@ -70,6 +70,28 @@ const MERKER: [string, Fare, boolean?][] = [
   ['Sverige', SVERIGE], ['mangler', uten('mangler')], ['gammelt', varslet(2), true],
 ];
 
+const OMRADER: [number, string][] = [
+  [3018, 'Helgeland'], [3019, 'Nord-Trøndelag'], [3020, 'Sør-Trøndelag'], [3021, 'Ytre Nordmøre'], [3022, 'Trollheimen'],
+  [3023, 'Romsdal'], [3024, 'Sunnmøre'], [3025, 'Nord-Gudbrandsdalen'], [3028, 'Jotunheimen'], [3043, 'Hedmark'], [9001, 'Sverige'],
+];
+/** All eleven regions on the map with made-up statuses, in a frame as wide and tall as the map on a phone. */
+function Stripeprove({ navn, farer, gammel = false, dato = I_DAG }: { navn: string; farer: Fare[]; gammel?: boolean; dato?: string }) {
+  const merker = OMRADER.map(([region, omrade], i) => ({
+    region, navn: omrade, fare: region === 9001 ? SVERIGE : farer[i % farer.length]!,
+  }));
+  return (
+    <Prove navn={navn}>
+      <div class="stripe-ramme" style={{ position: 'relative', height: '60vh', minHeight: '20rem', background: 'var(--bunn-2)' }}>
+        <div class="kart-stripe" style={{ position: 'absolute', top: '0.25rem', left: '0.25rem', right: '3.75rem' }}>
+          <Regionstripe merker={merker} dato={dato} iDag={I_DAG} gammel={gammel} />
+        </div>
+      </div>
+    </Prove>
+  );
+}
+const TRE = [varslet(1), varslet(2), uten('ikke-vurdert')];
+const FEM = [varslet(4), varslet(3), varslet(2), varslet(2, 'tendens'), uten('mangler'), uten('ikke-vurdert')];
+
 export function Kartdeler({ tema }: { tema: Tema }) {
   return (
     <>
@@ -95,6 +117,14 @@ export function Kartdeler({ tema }: { tema: Tema }) {
         <Prove navn="med navn, zoomet inn"><Regionmerke region={1} navn="Nord-Gudbrandsdalen" fare={varslet(3)} dato={I_DAG} iDag={I_DAG} visNavn /></Prove>
       </Del>
 
+      <Del id="stripe" navn="Regionstripa">
+        <Stripeprove navn="tre statuser" farer={TRE} />
+        <Stripeprove navn="tre statuser, gammelt varsel" farer={TRE} gammel />
+        <Stripeprove navn="mange statuser" farer={FEM} />
+        <Stripeprove navn="mange statuser, gammelt varsel" farer={FEM} gammel />
+        <Stripeprove navn="tre statuser med lange merker, gammelt" farer={[varslet(2, 'tendens'), varslet(3, 'tendens'), uten('ikke-vurdert')]} dato={DAGER[2]!} gammel />
+      </Del>
+
       <Del id="symbol" navn="Stedsymboler">
         {(['tur', 'heis', 'bratt'] as const).map((type) => (
           <Prove key={type} navn={`${type}: fem trinn, ikke rangert, valgt`}>
@@ -112,6 +142,8 @@ export function Kartdeler({ tema }: { tema: Tema }) {
           villrein: true, sted: { navn: 'Eksempeltinden', km: 2.3, velg: () => {} },
           obs: { km: 1.4, obs: { fore: 4, tid: '2026-12-30T12:00:00Z', lenke: 'https://www.regobs.no/' } },
         })}
+        {panel('faregrad 2 og villrein', { villrein: true, sted: { navn: 'Eksempeltinden', km: 2.3, velg: () => {} } })}
+        {panel('regel 5, villrein og gammelt varsel', { sjanseByte: 128 | 72, villrein: true, gammeltFra: '2026-12-29T15:00:00Z' })}
         {panel('faregrad 3 og regel 5', { fare: varslet(3), sjanseByte: 128 | 82, grunnByte: 0x52 })}
         {panel('faregrad 4: ikke noe tall', { fare: varslet(4), sjanseByte: 128 | 90 })}
         {panel('tendens 4, lørdag', { fare: varslet(4, 'tendens'), dato: DAGER[2]! })}

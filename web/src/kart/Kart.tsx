@@ -16,7 +16,7 @@ import {
 import { hentetTid, type Rad } from '../app/utvalg.ts';
 import { webLenke, type Data } from '../app/data.ts';
 import { dagNavn, t } from '../i18n/index.ts';
-import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Stedsymbol, type Kartlag } from '../stil/komponenter/Kartdeler.tsx';
+import { Karttegn, Kartmelding, Lagvelger, Regionmerke, Regionstripe, Stedsymbol, type Kartlag } from '../stil/komponenter/Kartdeler.tsx';
 import { Rutepanel } from '../stil/komponenter/Rutepanel.tsx';
 import { KARTBUNN, SKYGGE, type Tema } from '../stil/skala.ts';
 import {
@@ -114,6 +114,14 @@ function naermest<T extends { lon: number; lat: number }>(liste: T[], lon: numbe
     if (d <= maks && (!best || d < best.km)) best = { km: d, ting };
   }
   return best;
+}
+
+/** The height kept free for the strip along the top: 25 % of the map, 35 % with more than three statuses (spec §4). */
+function stripeReserve(hoyde: number, farer: Fare[]): number {
+  // One key per group in Regionstripe: a level, a tendency of a level, "Ikke vurdert" (with Sweden), "not fetched".
+  const grupper = new Set(farer.map((f) => (f.status === 'varslet' || f.status === 'tendens' ? `${f.status}-${f.niva}`
+    : f.status === 'ikke-vurdert' || f.status === 'utenfor-norge' ? 'ikke-vurdert' : 'mangler')));
+  return hoyde * (grupper.size > 3 ? 0.35 : 0.25);
 }
 
 export default function Kart(p: KartProps) {
@@ -231,6 +239,9 @@ export default function Kart(p: KartProps) {
     setWorkerUrl(new URL(arbeider, location.href).href);
     const valgt = p.rader.find((r) => r.sted.id === p.valgt)?.sted;
     const lons = p.rader.map((r) => r.sted.lon), lats = p.rader.map((r) => r.sted.lat);
+    // No symbol may start under the strip: its reserve, and half a symbol, on top of the opening view.
+    const farer = [SVERIGE, ...p.data.varsom.regioner.map((r) => r.id)].map((r) => fareFor(p.data.varsom, r, p.dato) ?? UKJENT);
+    const padding = { top: Math.round(stripeReserve(flate.current.clientHeight, farer)) + 22, right: 32, bottom: 32, left: 32 };
     let m: Kartmotor;
     try {
       m = new Kartmotor({
@@ -243,8 +254,8 @@ export default function Kart(p: KartProps) {
         ...(utsnitt.current ?? (valgt ? { center: [valgt.lon, valgt.lat] as [number, number], zoom: 9 }
           : p.rader.length > 1 ? {
             bounds: [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]] as [[number, number], [number, number]],
-            fitBoundsOptions: { padding: 32 },
-          } : { bounds: SKYGGE_RAMME })),
+            fitBoundsOptions: { padding },
+          } : { bounds: SKYGGE_RAMME, fitBoundsOptions: { padding } })),
       });
     } catch {
       settWebgl(false);
@@ -383,13 +394,6 @@ export default function Kart(p: KartProps) {
     }
   }
 
-  const merke = (r: Region, fare: Fare, iStripe: boolean) => (
-    <Regionmerke
-      region={r.id} navn={r.navn} fare={fare} dato={p.dato} iDag={p.iDag} visNavn={iStripe} gammel={varsomFersk !== 'fersk'}
-      {...(iStripe ? { velg: () => kart?.easeTo({ center: r.punkt }) } : {})}
-    />
-  );
-
   return (
     <div class="kart" data-snolag={visSno ? p.dato : 'av'}>
       {nivaa !== 'fersk' && <Kartmelding slag={nivaa} hentet={hentet} />}
@@ -397,7 +401,12 @@ export default function Kart(p: KartProps) {
       {lag.bratthet && merker.sverige && <p class="kart-melding" role="status">{t('kart.lag.bratthetNorge')}</p>}
       <div class="kart-ramme">
         <div class="kart-flate" ref={flate} />
-        <div class="kart-stripe">{merker.stripe.map(({ r, fare }) => <Fragment key={r.id}>{merke(r, fare, true)}</Fragment>)}</div>
+        <div class="kart-stripe">
+          <Regionstripe
+            merker={merker.stripe.map(({ r, fare }) => ({ region: r.id, navn: r.navn, fare }))}
+            dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'}
+          />
+        </div>
       </div>
       {kart && (
         <Fragment key={tema}>
@@ -418,7 +427,9 @@ export default function Kart(p: KartProps) {
             );
           })}
           {merker.kart.map(({ r, fare }) => (
-            <Merke key={`r${r.id}`} kart={kart} lon={r.punkt[0]} lat={r.punkt[1]} lag={6}>{merke(r, fare, false)}</Merke>
+            <Merke key={`r${r.id}`} kart={kart} lon={r.punkt[0]} lat={r.punkt[1]} lag={6}>
+              <Regionmerke region={r.id} navn={r.navn} fare={fare} dato={p.dato} iDag={p.iDag} gammel={varsomFersk !== 'fersk'} />
+            </Merke>
           ))}
         </Fragment>
       )}
@@ -442,7 +453,7 @@ function plasser(kart: Kartmotor | null, fil: Regionfil | null, medCeller: Set<n
   if (!kart || !fil) return ut;
   const grenser = kart.getBounds(), boks = kart.getContainer();
   const steder = p.rader.map((r) => kart.project([r.sted.lon, r.sted.lat]));
-  const tatt: { x: number; y: number; w: number }[] = [];
+  const alle: (Merket & { iSyne: boolean })[] = [];
   const kjente = new Set<number>();
   for (const { properties: r } of fil.features) {
     kjente.add(r.id);
@@ -451,22 +462,28 @@ function plasser(kart: Kartmotor | null, fil: Regionfil | null, medCeller: Set<n
     const brukt = r.id === SVERIGE || p.data.varsom.regioner.some((x) => x.id === r.id);
     if (!medCeller.has(r.id) && !(iSyne && brukt)) continue;
     if (r.id === SVERIGE) ut.sverige = true;
-    const fare = fareFor(p.data.varsom, r.id, p.dato) ?? UKJENT;
-    const w = fare.niva === null || fare.niva >= 4 || fare.status === 'tendens' || gammel ? 136 : 48;
-    const { x, y } = kart.project(r.punkt);
-    const plass = iSyne && x - w / 2 > 2 && x + w / 2 < boks.clientWidth - 2 && y > 84 && y < boks.clientHeight - 60
-      && !(x + w / 2 > boks.clientWidth - 56 && y < 140)
-      && !tatt.some((q) => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < 48)
-      && !steder.some((q) => Math.abs(q.x - x) < w / 2 + 14 && Math.abs(q.y - y) < 38);
-    if (plass) tatt.push({ x, y, w });
-    ut[plass ? 'kart' : 'stripe'].push({ r, fare });
+    alle.push({ r, fare: fareFor(p.data.varsom, r.id, p.dato) ?? UKJENT, iSyne });
   }
   // A region in the cells that has no outline still gets its badge.
   for (const id of medCeller) {
     if (kjente.has(id)) continue;
     const navn = p.data.varsom.regioner.find((r) => r.id === id)?.navn ?? String(id);
     const midten = kart.getCenter();
-    ut.stripe.push({ r: { id, navn, punkt: [midten.lng, midten.lat] }, fare: fareFor(p.data.varsom, id, p.dato) ?? UKJENT });
+    alle.push({ r: { id, navn, punkt: [midten.lng, midten.lat] }, fare: fareFor(p.data.varsom, id, p.dato) ?? UKJENT, iSyne: false });
+  }
+  // The strip's share is known only when all statuses in view are: no badge on the map reaches into it.
+  const topp = stripeReserve(boks.clientHeight, alle.map((m) => m.fare));
+  const tatt: { x: number; y: number; w: number }[] = [];
+  for (const { r, fare, iSyne } of alle) {
+    const w = fare.niva === null || fare.niva >= 4 || fare.status === 'tendens' || gammel ? 136 : 48;
+    const { x, y } = kart.project(r.punkt);
+    // Half a badge: up to three lines and a dashed border.
+    const plass = iSyne && x - w / 2 > 2 && x + w / 2 < boks.clientWidth - 2 && y > topp + 30 && y < boks.clientHeight - 60
+      && !(x + w / 2 > boks.clientWidth - 56 && y < 140)
+      && !tatt.some((q) => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < 48)
+      && !steder.some((q) => Math.abs(q.x - x) < w / 2 + 14 && Math.abs(q.y - y) < 38);
+    if (plass) tatt.push({ x, y, w });
+    ut[plass ? 'kart' : 'stripe'].push({ r, fare });
   }
   return ut;
 }

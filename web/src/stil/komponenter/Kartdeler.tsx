@@ -42,6 +42,68 @@ export function Regionmerke({ region, navn, fare, dato, iDag, visNavn = false, g
     : <div role="img" {...felles}>{innhold}</div>;
 }
 
+export interface Stripemerke { region: number; navn: string; fare: Fare }
+
+/** One group per status and level. Highest level first, a published level before a tendency, then "could not be fetched". */
+function gruppe(fare: Fare): { nokkel: string; rang: number } {
+  if (fare.status === 'varslet' || fare.status === 'tendens') {
+    return { nokkel: `${fare.status}-${fare.niva}`, rang: fare.niva * 10 + (fare.status === 'varslet' ? 1 : 0) };
+  }
+  // Sweden stands with "Ikke vurdert"; an unknown status counts as "could not be fetched", as in Rute.
+  if (fare.status === 'ikke-vurdert' || fare.status === 'utenfor-norge') return { nokkel: 'ikke-vurdert', rang: 0 };
+  return { nokkel: 'mangler', rang: 5 };
+}
+
+/** The badges along the top of the map: one per status with the region names in it (spec §4). Touches go through. */
+export function Regionstripe({ merker, dato, iDag, gammel = false }: {
+  merker: Stripemerke[]; dato: Dato; iDag: Dato; gammel?: boolean;
+}) {
+  if (merker.length === 0) return null;
+  const grupper = new Map<string, { rang: number; i: Stripemerke[] }>();
+  for (const m of merker) {
+    const { nokkel, rang } = gruppe(m.fare);
+    const g = grupper.get(nokkel) ?? { rang, i: [] };
+    g.i.push(m);
+    grupper.set(nokkel, g);
+  }
+  return (
+    <ul class="fm-grupper" aria-label={t('kart.merke.stripe')}>
+      {gammel && <li class="fm-gruppe fm-gruppe-gammel"><strong>{t('kart.merke.gammelt')}</strong></li>}{' '}
+      {[...grupper].sort(([, a], [, b]) => b.rang - a.rang).map(([nokkel, { i }]) => {
+        const fare = i[0]!.fare;
+        const niva = fare.status === 'varslet' || fare.status === 'tendens' ? fare.niva : null;
+        const etiketter = [
+          fare.status === 'tendens' ? t('fare.tendens', { n: fare.niva }) : null,
+          niva !== null && niva >= 4 ? t('kart.merke.ikke', { dag: dagNavn(dato, iDag) }) : null,
+          niva === null ? t(nokkel === 'mangler' ? 'fare.mangler' : 'fare.ikkeVurdert') : null,
+        ].filter((x) => x !== null).join(' · ');
+        const navn = i.map((m, nr) => (
+          <Fragment key={m.region}>
+            <span
+              class="fm-navn" data-region={m.region} data-fare={m.fare.status}
+              data-niva={m.fare.status === 'varslet' || m.fare.status === 'tendens' ? m.fare.niva : undefined}
+            >{m.navn}</span>
+            {m.fare.status === 'utenfor-norge' && <span class="bare-skjermleser">{` (${t('fare.sverige')})`}</span>}
+            {nr < i.length - 1 ? ',' : ''}
+          </Fragment>
+        ));
+        return (
+          <Fragment key={nokkel}>
+            <li class="faremerke fm-gruppe" data-gruppe={nokkel}>
+              <Rute fare={fare} />
+              <span class="fm-gruppe-tekst">
+                {niva !== null && <span class="bare-skjermleser">{`${tittel(fare)}: `}</span>}
+                {etiketter && <><strong>{`${etiketter}:`}</strong>{' '}</>}
+                {navn.map((n, nr) => <Fragment key={n.key}>{nr > 0 && ' '}{n}</Fragment>)}
+              </span>
+            </li>{' '}
+          </Fragment>
+        );
+      })}
+    </ul>
+  );
+}
+
 const FORM: Record<StedType, string> = {
   tur: 'M14 3 26 24H2Z',
   heis: 'M14 3a11 11 0 1 1 0 22a11 11 0 1 1 0-22Z',

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { h, render, type VNode } from 'preact';
 import { expect, test } from 'vitest';
-import { Karttegn, Regionmerke, Stedsymbol } from './komponenter/Kartdeler.tsx';
+import { Karttegn, Regionmerke, Regionstripe, Stedsymbol } from './komponenter/Kartdeler.tsx';
 import { Rutepanel, type RutepanelProps } from './komponenter/Rutepanel.tsx';
 import { svarNokkel } from './komponenter/Svar.tsx';
 import { DAGER, I_DAG, SVERIGE, uten, varslet } from './eksempler.ts';
@@ -120,6 +120,23 @@ test('tap panel: no number and no reasons where there is no colour', () => {
   expect(panel({ fare: null }).textContent).toContain('Varselet kunne ikke hentes');
   expect(panel({ sjanseByte: 128 | 127 }).textContent).toContain('vent på skredvarselet');
   expect(panel({ fare: varslet(3), dato: DAGER[2]! }).querySelector('.farefelt-alvor')).not.toBeNull();
+});
+
+test('grouped badges: one per status, highest first, every region named once with its own status', () => {
+  const merker = [varslet(2), varslet(2, 'tendens'), uten('ikke-vurdert'), SVERIGE, varslet(4), uten('mangler'), varslet(2)]
+    .map((fare, i) => ({ region: i + 1, navn: `R${i + 1}`, fare }));
+  const e = tegn(h(Regionstripe, { merker, dato: I_DAG, iDag: I_DAG, gammel: true }));
+  expect([...e.querySelectorAll('[data-gruppe]')].map((g) => g.getAttribute('data-gruppe')))
+    .toEqual(['varslet-4', 'varslet-2', 'tendens-2', 'mangler', 'ikke-vurdert']);
+  expect([...e.querySelectorAll('[data-region]')].map((n) => [n.textContent, n.getAttribute('data-fare'), n.getAttribute('data-niva')]))
+    .toEqual([
+      ['R5', 'varslet', '4'], ['R1', 'varslet', '2'], ['R7', 'varslet', '2'], ['R2', 'tendens', '2'], ['R6', 'mangler', null],
+      ['R3', 'ikke-vurdert', null], ['R4', 'utenfor-norge', null],
+    ]);
+  expect(e.textContent!.match(/Gammelt varsel/g)).toHaveLength(1);
+  expect(e.textContent).toContain('Ikke i dag:');
+  expect(e.querySelector('button, a')).toBeNull();
+  for (const g of e.querySelectorAll('[data-gruppe="ikke-vurdert"], [data-gruppe="mangler"]')) expect(g.querySelector('[class*="fm-niva"]')).toBeNull();
 });
 
 test('badges and symbols: official colours only for a level, snow colours only when ranked', () => {
