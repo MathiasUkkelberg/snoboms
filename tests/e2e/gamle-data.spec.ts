@@ -12,6 +12,8 @@ const NA = '2026-12-31T12:00:00Z';
 const NA_NORMAL = '2026-12-31T16:00:00Z';
 // A pixel has a hue when its channels differ by more than FARGE. A drawing of snow has MYE such pixels, a grey one at most LITE.
 const [FARGE, MYE, LITE] = [24, 500, 20];
+/** What stands where a level was, once the data are too old. Written out here: it is the safety line itself. */
+const GAMMELT_VARSEL = 'Gammelt varsel, les ferskt på varsom.no';
 /** The page's own notice. The map, beside the list on a wide screen, has one of its own. */
 const melding = (page: Page) => page.locator('.melding:not(.kart .melding)');
 
@@ -28,7 +30,11 @@ async function sjekkSideAlder(page: Page, d: Datasett, na: Date, id: string): Pr
   const fare = d.prognose.steder[id]!.dager.find((x) => x.dato === d.prognose.dager[0])!.fare;
   const niva = ['varslet', 'tendens'].includes(fare.status);
   const hentet = d.varsom.regioner.find((r) => r.id === sted.varsomRegion)?.hentet;
-  expect(les_.fareTekst.includes('Kan være utdatert.'), `${id}: the badge on the page`).toBe(varsom !== 'fersk' && (!!hentet || niva));
+  // Past 30 h a level or tendency is replaced, not just marked.
+  const foreldet = varsom === 'skjul' && niva;
+  expect(les_.fareStatus === 'foreldet', `${id}: the old level replaced on the page`).toBe(foreldet);
+  if (foreldet) expect(les_.tittel, id).toBe(GAMMELT_VARSEL);
+  expect(les_.fareTekst.includes('Kan være utdatert.'), `${id}: the badge on the page`).toBe(!foreldet && varsom !== 'fersk' && (!!hentet || niva));
   if (samlet === 'skjul') {
     for (const tall of await side.locator('.sjanse').allInnerTexts()) expect(tall).toContain('Gammelt tall');
     await expect(side.locator('article.side')).toHaveClass(/er-gammel/);
@@ -74,17 +80,21 @@ async function sjekkAlder(page: Page, d: Datasett, na: Date): Promise<void> {
     for (const t of tall) expect(t).toContain('Gammelt tall');
   }
   // A warning that was fetched too long ago says so where its level stands: with the time when there is one. Without a
-  // time only a shown level can be out of date, and the line says that the time is unknown.
+  // time only a shown level can be out of date, and the line says that the time is unknown. Past 30 h the level or
+  // tendency isn't shown at all, and the badge says to read a fresh warning.
   const hentet = (id: string) => d.varsom.regioner.find((r) => r.id === d.steder.find((s) => s.id === id)!.varsomRegion)?.hentet;
   const niva = (id: string) => ['varslet', 'tendens'].includes(d.prognose.steder[id]!.dager.find((x) => x.dato === dato)!.fare.status);
-  const medTid = turer.filter((k) => hentet(k.id));
-  const utenTid = turer.filter((k) => !hentet(k.id) && niva(k.id));
+  const foreldet = turer.filter((k) => varsom === 'skjul' && niva(k.id));
+  expect(turer.filter((k) => k.fareStatus === 'foreldet').map((k) => k.id), 'old levels replaced').toEqual(foreldet.map((k) => k.id));
+  for (const k of foreldet) expect(k.tittel, k.id).toBe(GAMMELT_VARSEL);
+  const medTid = turer.filter((k) => hentet(k.id) && !foreldet.includes(k));
+  const utenTid = turer.filter((k) => !hentet(k.id) && niva(k.id) && !foreldet.includes(k));
   const utdatert = turer.filter((k) => k.fareTekst.includes('Kan være utdatert.')).map((k) => k.id);
   const ukjent = turer.filter((k) => k.fareTekst.includes('Vet ikke når dette ble hentet. Kan være utdatert.')).map((k) => k.id);
   expect(utdatert, 'badges that say the warning may be out of date')
     .toEqual(varsom === 'fersk' ? [] : turer.filter((k) => medTid.includes(k) || utenTid.includes(k)).map((k) => k.id));
   expect(ukjent, 'badges that say the fetch time is unknown').toEqual(varsom === 'fersk' ? [] : utenTid.map((k) => k.id));
-  if (varsom !== 'fersk') expect(utdatert.length, 'an old warning with no badge saying so').toBeGreaterThan(0);
+  if (varsom !== 'fersk') expect(utdatert.length + foreldet.length, 'an old warning with no badge saying so').toBeGreaterThan(0);
 }
 
 for (const navn of ['meta-11t', 'meta-13t', 'meta-29t', 'meta-31t', 'meta-bare-varsom-11t', 'meta-bare-varsom-13t',
@@ -209,7 +219,8 @@ const nivaPaSiden = (page: Page): Promise<string[]> => page.evaluate(() => {
   boks.remove();
   if (farger.includes('rgba(0, 0, 0, 0)')) return ['the scale colours are not defined: this check sees nothing'];
   const graa = (e: Element | null): boolean => e !== null && (getComputedStyle(e).filter.includes('grayscale(1)') || graa(e.parentElement));
-  return [...document.querySelectorAll<HTMLElement>('.farefelt')].filter((felt) => felt.getClientRects().length > 0).flatMap((felt) => {
+  const klasser = [...document.querySelectorAll('[class*="fm-niva-"]')].filter((e) => e.getClientRects().length > 0).map((e) => `${e.closest('article')?.id || 'elsewhere'}: ${e.getAttribute('class')}`);
+  return [...klasser, ...[...document.querySelectorAll<HTMLElement>('.farefelt')].filter((felt) => felt.getClientRects().length > 0).flatMap((felt) => {
     const hvor = felt.closest('article')?.id || 'answer';
     const tekst = felt.innerText.replace(/\s+/g, ' ');
     const ord = /(Faregrad|Tendens) [1-5]|(^|[^\p{L}])(Liten|Moderat|Betydelig|Meget stor|Stor)(?!\p{L})/u.exec(tekst)?.[0].trim();
@@ -220,12 +231,12 @@ const nivaPaSiden = (page: Page): Promise<string[]> => page.evaluate(() => {
       return brukt.some((f) => farger.includes(f)) || farger.some((f) => s.backgroundImage.includes(f));
     });
     return [...(ord ? [`${hvor}: «${ord}»`] : []), ...(farge ? [`${hvor}: a scale colour`] : [])];
-  });
+  })];
 });
 
 // A two-day-old "1 Liten" must not read as low danger today.
 for (const [fil, gammel] of [['meta-11t', false], ['meta-31t', true], ['meta-bare-varsom-31t', true]] as const) {
-  test(`${fil}: ${gammel ? 'no level and no colour on any danger badge' : 'the level and its colour show'}, on the cards and place pages`, async ({ page, vakt }, info) => {
+  test(`${fil}: ${gammel ? 'no level and no colour on any danger badge' : 'the level and its colour show'}, on cards, place pages and map`, async ({ page, vakt }, info) => {
     kunMobil(info);
     const d = medMeta(les('sikkerhet'), alderMeta(fil));
     await vis(page, vakt, d, NA);
@@ -235,6 +246,9 @@ for (const [fil, gammel] of [['meta-11t', false], ['meta-31t', true], ['meta-bar
       // While the data are fresh the same look must find them, or it proves nothing when it finds none.
       if (gammel) expect.soft(funn, hvor).toEqual([]);
       else expect(funn.length, hvor).toBeGreaterThan(0);
+      const merker = await page.$$eval('.farefelt', (alle) => alle.filter((f) => f.getClientRects().length).map((f) => f.getAttribute('data-fare')));
+      if (gammel) expect.soft(merker.filter((m) => m === 'varslet' || m === 'tendens'), `${hvor}: badges still of a level`).toEqual([]);
+      else expect(merker, hvor).not.toContain('foreldet');
       // The way to a fresh warning stays with every badge.
       expect.soft(await page.$$eval('.farefelt', (alle) => alle.filter((f) => f.getClientRects().length && !f.querySelector('a[href^="https://"]')).length), `${hvor}: badges without a link`).toBe(0);
     };
@@ -247,6 +261,11 @@ for (const [fil, gammel] of [['meta-11t', false], ['meta-31t', true], ['meta-bar
       await sjekk(`page of ${id}`);
       await page.locator('.side-tilbake').click();
     }
+    // The map's markers and area names carry the same badge.
+    await page.getByRole('button', { name: 'Kart', exact: true }).click();
+    await expect(page.locator('.kart .maplibregl-marker button').first()).toBeAttached();
+    await page.waitForLoadState('networkidle');
+    await sjekk('map');
   });
 }
 
