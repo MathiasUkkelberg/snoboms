@@ -10944,5 +10944,629 @@
    }
   ],
   "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "kjemsasen",
+  "navn": "Kjemsåsen",
+  "type": "heis",
+  "omrade": "Helgeland",
+  "land": "NO",
+  "lat": 65.84599,
+  "lon": 13.35399,
+  "status": "godkjent",
+  "merknad": "Parkeringsbevis: B (NVDB FV7324 DkD 10 m; løypekartet på kjemsasen.com (tegnet 2007) merker parkering ved dalstasjonen; posisjon fra kartlenken «Finne fram» på kjemsasen.com, en uavhengig nettside). Punktet er øverst på hovedheisen (OpenStreetMap way 153018389); anleggsnavnet finnes ikke i registeret, Markåsen er åsen over. Kilder er uenige om Markåsen-heisen: fnugg lister den, kjemsasen.com sier stengt siden 2015.",
+  "parkering": {
+   "lat": 65.83828,
+   "lon": 13.35902,
+   "tekst": {
+    "nb": "Parkering nederst i anlegget, langs fylkesveien, merket på løypekartet. Veien brøytes.",
+    "en": "Parking at the bottom of the ski area, along the county road, marked on the piste map. The road is ploughed."
+   }
+  },
+  "omtale": {
+   "nb": "Kjemsåsen ved Mosjøen er et lite dugnadsdrevet alpinanlegg med rundt 220 høydemeter. Anlegget oppgir to offpist-nedfarter. Toppheisen til 550 moh. har ikke gått siden 2015, ifølge en uavhengig nettside om anlegget.",
+   "en": "Kjemsåsen near Mosjøen is a small volunteer-run ski area with about 220 m of vertical. The resort lists two off-piste runs. The top lift to 550 m has not run since 2015, according to an independent website about the area."
+  },
+  "anlegg": "https://fnugg.no/kjemsaasen/",
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Jillen - Njaarke). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Jillen - Njaarke). Keep well away from reindeer."
+    },
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=424850&y=7303729&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=743539&utkoordsys=4258"
+   },
+   {
+    "hva": "navn",
+    "url": "https://www.openstreetmap.org/way/153018389"
+   },
+   {
+    "hva": "navn",
+    "url": "https://kjemsasen.com/status-drift/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://fnugg.no/kjemsaasen/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://visithelgeland.com/en/product/kjemsasen-ski-resort/"
+   },
+   {
+    "hva": "type",
+    "url": "https://fnugg.no/kjemsaasen/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://kjemsasen.com/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://visithelgeland.com/en/product/kjemsasen-ski-resort/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.8140311@886072&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=13.35399,65.84599&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=13.35399,65.84599&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=65.84399,13.35199,65.84799,13.35599&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=424850&y=7303729&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://kjemsasen.com/loypekart/"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "surnadal-heis",
+  "navn": "Surnadal alpinsenter",
+  "type": "heis",
+  "omrade": "Nordmøre",
+  "land": "NO",
+  "lat": 62.95771,
+  "lon": 8.65012,
+  "status": "godkjent",
+  "merknad": "Parkeringsbevis: C (skisidene navngir anlegget; posisjon fra OpenStreetMap). Punktet er toppen av heisen (OpenStreetMap way 262557838); registernavnet er ryggen Jopilen like ved.",
+  "parkering": {
+   "lat": 62.96478,
+   "lon": 8.68106,
+   "tekst": {
+    "nb": "Parkeringen ved Surnadal alpinsenter i Seterlia. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park at Surnadal ski centre in Seterlia. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Surnadal alpinsenter i Seterlia er et lite heisanlegg omgitt av furuskog, med rundt 370 høydemeter. Fri Flyt trekker fram skogskjøringen når det har kommet nok snø.",
+   "en": "Surnadal ski centre in Seterlia is a small lift area surrounded by pine forest, with about 370 m of vertical. Fri Flyt singles out the tree skiing once there is enough snow."
+  },
+  "anlegg": "https://surnadal-alpinsenter.no/",
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=922670&utkoordsys=4258"
+   },
+   {
+    "hva": "navn",
+    "url": "https://www.openstreetmap.org/way/262557838"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/skisteder/norge/surnadal-alpinsenter-norges-koseligste-furuskog"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://fnugg.no/surnadal/"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/skisteder/norge/surnadal-alpinsenter-norges-koseligste-furuskog"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/skisteder/norge/guide-til-skianlegg-rundt-trondheim"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/24303288"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://surnadal-alpinsenter.no/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/skisteder/norge/surnadal-alpinsenter-norges-koseligste-furuskog"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=8.65012,62.95771&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=8.65012,62.95771&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.95571,8.64812,62.95971,8.65212&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://surnadal-alpinsenter.no/"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "duved-heis",
+  "navn": "Duved (Mullfjället)",
+  "type": "heis",
+  "omrade": "Jämtland",
+  "land": "SE",
+  "lat": 63.40914,
+  "lon": 12.93388,
+  "status": "godkjent",
+  "merknad": "Parkeringsbevis: C (skiresort.com navngir parkeringen; posisjon fra OpenStreetMap). Punktet er toppen av stolheisen D3 (OpenStreetMap way 98912806).",
+  "parkering": {
+   "lat": 63.39544,
+   "lon": 12.92806,
+   "tekst": {
+    "nb": "Parkering ved Duveds linbana. Vi har ikke funnet bekreftet brøyting.",
+    "en": "Parking by the Duved chairlift (Duveds linbana). We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Duved ligger vest for Åre, med heiser på Mullfjället. SkiStar trekker fram skogskjøringen etter nysnø, og svenske skisider omtaler offpist fra heisene.",
+   "en": "Duved lies west of Åre, with lifts on Mullfjället. SkiStar highlights the tree skiing after fresh snow, and Swedish ski sites describe off-piste from the lifts."
+  },
+  "anlegg": "https://www.skistar.com/en/ski-destinations/are/winter-in-are/ski-areas/duvedtegefjall/",
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Reinnæring i de jämtlandske fjellene. Vis ekstra hensyn til rein, særlig i kalvingstiden, men også ellers.",
+     "en": "Reindeer husbandry in the Jämtland mountains. Show extra consideration for reindeer, especially during calving but also at other times."
+    },
+    "url": "https://www.lansstyrelsen.se/jamtland/besoksmal/fjallvarlden.html"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://www.openstreetmap.org/node/2335665282"
+   },
+   {
+    "hva": "navn",
+    "url": "https://www.openstreetmap.org/way/98912806"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.magasinetskidor.se/2024/11/13/are-duved/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.skistar.com/en/ski-destinations/are/winter-in-are/ski-areas/duvedtegefjall/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.freeride.se/spotguiden-are-del-2/"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.magasinetskidor.se/2024/11/13/are-duved/"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.freeride.se/spotguiden-are-del-2/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/node/13698032606"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.skiresort.com/en/ski-resort/duved-tegefjaell/arrival-car/"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://geodata.naturvardsverket.se/naturvardsregistret/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Nationalpark,Naturreservat,Naturreservat_kommunalt,Naturvardsomrade,Djur_och_vaxtskyddsomrade,Interimistiskt_forbud,Tilltradesforbud&QUERY_LAYERS=Nationalpark,Naturreservat,Naturreservat_kommunalt,Naturvardsomrade,Djur_och_vaxtskyddsomrade,Interimistiskt_forbud,Tilltradesforbud&CRS=EPSG:4326&BBOX=63.40714,12.93188,63.41114,12.93588&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=text/plain&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://www.lansstyrelsen.se/jamtland/besoksmal/fjallvarlden.html"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "strandafjellet-skorgedalen",
+  "navn": "Strandafjellet (Skorgedalen)",
+  "type": "tur",
+  "omrade": "Romsdal",
+  "land": "NO",
+  "lat": 62.59801,
+  "lon": 7.6881,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt oppgir KAST 1. Parkeringsbevis: C (morotur.no og friflyt.no navngir parkeringen; posisjon fra OpenStreetMap). Ikke skisenteret Strandafjellet på Stranda.",
+  "parkering": {
+   "lat": 62.59703,
+   "lon": 7.64456,
+   "tekst": {
+    "nb": "Parkeringen i Skorgedalen ved Rauma skisenter. Det er bomavgift på veien opp. Vi har ikke funnet bekreftet brøyting.",
+    "en": "The car park in Skorgedalen by Rauma ski centre. There is a road toll on the way up. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Strandafjellet (790 moh.) ved Skorgedalen i Rauma er en slak skitur, oppgitt som KAST 1 (enkelt terreng). Ryggen kan være svært vindutsatt, og det er bratt ned på vestsiden.",
+   "en": "Strandafjellet (790 m) by Skorgedalen in Rauma is a gentle ski tour, rated KAST 1 (simple terrain). The ridge can be very exposed to wind, and the ground drops steeply on the west side."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=254586&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/strandafjellet-turbeskrivelse"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://morotur.no/tur/strandafjellet-i-skorgedalen"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/strandafjellet-turbeskrivelse"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.openstreetmap.org/way/178011305"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://morotur.no/tur/strandafjellet-i-skorgedalen"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.friflyt.no/topptur/skiturer-romsdalen/strandafjellet-turbeskrivelse"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=7.6881,62.59801&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=7.6881,62.59801&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.59601,7.68610,62.60001,7.69010&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "tyinstolnose",
+  "navn": "Tyinstølnøse",
+  "type": "tur",
+  "omrade": "Jotunheimen",
+  "land": "NO",
+  "lat": 61.26105,
+  "lon": 8.18451,
+  "status": "godkjent",
+  "merknad": "Type tur: topptursentralen.no oppgir KAST 1 (toppfeltet på siden sier «Ukjent»). Parkeringsbevis: B (NVDB FV53 DkD 15 m fra punktet + skiside).",
+  "parkering": {
+   "lat": 61.254263,
+   "lon": 8.20353,
+   "tekst": {
+    "nb": "Stor parkeringsplass på Tyinstølen ved Tyinvegen (fv. 53). Veien brøytes.",
+    "en": "Large car park at Tyinstølen on Tyinvegen (road fv. 53). The road is ploughed."
+   }
+  },
+  "omtale": {
+   "nb": "Tyinstølnøse (1386 moh.) ved Tyin er en kort skitur med rundt 290 høydemeter, oppgitt som KAST 1 (enkelt terreng). Fv. 53 er registrert som værutsatt og kan bli stengt i dårlig vær.",
+   "en": "Tyinstølnøse (1386 m) by Tyin is a short ski tour with about 290 m of climbing, rated KAST 1 (simple terrain). Road fv. 53 is registered as exposed to weather and may close in bad conditions."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Villreinområde (Vest-Jotunheimen - Leveområde) ved eller nær toppen. Hold god avstand til rein, og snu hvis du møter en flokk.",
+     "en": "Wild reindeer range (Vest-Jotunheimen - Leveområde) at or near the summit. Keep well away from reindeer, and turn back if you meet a herd."
+    },
+    "url": "https://faktaark.naturbase.no/?id=BV00003805"
+   },
+   {
+    "tekst": {
+     "nb": "Villreinområde (Lærdal-Årdal - Leveområde) ved eller nær toppen. Hold god avstand til rein, og snu hvis du møter en flokk.",
+     "en": "Wild reindeer range (Lærdal-Årdal - Leveområde) at or near the summit. Keep well away from reindeer, and turn back if you meet a herd."
+    },
+    "url": "https://faktaark.naturbase.no/?id=BV00003745"
+   },
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Filefjell Reinlag ANS). Hold god avstand til rein. Området er vår- og kalvingsbeite.",
+     "en": "Reindeer herding area (Filefjell Reinlag ANS). Keep well away from reindeer. The area is spring and calving pasture."
+    },
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=134872&y=6810939&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=614809&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/tyinstolnose/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.regobs.no/Registration/438902"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.regobs.no/Registration/473160"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/tyinstolnose/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/tyinstolnose/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/810?veglenkesekvens=0.74789449@1060144&inkluder=egenskaper&antall=5"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=8.18451,61.26105&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=8.18451,61.26105&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=61.25905,8.18251,61.26305,8.18651&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=BV00003805"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=BV00003745"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=134872&y=6810939&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/107/91144215"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "mefjellet-bygdin",
+  "navn": "Mefjellet",
+  "type": "tur",
+  "omrade": "Jotunheimen",
+  "land": "NO",
+  "lat": 61.3328,
+  "lon": 8.7709,
+  "status": "godkjent",
+  "merknad": "Type tur: topptursentralen.no oppgir KAST 1 (toppfeltet på siden sier «Ukjent»). Parkeringsbevis: C. Parkeringen ligger på den vinterstengte strekningen (NVDB 1017193000). Punktet er høyeste punkt i høydemodellen; registerpunktet ligger ca. 390 m nord for punktet.",
+  "parkering": {
+   "lat": 61.330641,
+   "lon": 8.793917,
+   "tekst": {
+    "nb": "Avgiftsparkering ved Bygdin. Vi har ikke funnet bekreftet brøyting.",
+    "en": "Paid parking at Bygdin. We have not found confirmation of snow clearing."
+   }
+  },
+  "omtale": {
+   "nb": "Mefjellet (1387 moh.) ved Bygdin er en kort skitur med rundt 330 høydemeter, oppgitt som KAST 1 (enkelt terreng). Veien til Bygdin er vinterstengt en periode midt på vinteren.",
+   "en": "Mefjellet (1387 m) by Bygdin is a short ski tour with about 330 m of climbing, rated KAST 1 (simple terrain). The road to Bygdin is closed for a period in midwinter."
+  },
+  "anlegg": null,
+  "vinterstengt": {
+   "nb": "Fv. 51 mellom Gardli og Bygdin er vinterstengt 31. desember–11. februar og nattestengt 15. november–17. mai, ifølge Statens vegvesen.",
+   "en": "Road fv. 51 between Gardli and Bygdin is closed 31 December–11 February and closed at night 15 November–17 May, according to the Norwegian Public Roads Administration."
+  },
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Tamreinområde (Vågå Tamreinlag AS). Hold god avstand til rein.",
+     "en": "Reindeer herding area (Vågå Tamreinlag AS). Keep well away from reindeer."
+    },
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=166980&y=6815764&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   }
+  ],
+  "stengt": [
+   {
+    "fra": "12-31",
+    "til": "02-11",
+    "grunn": {
+     "nb": "Fv. 51 til Bygdin er vinterstengt.",
+     "en": "Road fv. 51 to Bygdin is closed for winter."
+    },
+    "url": "https://www.bygdin.com/en/about-us/location/"
+   }
+  ],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=917133&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/mefjellet/"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.regobs.no/Registration/460033"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.regobs.no/Registration/457286"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/mefjellet/"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://www.topptursentralen.no/ski/jotunheimen/mefjellet/"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=8.7709,61.3328&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=8.7709,61.3328&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=61.33080,8.76890,61.33480,8.77290&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kilden.nibio.no/?topic=reindrift&lang=nb&bgLayer=graatone&x=166980&y=6815764&zoom=5&layers=reindrift_reinbeitedistrikt,reindrift_reinbeitedistriktgrenser,reindrift_trollheimen_flate,reindrift_trollheimen_avtaleomraade,reindrift_konsesjon"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/107/1017193000"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://www.bygdin.com/en/about-us/location/"
+   }
+  ],
+  "kontrollert": "2027-01-01"
+ },
+ {
+  "id": "rastu",
+  "navn": "Råstu",
+  "type": "tur",
+  "omrade": "Sunndal",
+  "land": "NO",
+  "lat": 62.51343,
+  "lon": 8.83741,
+  "status": "godkjent",
+  "merknad": "Type tur: Fri Flyt (samleartikkel) oppgir KAST 1; morotur.no merker turen «rød» uten å nevne bratt terreng. Parkeringsbevis: skiside oppgir brøytet parkering; posisjon fra Morotur sin veibeskrivelseslenke.",
+  "parkering": {
+   "lat": 62.54358,
+   "lon": 8.955805,
+   "tekst": {
+    "nb": "Brøytet og merket parkeringsplass langs veien forbi Vangshaugen, ifølge Morotur.",
+    "en": "Ploughed and signed car park along the road past Vangshaugen, according to Morotur."
+   }
+  },
+  "omtale": {
+   "nb": "Råstu (1673 moh.) i Sunndalsfjella er en lang skitur med rundt 930 høydemeter fra Vangshaugen-området. Fri Flyt plasserer turen i KAST 1 (enkelt terreng).",
+   "en": "Råstu (1673 m) in the Sunndal mountains is a long ski tour with about 930 m of climbing from the Vangshaugen area. Fri Flyt places the tour in KAST 1 (simple terrain)."
+  },
+  "anlegg": null,
+  "vinterstengt": null,
+  "hensyn": [
+   {
+    "tekst": {
+     "nb": "Toppen ligger i verneområdet Dovrefjell-Sunndalsfjella nasjonalpark. Verneforskriften gjelder, og dyrelivet skal ikke forstyrres.",
+     "en": "The summit is inside the protected area Dovrefjell-Sunndalsfjella nasjonalpark. Its regulations apply, and wildlife must not be disturbed."
+    },
+    "url": "https://faktaark.naturbase.no/?id=VV00001897"
+   },
+   {
+    "tekst": {
+     "nb": "Villreinområde (Snøhetta - Leveområde) ved eller nær toppen. Hold god avstand til rein, og snu hvis du møter en flokk.",
+     "en": "Wild reindeer range (Snøhetta - Leveområde) at or near the summit. Keep well away from reindeer, and turn back if you meet a herd."
+    },
+    "url": "https://faktaark.naturbase.no/?id=BV00004035"
+   }
+  ],
+  "stengt": [],
+  "kilder": [
+   {
+    "hva": "navn",
+    "url": "https://ws.geonorge.no/stedsnavn/v1/sted?stedsnummer=679784&utkoordsys=4258"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://morotur.no/tur/Raastu"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://www.friflyt.no/topptur/trygge-toppturer-pa-nordvestlandet"
+   },
+   {
+    "hva": "vinterski",
+    "url": "https://peakbook.org/no/tour/57446/Sunndal:+Seterfjellet+og+R%C3%A5stu.html"
+   },
+   {
+    "hva": "type",
+    "url": "https://www.friflyt.no/topptur/trygge-toppturer-pa-nordvestlandet"
+   },
+   {
+    "hva": "parkering",
+    "url": "https://morotur.no/tur/Raastu"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/vern/MapServer/0/query?geometry=8.83741,62.51343&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=4000&units=esriSRUnit_Meter&outFields=navn,verneform,faktaark&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://kart.miljodirektoratet.no/arcgis/rest/services/villrein/MapServer/1/query?geometry=8.83741,62.51343&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=3000&units=esriSRUnit_Meter&outFields=villreinomr%C3%A5deNavn,funksjon&returnGeometry=false&f=json"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://wms.nibio.no/cgi-bin/reindrift?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&QUERY_LAYERS=Reinbeitedistrikt,Trollheimen_avtaleomraade,reinkonsesjonomrade,Vinterbeite_gr,Varbeite_kalv_tidlig&CRS=EPSG:4326&BBOX=62.51143,8.83541,62.51543,8.83941&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/vnd.ogc.gml&FEATURE_COUNT=10"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=VV00001897"
+   },
+   {
+    "hva": "restriksjon",
+    "url": "https://faktaark.naturbase.no/?id=BV00004035"
+   }
+  ],
+  "kontrollert": "2027-01-01"
  }
 ]
