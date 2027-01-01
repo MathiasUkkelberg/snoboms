@@ -1,7 +1,7 @@
 // English (spec criterion 14): every part of the page, the safety lines word for word, Varsom's own English text or the
 // Norwegian one marked as Norwegian, and no Norwegian left over.
 import type { Page } from '@playwright/test';
-import { apneSide, dagknapper, expect, kunMobil, les, ordtest, overflyt, test, vis, visBratte, type Sett } from './hjelp.ts';
+import { apneSide, dagknapper, expect, kunMobil, les, ordtest, overflyt, test, velgDag, vis, visBratte, type Sett } from './hjelp.ts';
 
 const NA = '2026-12-31T16:00:00Z';
 const FAST = 'Snøboms shows where the snow may be good, not whether it is safe. Read the avalanche warning on varsom.no and judge for yourself.';
@@ -41,7 +41,7 @@ test('the front page, the modes, the map and the place page in English', async (
   test.setTimeout(120_000);
   const d = les('normal');
   await vis(page, vakt, d, NA, './?lang=en');
-  await expect(page).toHaveTitle('Snøboms');
+  await expect(page).toHaveTitle('Snøboms · Where\'s the snow good?');
   await sjekk(page, d, 'front page');
   await expect(page.locator('.forside .svar .fm-tittel')).toContainText(/Avalanche|danger|assessed|Check/i);
   await visBratte(page);
@@ -105,6 +105,23 @@ test('the danger titles and states in English, never blank', async ({ page, vakt
     expect(tittel, id).not.toMatch(/Faregrad|Ikke|Varselet/);
   }
   await ordtest(page, d);
+});
+
+test('"right now" is only said about today', async ({ page, vakt }, info) => {
+  kunMobil(info);
+  const d = les('normal');
+  for (const p of Object.values(d.prognose.steder)) {
+    for (const x of p.dager) {
+      if (x.sjanse === null) continue;
+      x.sjanse = 55;
+      (x.modus as { pudder: number }).pudder = 55;
+    }
+  }
+  await vis(page, vakt, d, NA, './?lang=en');
+  for (const [i, ord] of [[0, /^Nothing stands out today\. Highest right now: /], [1, /^Nothing stands out tomorrow\. Highest: /]] as const) {
+    await velgDag(page, d.prognose.dager, d.prognose.dager[i]!);
+    await expect(page.locator('h1')).toHaveText(ord);
+  }
 });
 
 test('the language link keeps the view, both ways', async ({ page, vakt }, info) => {

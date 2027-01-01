@@ -109,7 +109,7 @@ export function svar(d: Datasett, dato: string, na: Date): { tekst: string; rad:
   const s = rad.dag.sjanse!;
   const tekst = s >= 77 ? `Best ${dag}: ${x}`
     : s >= 60 ? `Kanskje bra ${dag}: ${x}`
-    : s >= 53 ? `Ingenting peker seg ut ${dag}. Høyest nå: ${x}`
+    : s >= 53 ? `Ingenting peker seg ut ${dag}. ${dag === 'i dag' ? 'Høyest nå' : 'Høyest'}: ${x}`
     : `Ingen av turene ser bra ut ${dag}. Minst dårlig: ${x}`;
   return { tekst, rad };
 }

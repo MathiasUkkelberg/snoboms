@@ -59,6 +59,11 @@ test('the words follow the chance', async ({ page, vakt }, info) => {
     await page.reload();
     await expect(page.locator('h1'), `${sjanse} %`).toHaveText(tekst);
   }
+  // "now" is only said about today.
+  s.data = lag([{ id: 'a', navn: 'Ahaugen', sjanse: 55 }]);
+  await page.reload();
+  await velgDag(page, s.data.prognose.dager, s.data.prognose.dager[1]!);
+  await expect(page.locator('h1')).toHaveText('Ingenting peker seg ut i morgen. Høyest: Ahaugen');
 });
 
 test('ties go to loose snow, then the name in Norwegian order, and names with æøå work as links', async ({ page, vakt }) => {

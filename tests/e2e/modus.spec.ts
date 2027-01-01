@@ -1,5 +1,6 @@
 // The modes (spec phase-2 §6, criterion 10, and docs/SAFETY.md in every one of them): only Pudder shows a percentage, the
-// danger ranks and shows the same way in all, Vårføre is hidden until 1 March, and Stormdag's line is always there.
+// danger ranks and shows the same way in all, Vårføre is hidden until 1 March and unless its test came out `lovende` or
+// `bevist`, and Stormdag's line is always there.
 import type { Page } from '@playwright/test';
 import { lister, merkeTittel, trinnFor, VENT_TEKST, type Datasett, type Rad } from '../../scripts/lib/forventet.ts';
 import {
@@ -36,6 +37,12 @@ function ventet(d: Datasett, dato: string, na: Date, modus: Modus) {
     urangert: alle(g).filter((r) => !r.rang.rangert).sort((a, b) => a.sted.navn.localeCompare(b.sted.navn, 'nb')),
   });
   return { turer: del('turer'), bratte: del('bratte') };
+}
+/** The set with this verdict on Vårføre in its treff.json. null = none at all. */
+function medDom(d: Sett, dom: 'bevist' | 'lovende' | 'ikke-stottet' | 'ikke-testet' | null): Sett {
+  const andre = d.treff.pastander.filter((p) => p.id !== 'varfore');
+  const ny = dom === null ? [] : [{ id: 'varfore', dom, tekst: { nb: 'Oppdiktet dom om Vårføre.', en: null } }];
+  return { ...d, treff: { ...d.treff, pastander: [...andre, ...ny] } };
 }
 const velgModus = async (page: Page, modus: Modus) => {
   const knapp = page.locator('.forside .modus button', { hasText: NAVN[modus] });
@@ -78,7 +85,8 @@ async function sjekkModus(page: Page, d: Sett, dato: string, na: Date, modus: Mo
     await expect(page.locator('.forside .svar .sjanse, .forside .listespalte .sjanse')).toHaveCount(0);
     expect((await page.locator('.forside .svar, .forside article.kort').allInnerTexts()).join(' '), `${modus}: a percentage`).not.toMatch(/\d\s?%/);
     for (const k of liste) await expect(page.locator(`article[id="${k.id}"] .utprovd`)).toHaveText(`${NAVN[modus]}: under utprøving`);
-    await expect(page.locator('.forside .modus')).toContainText('Under utprøving.');
+    // Vårføre's own line says how far its test got, in the words of "Treffer vi?".
+    await expect(page.locator('.forside .modus')).toContainText(modus === 'varfore' ? 'Lovende, ikke bevist.' : 'Under utprøving.');
   }
   await expect(page.locator('.forside .stormdag-linje')).toHaveCount(modus === 'stormdag' ? 1 : 0);
   if (modus === 'stormdag') await expect(page.locator('.forside .stormdag-linje')).toHaveText(STORMDAG);
@@ -90,7 +98,8 @@ for (const modus of ['blatur', 'stormdag', 'varfore'] as const) {
     test.setTimeout(90_000);
     // Vårføre only exists from March: the same days, moved there.
     const dag0 = modus === 'varfore' ? '2027-03-05' : '2026-12-31';
-    const d = flytt(medVerdier(), dagerFra('2026-12-31', dag0));
+    // Vårføre also needs a verdict that lets it be shown.
+    const d = flytt(medDom(medVerdier(), 'lovende'), dagerFra('2026-12-31', dag0));
     const na = `${dag0}T12:00:00Z`;
     await vis(page, vakt, d, na);
     await velgModus(page, modus);
@@ -189,24 +198,31 @@ test('rain on snow in the forest only: Stormdag says it on card, answer and page
   await ordtest(page, d);
 });
 
-test('Vårføre is hidden before 1 March, also when a link asks for it', async ({ page, vakt }, info) => {
+test('Vårføre is hidden before 1 March and without a verdict, also when a link asks for it', async ({ page, vakt }, info) => {
   kunMobil(info);
   const d = les('normal');
   await vis(page, vakt, d, '2026-12-31T16:00:00Z', './?modus=varfore');
   await expect(page.locator('.forside .modus button')).toHaveText(['Pudder', 'Blåtur', 'Stormdag']);
   await expect(page.locator('.forside .modus button[aria-pressed="true"]')).toHaveText('Pudder');
   await expect(page.locator('.forside .svar .sjanse-tall')).toBeVisible();
-  for (const [dag0, na, finnes] of [
-    ['2027-02-28', '2027-02-28T12:00:00Z', false],
-    ['2027-02-28', '2027-02-28T23:30:00Z', true],       // 1 March in Norway
-    ['2027-03-05', '2027-03-05T12:00:00Z', true],
-    ['2027-09-05', '2027-09-05T12:00:00Z', false],
+  // From 1 March, and only with a test that came out `lovende` or `bevist`. With no verdict it stays hidden.
+  for (const [dag0, na, dom, finnes] of [
+    ['2027-02-28', '2027-02-28T12:00:00Z', 'bevist', false],
+    ['2027-02-28', '2027-02-28T23:30:00Z', 'lovende', true],       // 1 March in Norway
+    ['2027-03-05', '2027-03-05T12:00:00Z', 'lovende', true],
+    ['2027-03-05', '2027-03-05T12:00:00Z', 'bevist', true],
+    ['2027-03-05', '2027-03-05T12:00:00Z', 'ikke-testet', false],
+    ['2027-03-05', '2027-03-05T12:00:00Z', 'ikke-stottet', false],
+    ['2027-03-05', '2027-03-05T12:00:00Z', null, false],
+    ['2027-09-05', '2027-09-05T12:00:00Z', 'bevist', false],
   ] as const) {
-    const flyttet = hentetFor(flytt(d, dagerFra(d.prognose.dager[0]!, dag0)), na);
+    const flyttet = hentetFor(flytt(medDom(d, dom), dagerFra(d.prognose.dager[0]!, dag0)), na);
     const side = await page.context().newPage();
     await vis(side, vakt, flyttet, na, './?modus=varfore');
-    await expect(side.locator('.forside .modus button', { hasText: 'Vårføre' }), na).toHaveCount(finnes ? 1 : 0);
-    await expect(side.locator('.forside .modus button[aria-pressed="true"]'), na).toHaveText(finnes ? 'Vårføre' : 'Pudder');
+    const hvor = `${na}, ${dom}`;
+    await expect(side.locator('.forside .modus button', { hasText: 'Vårføre' }), hvor).toHaveCount(finnes ? 1 : 0);
+    await expect(side.locator('.forside .modus button[aria-pressed="true"]'), hvor).toHaveText(finnes ? 'Vårføre' : 'Pudder');
+    if (finnes) await expect(side.locator('.forside .modus'), hvor).toContainText(dom === 'bevist' ? 'Holder i testene.' : 'Lovende, ikke bevist.');
     await side.close();
   }
 });

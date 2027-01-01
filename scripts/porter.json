@@ -39,6 +39,7 @@
     { "id": "e2e:delt-lenke", "fra": 2.5, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/delt-lenke.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/delt-lenke.spec.ts", "--reporter=line,json"] },
     { "id": "e2e:frakoblet", "fra": 2.5, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/frakoblet.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/frakoblet.spec.ts", "--reporter=line,json"] },
     { "id": "e2e:engelsk", "fra": 2.5, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/engelsk.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/engelsk.spec.ts", "--reporter=line,json"] },
-    { "id": "e2e:treffer", "fra": 3, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/treffer.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/treffer.spec.ts", "--reporter=line,json"] }
+    { "id": "e2e:treffer", "fra": 3, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/treffer.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/treffer.spec.ts", "--reporter=line,json"] },
+    { "id": "e2e:om", "fra": 3, "teller": "playwright", "trenger": "build", "krever": ["tests/e2e/om.spec.ts"], "kommando": ["{bin}/playwright", "test", "tests/e2e/om.spec.ts", "--reporter=line,json"] }
   ]
 }

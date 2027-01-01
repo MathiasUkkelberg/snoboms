@@ -18,6 +18,9 @@ const DOMORD = {
   nb: { bevist: 'Holder i testene', lovende: 'Lovende, ikke bevist', 'ikke-stottet': 'Testen støtter det ikke', 'ikke-testet': 'Ikke testet' },
   en: { bevist: 'Holds up in the tests', lovende: 'Promising, not proven', 'ikke-stottet': "The test doesn't support it", 'ikke-testet': 'Not tested' },
 };
+// With a hit rate on the page that speaks to it, "not tested" would be wrong: the claim reads as not decided yet.
+const IKKE_AVGJORT = { nb: 'Ikke avgjort', en: 'Not decided yet' };
+const HAR_TREFFANDEL = ['varsler-fram', 'denne-vinteren'];
 const lenke = (n: number) => `https://www.regobs.no/Registration/${n}`;
 const treffet = (d: Sett): Treff => d.treff as unknown as Treff;
 const BOM: Treff['bom'] = [
@@ -79,10 +82,13 @@ for (const sprak of SPRAK) {
     const rader = side.locator('.tv-pastand');
     await expect(rader).toHaveCount(pastander.length);
     for (const [i, p] of pastander.entries()) {
-      await expect(rader.nth(i).locator('.tv-dom')).toHaveText(DOMORD[sprak][p.dom]);
+      const ord = p.dom === 'ikke-testet' && HAR_TREFFANDEL.includes(p.id) ? IKKE_AVGJORT[sprak] : DOMORD[sprak][p.dom];
+      await expect(rader.nth(i).locator('.tv-dom'), p.id).toHaveText(ord);
       await expect(rader.nth(i)).toContainText(p.tekst[sprak]!);
       await expect(rader.nth(i).locator('h3'), p.id).toHaveCount(1);
     }
+    // The set has both kinds, or the labels above proved nothing.
+    expect(pastander.filter((p) => p.dom === 'ikke-testet' && HAR_TREFFANDEL.includes(p.id)).length).toBeGreaterThan(0);
     // The back-test has its numbers written out, not only drawn.
     await expect(side.locator('.tv-fold')).toHaveCount(bakprove.length);
     await expect(side.locator('.tv-band').first()).toContainText(/\d\s?%/);
@@ -101,6 +107,7 @@ for (const sprak of SPRAK) {
       await expect(side).toContainText(tekst);
     }
     await aapneAlt(page);
+    await expect(side.locator('.tv-dom', { hasText: IKKE_AVGJORT[sprak] })).toHaveCount(0);
     await expect(side).not.toContainText(/Traff \d+ av 100|Right \d+ times|traff \d+ av|\d+ in 100 were right/);
 
     s.data = tom(d);
@@ -202,7 +209,7 @@ test('old data, a phone that loses the network, a broken file and a tampered lin
   await expect(page.locator('.forside')).toBeVisible();
 
   s.data = d;
-  for (const hale of ['#Treffer-vi', '#treffer-vi%C3%A6', '#treffer-vi/..', '#om']) {
+  for (const hale of ['#Treffer-vi', '#treffer-vi%C3%A6', '#treffer-vi/..', '#Om', '#om%C3%A6', '#om/..']) {
     await page.goto(`./?dag=nei${hale}`);
     await page.reload();
     await expect(page.locator('.forside'), hale).toBeVisible();
