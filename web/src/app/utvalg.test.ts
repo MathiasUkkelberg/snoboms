@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Meta, Prognose } from '../contracts.ts';
 import { dag, DAGER, prognose, sted, uten, varslet } from '../stil/eksempler.ts';
-import { dagValg, hentetTid, svarValg, utvalg } from './utvalg.ts';
+import { dagValg, hentetTid, kartRader, svarValg, utvalg } from './utvalg.ts';
 
 const kl = (tid: string) => new Date(tid);
 
@@ -93,4 +93,12 @@ test('the time of the data is the oldest of the three sources, or unknown', () =
   expect(hentetTid(meta('2026-12-31T11:00:00Z', '2026-12-30T01:00:00Z', '2026-12-31T10:00:00Z'), na)).toBe('2026-12-30T01:00:00Z');
   expect(hentetTid(meta('2026-12-31T11:00:00Z', null, '2026-12-31T10:00:00Z'), na)).toBeNull();
   expect(hentetTid(meta('2027-01-02T11:00:00Z', '2026-12-31T11:00:00Z', '2026-12-31T10:00:00Z'), na)).toBeNull();
+});
+
+test('the map gets what the list shows, in the same order: steep lines only when switched on', () => {
+  const { steder, p } = sett([{ navn: 'b', type: 'bratt' }, { navn: 'tur' }, { navn: 'heis', type: 'heis' }]);
+  const { turer, bratte } = utvalg(steder, p, DAGER[0]!, 'fersk', false);
+  const vist = [...turer.rangert, ...turer.urangert].map((r) => r.sted.id);
+  expect(kartRader(turer, bratte, false).map((r) => r.sted.id)).toEqual(vist);
+  expect(kartRader(turer, bratte, true).map((r) => r.sted.id)).toEqual([...vist, 'b']);
 });

@@ -30,3 +30,23 @@
 .bunn ul { margin: 0; padding-left: 1.1rem; }
 
 .feil { padding-top: var(--mellom); }
+
+/* The chosen place: an edge as well as a tint, so it doesn't rest on colour. */
+.listespalte article.er-valgt { background: var(--valgt); outline: 3px solid var(--handling); outline-offset: 3px; }
+
+/* List or map on a phone. The chosen place lies as a sheet at the bottom of the screen, over the page. */
+.spalter, .listespalte, .kartspalte { min-width: 0; }
+.kartark { background: var(--bunn); scroll-margin-top: var(--mellom); }
+.kartark article { padding-top: 0.5rem; border-top: 0; }
+.kartark-lukk { display: block; margin-left: auto; min-height: 2.75rem; padding: 0 var(--mellom); font: inherit; font-weight: 700; background: var(--bunn); color: var(--blekk); border: 2px solid var(--blekk); border-radius: var(--hjorne); cursor: pointer; }
+.listespalte article { scroll-margin-top: var(--mellom); }
+/* Not on a low screen or with very large text: a sheet would leave no map. */
+@media (max-width: 999.98px) and (min-height: 40rem) {
+  .kartark { position: sticky; bottom: 0; z-index: 8; max-height: 40vh; max-height: 40svh; overflow: auto; overscroll-behavior: contain; border-top: 3px solid var(--blekk); padding-top: 0.5rem; }
+}
+
+@media (min-width: 1000px) {
+  .ramme { max-width: 72rem; }
+  .spalter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 1.5rem; align-items: start; }
+  .kartspalte { position: sticky; top: 0; max-height: 100vh; max-height: 100svh; overflow: auto; padding-top: 0.5rem; }
+}

@@ -1,9 +1,9 @@
-// State of the whole page: the data, the clock and the day in the URL. Loading and load errors live here.
+// State of the whole page: the data, the clock, and the day and view in the URL. Loading and load errors live here.
 import { Component, render, type ComponentChildren } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { Dato } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
-import { Melding } from '../stil/komponenter/Smatt.tsx';
+import { Melding, type Vis } from '../stil/komponenter/Smatt.tsx';
 import { Forside } from '../sider/Forside.tsx';
 import { Kilder } from '../sider/Kilder.tsx';
 import { BlandetFeil, hentData, type Data } from './data.ts';
@@ -46,23 +46,30 @@ function useData(): [Tilstand, () => void] {
   return [tilstand, hent];
 }
 
-const dagIUrl = () => new URLSearchParams(location.search).get('dag');
+const lesUrl = (): { dag: string | null; vis: Vis } => {
+  const q = new URLSearchParams(location.search);
+  return { dag: q.get('dag'), vis: q.get('vis') === 'kart' ? 'kart' : 'liste' };
+};
 
-/** The chosen day lives in the URL, so a link can be sent. Nothing is stored in the browser. */
-function useDag(): [string | null, (d: Dato) => void] {
-  const [dag, sett] = useState(dagIUrl);
+/** The chosen day and view live in the URL, so a link can be sent. Nothing is stored in the browser. */
+function useUrl() {
+  const [url, sett] = useState(lesUrl);
   useEffect(() => {
-    const les = () => sett(dagIUrl());
+    const les = () => sett(lesUrl());
     window.addEventListener('popstate', les);
     return () => window.removeEventListener('popstate', les);
   }, []);
-  const velg = useCallback((d: Dato) => {
-    const url = new URL(location.href);
-    url.searchParams.set('dag', d);
-    history.replaceState(history.state, '', url);
-    sett(d);
+  const skriv = useCallback((navn: 'dag' | 'vis', verdi: string | null) => {
+    const ny = new URL(location.href);
+    if (verdi === null) ny.searchParams.delete(navn);
+    else ny.searchParams.set(navn, verdi);
+    history.replaceState(history.state, '', ny);
+    sett(lesUrl());
   }, []);
-  return [dag, velg];
+  const velg = useCallback((d: Dato) => skriv('dag', d), [skriv]);
+  // The list is the default, and is not written.
+  const velgVis = useCallback((v: Vis) => skriv('vis', v === 'kart' ? v : null), [skriv]);
+  return { ...url, velg, velgVis };
 }
 
 function Feil({ feil, igjen }: { feil: 'lasting' | 'blandet'; igjen: () => void }) {
@@ -89,7 +96,7 @@ class Vern extends Component<{ children: ComponentChildren }, { krasj: boolean }
 export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   const [tilstand, hent] = useData();
   const na = useNa();
-  const [onske, velg] = useDag();
+  const { dag: onske, vis, velg, velgVis } = useUrl();
   const data = tilstand.slag === 'klar' ? tilstand.data : null;
 
   // The footer stands outside this tree. Preact may run an effect in the middle of the next render, and a render() inside
@@ -100,7 +107,10 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
 
   // A shared link to a place: the card doesn't exist until the data has arrived.
   useEffect(() => {
-    if (data && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (!data || !location.hash) return;
+    const kortet = document.getElementById(location.hash.slice(1));
+    // The map's sheet is on screen already, and scrolling inside it would hide its close button.
+    if (kortet && !kortet.closest('.kartark')) kortet.scrollIntoView();
   }, [data]);
 
   if (tilstand.slag === 'feil') {
@@ -117,7 +127,7 @@ export function App({ kildeRot }: { kildeRot: HTMLElement }) {
   }
   return (
     <Vern>
-      <Forside data={data} na={na} onske={onske} velg={velg} />
+      <Forside data={data} na={na} onske={onske} velg={velg} vis={vis} velgVis={velgVis} />
     </Vern>
   );
 }

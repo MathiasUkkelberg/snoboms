@@ -1,13 +1,15 @@
-// The front page, top to bottom: the answer and its danger, old data, the day, the list, steep lines, what we don't know.
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+// The front page, top to bottom: the answer and its danger, old data, the day, the list and the map, what we don't know.
+// On a phone the list or the map; from 1000 px side by side.
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { alder, ferskhet, trinn, type Dato, type Sjanse, type Sted } from '../contracts.ts';
 import { t } from '../i18n/index.ts';
 import { sterkeste } from '../i18n/grunn.ts';
-import { BratteBryter, Dagvelger, Grunner, Melding } from '../stil/komponenter/Smatt.tsx';
+import { BratteBryter, Dagvelger, Grunner, Melding, Visvelger, type Vis } from '../stil/komponenter/Smatt.tsx';
 import { Stedskort, type Region } from '../stil/komponenter/Stedskort.tsx';
 import { Svar } from '../stil/komponenter/Svar.tsx';
 import type { Data } from '../app/data.ts';
-import { dagValg, hentetTid, svarValg, utvalg, type Rad, type Svarvalg } from '../app/utvalg.ts';
+import { Kartdel } from '../app/Kartdel.tsx';
+import { dagValg, hentetTid, kartRader, svarValg, utvalg, type Rad, type Svarvalg } from '../app/utvalg.ts';
 
 export interface ForsideProps {
   data: Data;
@@ -15,12 +17,33 @@ export interface ForsideProps {
   /** The day in the URL, unchecked. */
   onske: string | null;
   velg: (dato: Dato) => void;
+  /** List or map, on a narrow screen. */
+  vis: Vis;
+  velgVis: (vis: Vis) => void;
 }
 
-export function Forside({ data, na, onske, velg }: ForsideProps) {
+/** The same width as the side-by-side layout in side.css. */
+const BRED = '(min-width: 1000px)';
+function useBred(): boolean {
+  const [bred, sett] = useState(() => matchMedia(BRED).matches);
+  useEffect(() => {
+    const medie = matchMedia(BRED);
+    const bytt = () => sett(medie.matches);
+    medie.addEventListener('change', bytt);
+    return () => medie.removeEventListener('change', bytt);
+  }, []);
+  return bred;
+}
+
+export function Forside({ data, na, onske, velg, vis, velgVis }: ForsideProps) {
   const { meta, steder, prognose, varsom, treff } = data;
   // Off every time the page opens, on purpose.
   const [visBratte, settVisBratte] = useState(false);
+  // The place chosen in the list or on the map. A link to a place chooses it.
+  const [onsketSted, settSted] = useState<string | null>(() => location.hash.slice(1) || null);
+  // Set when the map chose: the card is then brought into view. A choice in the list moves nothing.
+  const [fraKart, settFraKart] = useState<{ id: string } | null>(null);
+  const bred = useBred();
 
   const fersk = ferskhet(meta, na);
   const varselAlder = trinn(alder(meta, 'varsom', na));
@@ -44,6 +67,44 @@ export function Forside({ data, na, onske, velg }: ForsideProps) {
     />
   );
 
+  // A place that isn't on show (another filter, steep lines off) is not chosen.
+  const rader = kartRader(turer, bratte, visBratte);
+  const valgtRad = rader.find((r) => r.sted.id === onsketSted) ?? null;
+  const valgtId = valgtRad?.sted.id ?? null;
+  const harKart = dager.length > 0;
+  const kartVises = harKart && (bred || vis === 'kart');
+  const listeVises = bred || !kartVises;
+  const velgIKartet = (id: string | null) => {
+    settSted(id);
+    if (id) settFraKart({ id });
+  };
+
+  // Mark the chosen card in the list. The card itself belongs to the design and takes no such prop.
+  useLayoutEffect(() => {
+    for (const k of document.querySelectorAll('.listespalte article.kort')) {
+      const er = k.id === valgtId;
+      k.classList.toggle('er-valgt', er);
+      if (er) k.setAttribute('aria-current', 'true');
+      else k.removeAttribute('aria-current');
+    }
+  });
+
+  useEffect(() => {
+    if (!fraKart) return;
+    const kortet = document.getElementById(fraKart.id);
+    const ark = kortet?.closest('.kartark');
+    // On a phone with the card as a sheet over the bottom of the screen, the map goes to the top above it.
+    const mal = ark && getComputedStyle(ark).position === 'sticky' ? document.querySelector('.kart-ramme') : (ark ?? kortet);
+    mal?.scrollIntoView({ block: 'start' });
+  }, [fraKart]);
+
+  const lukkArk = () => {
+    settSted(null);
+    document.querySelector<HTMLElement>('.kart-flate canvas')?.focus({ preventScroll: true });
+  };
+  const bratteBryter = antallBratte > 0 && <BratteBryter antall={antallBratte} pa={visBratte} endre={settVisBratte} />;
+  const vinterForbehold = vinter && <p class="forbehold">{vinter.tekst.nb}</p>;
+
   // On a narrow screen nine days don't fit: keep the chosen one in view without moving the page.
   const velger = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -58,7 +119,7 @@ export function Forside({ data, na, onske, velg }: ForsideProps) {
 
   return (
     <div class={skjult ? 'forside forside-skjult' : 'forside'}>
-      <a class="hopp" href="#lista">{t('nav.hopp')}</a>
+      {listeVises && harKart && <a class="hopp" href="#lista">{t('nav.hopp')}</a>}
       <div aria-live="polite" aria-atomic="true">
         <Sentence valg={svarValg(turer, varselAlder, skjult)} dato={valgt} iDag={iDag} region={region} varsomFersk={varselAlder === 'fersk'} />
       </div>
@@ -69,33 +130,64 @@ export function Forside({ data, na, onske, velg }: ForsideProps) {
           <Dagvelger dager={dager} valgt={valgt} iDag={iDag} velg={velg} />
         </div>
       )}
+      {harKart && <Visvelger vis={vis} velg={velgVis} />}
       {valgt > iDag && fram && <p class="forbehold">{fram.tekst.nb}</p>}
 
-      {dager.length > 0 && (
-        <>
-          <section id="lista" tabIndex={-1} aria-labelledby="turene">
-            <h2 class="seksjon" id="turene">{t('liste.turer')}</h2>
-            {vinter && <p class="forbehold">{vinter.tekst.nb}</p>}
-            {turer.rangert.map(kort)}
-            <p class="antall">
-              {steder.length > 0 ? t('liste.sjekket', { n: steder.length }) : t('liste.ingenSteder')}
-            </p>
-          </section>
-          {turer.urangert.length > 0 && (
-            <section aria-labelledby="urangert">
-              <h2 class="seksjon" id="urangert">{t('liste.ikkeRangert')}</h2>
-              {turer.urangert.map(kort)}
-            </section>
+      {harKart && (
+        <div class="spalter">
+          {listeVises && (
+            <div
+              key="liste" class="listespalte"
+              onClick={(e) => {
+                const mal = e.target as Element;
+                const kortet = mal.closest('article.kort');
+                if (kortet && !mal.closest('a')) settSted(kortet.id);
+              }}
+            >
+              <section id="lista" tabIndex={-1} aria-labelledby="turene">
+                <h2 class="seksjon" id="turene">{t('liste.turer')}</h2>
+                {vinterForbehold}
+                {turer.rangert.map(kort)}
+                <p class="antall">
+                  {steder.length > 0 ? t('liste.sjekket', { n: steder.length }) : t('liste.ingenSteder')}
+                </p>
+              </section>
+              {turer.urangert.length > 0 && (
+                <section aria-labelledby="urangert">
+                  <h2 class="seksjon" id="urangert">{t('liste.ikkeRangert')}</h2>
+                  {turer.urangert.map(kort)}
+                </section>
+              )}
+              {bratteBryter}
+              {visBratte && antallBratte > 0 && (
+                <section aria-labelledby="bratte">
+                  <h2 class="seksjon" id="bratte">{t('liste.bratte')}</h2>
+                  {bratte.rangert.map(kort)}
+                  {bratte.urangert.map(kort)}
+                </section>
+              )}
+            </div>
           )}
-          {antallBratte > 0 && <BratteBryter antall={antallBratte} pa={visBratte} endre={settVisBratte} />}
-          {visBratte && antallBratte > 0 && (
-            <section aria-labelledby="bratte">
-              <h2 class="seksjon" id="bratte">{t('liste.bratte')}</h2>
-              {bratte.rangert.map(kort)}
-              {bratte.urangert.map(kort)}
-            </section>
+          {kartVises && (
+            <div key="kart" class="kartspalte">
+              {/* Beside the list these stand in the list. */}
+              {!bred && vinterForbehold}
+              {!bred && bratteBryter}
+              <Kartdel data={data} dato={valgt} iDag={iDag} na={na} rader={rader} valgt={valgtId} velg={velgIKartet} />
+              {!bred && (
+                <>
+                  <p class="bare-skjermleser" role="status">{valgtRad?.sted.navn}</p>
+                  {valgtRad && (
+                    <section class="kartark" aria-label={valgtRad.sted.navn}>
+                      <button type="button" class="kartark-lukk" onClick={lukkArk}>{t('kart.lukk')}</button>
+                      {kort(valgtRad)}
+                    </section>
+                  )}
+                </>
+              )}
+            </div>
           )}
-        </>
+        </div>
       )}
 
       {uprovd.length > 0 && (

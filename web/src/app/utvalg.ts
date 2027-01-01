@@ -45,6 +45,10 @@ export function utvalg(
   };
 }
 
+/** What the map draws: exactly the places the list shows, in the list's order. */
+export const kartRader = (turer: Gruppe, bratte: Gruppe, visBratte: boolean): Rad[] =>
+  [...turer.rangert, ...turer.urangert, ...(visBratte ? [...bratte.rangert, ...bratte.urangert] : [])];
+
 export type Svarvalg = { topp: Rad; grunn?: undefined } | { topp: null; grunn: HvorforIkke | 'blandet' | 'gammel' };
 
 /** What the front page sentence stands on. Steep lines are never in it. null = we have no tours or lifts at all. */
