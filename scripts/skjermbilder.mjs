@@ -1,5 +1,6 @@
 // Screenshots of the built page for the review: `node scripts/skjermbilder.mjs <out dir>`. Three sizes, light and dark,
-// with saved and made-up data. `--live` shows dist/data/ as it was built, with the real clock. Not a gate.
+// with saved and made-up data. `--live` shows dist/data/ as it was built, with the real clock. `--kun a,b` takes only the
+// pictures with these names. Not a gate.
 // Pictures named `syntetisk` draw invented chances over the real cells: they show the map, not any snow.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -54,6 +55,25 @@ const syntetisk = (...ider) => {
   const d = bare(les('sikkerhet'), ...ider);
   d['treff.json'] = json('normal/treff.json');
   return d;
+};
+
+/** Made up: rain on snow in the forest only, on a place that Stormdag puts first, and on one in Sweden. */
+const skogregn = () => {
+  const d = syntetisk('varslet-1-tur', 'sverige-tur');
+  for (const [id, p] of Object.entries(d['prognose.json'].steder)) {
+    for (const dag of p.dager) {
+      Object.assign(dag, { vent: null, ventSkog: 'regn-pa-sno' });
+      dag.modus.stormdag = id === 'varslet-1-tur' ? 90 : 60;
+    }
+  }
+  return d;
+};
+/** Made up: every area says rule 5 tomorrow. */
+const omradeVent = () => {
+  const d = normal2b();
+  const o = structuredClone(d['omrader.json']);
+  for (const omrade of o.omrader) omrade.dager[1].vent = 'nysno-og-vind';
+  return { ...d, 'omrader.json': o };
 };
 
 const NORMAL = '2026-12-31T16:00:00Z';
@@ -165,6 +185,9 @@ const BILDER = live
       { navn: 'stedsside-varsel', data: normal2b, na: NORMAL, sti: '#kyrkjetaket', gjor: varselet, ...TELEFON, hele: true },
       { navn: 'modus-blatur', data: normal2b, na: NORMAL, gjor: modus('Blåtur'), ...TELEFON },
       { navn: 'modus-stormdag', data: normal2b, na: NORMAL, gjor: modus('Stormdag'), ...TELEFON },
+      { navn: 'stormdag-skogregn-syntetisk', data: skogregn, na: SYNT, gjor: modus('Stormdag'), ...TELEFON },
+      { navn: 'stormdag-skogregn-stedsside-syntetisk', data: skogregn, na: SYNT, sti: '?modus=stormdag#varslet-1-tur', gjor: async (side) => { await side.locator('.stedet .side-fare').waitFor(); }, ...TELEFON },
+      { navn: 'omrade-vent-syntetisk', data: omradeVent, na: NORMAL, gjor: neste, ...TELEFON },
       { navn: 'helga', data: normal2b, na: NORMAL, gjor: helga, ...TELEFON, hele: true },
       { navn: 'filter-tomt', data: normal2b, na: NORMAL, sti: '?kjoretid=1&type=heis', ...TELEFON },
       { navn: 'engelsk', data: normal2b, na: NORMAL, sti: '?lang=en', ...TELEFON, hele: true },
@@ -191,10 +214,13 @@ const BILDER = live
       { navn: 'kart-ikke-klar', data: medKart(null, false), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
     ];
 
+const kun = process.argv.includes('--kun') ? process.argv[process.argv.indexOf('--kun') + 1].split(',') : null;
+const valgt = kun ? BILDER.filter((b) => kun.includes(b.navn)) : BILDER;
+if (!valgt.length) throw new Error(`no picture called ${kun}`);
 const nettleser = await chromium.launch();
 let antall = 0;
 try {
-  for (const b of BILDER) {
+  for (const b of valgt) {
     const t = await tjener(join(rot, 'dist'), live ? null : b.data());
     for (const [bredde, hoyde] of b.storrelser) {
       for (const tema of b.temaer) {
