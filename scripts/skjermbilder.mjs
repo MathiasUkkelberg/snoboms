@@ -76,6 +76,18 @@ const omradeVent = () => {
   return { ...d, 'omrader.json': o };
 };
 
+/** "Treffer vi?" as it will look with ratings to count: the forecast hits and the misses are made up. */
+const treffFull = () => {
+  const d = les('normal');
+  const rad = (dagerFrem, n, andelRett, losSnoAvvikCm, losSnoDager) => ({ dagerFrem, n, andelRett, losSnoAvvikCm, losSnoDager });
+  const bom = (dato, sted, sagt, fore) => ({ dato, varsletDato: dato, sted, sagt, fore, forklaring: null, lenke: 'https://www.regobs.no/' });
+  d['treff.json'] = {
+    ...d['treff.json'], varsler: [rad(0, 212, 68, null, 40), rad(1, 190, 66, 2.1, 39), rad(3, 141, 61, 4.7, 37), rad(8, 49, null, null, 6)],
+    bom: [bom('2026-12-30', 'Eksempeltinden', 82, 1), bom('2026-12-29', 'Østre Blåbærhøa med et svært langt navn', 28, 5)],
+  };
+  return d;
+};
+
 const NORMAL = '2026-12-31T16:00:00Z';
 /** The normal set over the full-size scan. `farer` gives the regions these warnings in turn. */
 const medKart = (farer, skann = true) => () => {
@@ -188,6 +200,10 @@ const BILDER = live
       { navn: 'stormdag-skogregn-syntetisk', data: skogregn, na: SYNT, gjor: modus('Stormdag'), ...TELEFON },
       { navn: 'stormdag-skogregn-stedsside-syntetisk', data: skogregn, na: SYNT, sti: '?modus=stormdag#varslet-1-tur', gjor: async (side) => { await side.locator('.stedet .side-fare').waitFor(); }, ...TELEFON },
       { navn: 'omrade-vent-syntetisk', data: omradeVent, na: NORMAL, gjor: neste, ...TELEFON },
+      { navn: 'treffer-nesten-tom', data: () => les('normal'), na: NORMAL, sti: '#treffer-vi', ...TELEFON, hele: true },
+      { navn: 'treffer-full-oppdiktet', data: treffFull, na: NORMAL, sti: '#treffer-vi', ...ALLE },
+      { navn: 'treffer-full-oppdiktet-hele', data: treffFull, na: NORMAL, sti: '#treffer-vi', ...TELEFON, hele: true },
+      { navn: 'treffer-engelsk-oppdiktet', data: treffFull, na: NORMAL, sti: '?lang=en#treffer-vi', ...TELEFON, hele: true },
       { navn: 'helga', data: normal2b, na: NORMAL, gjor: helga, ...TELEFON, hele: true },
       { navn: 'filter-tomt', data: normal2b, na: NORMAL, sti: '?kjoretid=1&type=heis', ...TELEFON },
       { navn: 'engelsk', data: normal2b, na: NORMAL, sti: '?lang=en', ...TELEFON, hele: true },
@@ -230,7 +246,8 @@ try {
         const side = await kontekst.newPage();
         if (!live) await side.clock.install({ time: new Date(b.na) });
         await side.goto(`${t.url}${b.sti ?? ''}`, { waitUntil: 'networkidle' });
-        await side.locator(b.navn === 'ingen-data' ? '.feil' : b.sti?.includes('#') ? '.stedet' : '.forside').waitFor();
+        const klar = b.navn === 'ingen-data' ? '.feil' : b.sti?.includes('#treffer-vi') ? '.tekstside .tv' : b.sti?.includes('#') ? '.stedet' : '.forside';
+        await side.locator(klar).waitFor();
         await b.gjor?.(side);
         await side.screenshot({ path: join(ut, `${b.navn}-${bredde}-${tema === 'light' ? 'lys' : 'mork'}.png`), fullPage: b.hele ?? false });
         antall++;

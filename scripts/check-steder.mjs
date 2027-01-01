@@ -20,6 +20,8 @@ const OMRADER = {
   Trollheimen: 3022, Romsdal: 3023, Sunnmøre: 3024, Jotunheimen: 3028, Helgeland: 3018, 'Nord-Trøndelag': 3019,
   'Sør-Trøndelag': 3020, 'Nord-Gudbrandsdalen': 3025, Sverige: null,
 };
+/** The hashes that are pages of their own (web/src/app/url.ts): "Treffer vi?", and "Om" to come. */
+const SIDER = ['treffer-vi', 'om'];
 const UTEN_BROYTING = 'Vi har ikke funnet bekreftet brøyting.';
 
 const feil = [];
@@ -56,6 +58,7 @@ for (const f of fakta) {
     if (!ok) feil.push(`${f.id}: ${tekst}`);
   };
   krev(/^[a-z0-9-]+$/.test(f.id), 'the id must be a-z, 0-9 and hyphens (it goes into links and the archive)');
+  krev(!SIDER.includes(f.id), 'this id is the address of a page, so a link to it would not open the place');
   // All statuses: the file is in a public repository.
   const lenker = [...(f.kilder ?? []).map((k) => k.url), ...(f.hensyn ?? []).map((h) => h.url), ...(f.stengt ?? []).map((s) => s.url), ...(f.anlegg ? [f.anlegg] : [])];
   for (const url of lenker) {
