@@ -2,7 +2,7 @@
 # Branch `arkiv` in the folder .arkiv, for the arkiv job in .github/workflows/publiser.yml.
 #   hent     check the branch out, or start it empty the first time
 #   lagre    check what the run added, then commit and push it. Never force, never a change to a file that is there.
-# MORGEN=true (the 07:40 run): a missing file for today is a warning, since the 15:20 run can still write it.
+# MORGEN=true (the 07:13 run): a missing file for today is a warning, since the 15:33 run can still write it.
 # GH_TOKEN: if set, gh hands it to git for the push. It is never written to the repository's config.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

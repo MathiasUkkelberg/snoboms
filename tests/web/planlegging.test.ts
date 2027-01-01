@@ -18,7 +18,7 @@ const oslo = (dag: number, time: number, min: number): number => {
 
 describe('publiser.yml', () => {
   test('the five runs of the spec, none on a full hour', () => {
-    expect(crons.map((c) => `${c.time}:${c.min}`)).toEqual(['4:40', '7:40', '10:40', '15:20', '19:40']);
+    expect(crons.map((c) => `${c.time}:${c.min}`)).toEqual(['4:13', '7:13', '10:13', '15:33', '19:13']);
     expect(crons.every((c) => c.min !== 0)).toBe(true);
   });
 
@@ -37,9 +37,9 @@ describe('publiser.yml', () => {
     expect(Math.max(...hull) / 60).toBeLessThan(GAMMEL_TIMER);
   });
 
-  test('the archive is written by the 07:40 and 15:20 runs, and by a manual run on main', () => {
+  test('the archive is written by the 07:13 and 15:33 runs, and by a manual run on main', () => {
     const nevnt = new Set([...yml.matchAll(/github\.event\.schedule == '([^']+)'/g)].map((m) => m[1]));
-    expect(nevnt).toEqual(new Set(['40 7 * * *', '20 15 * * *']));
+    expect(nevnt).toEqual(new Set(['13 7 * * *', '33 15 * * *']));
     expect(yml.match(/contents: write/g)).toHaveLength(1);
     expect(existsSync(sti('.github/workflows/arkiv.yml')), 'two writers of the archive').toBe(false);
   });
