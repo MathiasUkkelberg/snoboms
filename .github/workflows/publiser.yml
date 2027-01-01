@@ -3,7 +3,8 @@
 #   schedule:        live pipeline → data gates → build → deploy. No browser tests, so a flaky one can't make the data old.
 #                    It builds the newest commit that passed every check, so a red push never reaches the page this way.
 # Times are UTC, so daylight saving can't move them: 15:20 UTC is 16:20 or 17:20 in Norway, after the warnings at 16.
-# The 07:40 run writes the day's archive file, with the terrain cells beside it; 15:20 writes it only if it is missing.
+# The 07:40 run writes the day's archive file, with the terrain cells beside it; 15:20 writes it only if it is missing,
+# and so does a manual run on main.
 # If the pipeline or a data gate fails, nothing is deployed: the old page stays and ages in the browser.
 name: publiser
 
@@ -104,7 +105,7 @@ jobs:
       # For the arkiv job, before the build: a failed build or deploy must not lose the day.
       - name: Today's archive file
         id: arkivfil
-        if: github.event.schedule == '40 7 * * *' || github.event.schedule == '20 15 * * *'
+        if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.schedule == '40 7 * * *' || github.event.schedule == '20 15 * * *'
         shell: bash
         run: |
           dato=$(node -p 'JSON.parse(require("fs").readFileSync("data/prognose.json")).dager[0]')
@@ -191,7 +192,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DATO: ${{ needs.bygg.outputs.dato }}
-          MORGEN: ${{ github.event.schedule == '40 7 * * *' }}
+          MORGEN: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '40 7 * * *' }}
         run: |
           mal=".arkiv/${DATO:0:4}/$DATO.json"
           ny="$RUNNER_TEMP/arkiv-inn/$DATO.json"
