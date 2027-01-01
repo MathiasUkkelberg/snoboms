@@ -521,3 +521,66 @@ def test_when_time_runs_out_the_status_says_so_and_the_next_run_goes_on(tmp_path
     vaer, st = ecmwf.hent(neste.nett(), tmp_path, NA, I_DAG)
     assert st["ok"] and vaer.mangler == [] and "(0 earlier wind" in st["feil"]
     assert len(neste.urler) < 140 - len(tregt.urler) + 40      # what the first run got is not fetched again
+
+
+# ───────── The night before, for Vårføre ─────────
+
+MARS = dt.date(2027, 3, 15)
+
+
+def _netter(felt: list) -> set:
+    """The (valid time) of the temperature and cloud fields at 00 and 06 UTC."""
+    tider = (r + dt.timedelta(hours=int(s)) for r, strom, s, n in felt if strom == "oper" and n in ecmwf.TT)
+    return {t for t in tider if t.hour in (0, 6)}
+
+
+def test_night_fields_are_asked_for_in_season_only():
+    for i_dag, antall in ((I_DAG, 0), (dt.date(2027, 2, 24), 4), (MARS, 9), (dt.date(2027, 8, 30), 2), (dt.date(2027, 9, 1), 0)):
+        for time_ in (0, 12):
+            krav, ekstra = ecmwf.behov(ecmwf.utc_kl(i_dag, time_), i_dag)
+            netter = _netter(krav + ekstra)
+            assert len(netter) == 2 * antall and all(t.month in range(3, 9) for t in netter)
+    # today's night lies before a 12z run: it comes from the 00z run
+    _, ekstra = ecmwf.behov(ecmwf.utc_kl(MARS, 12), MARS)
+    k00 = ecmwf.utc_kl(MARS, 0)
+    assert {(r, s) for r, _, s, n in ekstra if n == "tcc" and r + dt.timedelta(hours=int(s)) in (k00, ecmwf.utc_kl(MARS, 6))} == {(k00, "0"), (k00, "6")}
+
+
+def i_mars(o: Opptak) -> Opptak:
+    """The recording moved to March, with made-up ski-hour and night values: -5 and -3 C at 00 and 06 UTC under 20 and 40 % cloud,
+    3 C at 12 UTC, and on the first day -1 C at 09 UTC."""
+    ny = Opptak(ROT / "pipeline")
+    ny.ec = {(f"{dt.datetime.strptime(r, '%Y%m%d%H') + (MARS - I_DAG):%Y%m%d%H}", strom): dict(felt) for (r, strom), felt in o.ec.items()}
+
+    def flatt(verdi, navn):
+        return ecmwf.pakk(np.full(ecmwf.FORM, float(verdi)), navn)
+
+    k = ecmwf.utc_kl(MARS, 0)
+    oper = ny.ec[f"{k:%Y%m%d%H}", "oper"]
+    for d in range(9):
+        for time_, temp, sky in ((0, -5, .2), (6, -3, .4), (12, 3, .5)):
+            steg = str(24 * d + time_)
+            for n in ecmwf.TT:
+                oper[steg, n] = flatt(sky if n == "tcc" else temp + 273.15, n)
+    for n in (*ecmwf.UVG, *ecmwf.TT):
+        oper["9", n] = oper["12", n] if n in ecmwf.UVG else flatt(.5 if n == "tcc" else 272.15, n)
+    return ny
+
+
+def test_night_and_noon_values_on_march_data(tmp_path, opptak):
+    vaer, st = ecmwf.hent(Nett(i_mars(opptak)), tmp_path, NA + (MARS - I_DAG), MARS)
+    dager = [str(MARS + dt.timedelta(q)) for q in range(9)]
+    d = vaer.dagvaer(vaer.ved(*PUNKT), dager)
+    assert d["nattTemp"] == pytest.approx([-5] * 9) and d["nattSky"] == pytest.approx([30] * 9)
+    assert d["temp12"] == pytest.approx([3] * 9) and d["temp"][:2] == pytest.approx([1, 3])     # temp averages 09 where it exists
+    assert "at night" not in st["feil"]
+
+
+def test_without_night_fields_the_values_are_missing_not_guessed(tmp_path, opptak):
+    o = i_mars(opptak)
+    for (_, strom), felt in o.ec.items():
+        if strom == "oper":
+            felt.pop(("6", "tcc"), None)                      # one field of the first night
+    vaer, st = ecmwf.hent(Nett(o), tmp_path, NA + (MARS - I_DAG), MARS)
+    d = vaer.dagvaer(vaer.ved(*PUNKT), [str(MARS), str(MARS + dt.timedelta(1))])
+    assert np.isnan(d["nattSky"][0]) and d["nattSky"][1] == pytest.approx(30) and "1 at night" in st["feil"]

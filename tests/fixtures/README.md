@@ -46,8 +46,8 @@ dates (the day before the freeze's first is null). `lag.py --celler` rebuilds al
 
     .venv/bin/python -m pipeline.kjor --ut tests/fixtures/web/normal --opptak tests/fixtures/pipeline --na 2026-12-31T15:45:00Z
 
-The real model and real sources, `meta.fixture = true`, so a publish build refuses it. Approved places only. No `profil/`
-yet (Phase 2b). `celler.json`, `celler/<date>.bin` and `celler-index.<versjon>.bin` hold the 400 cells around Oppdal; live
+The real model and real sources, `meta.fixture = true`, so a publish build refuses it. Approved places only, except that
+`omrader.json` counts every place that isn't `avvist`. `profil/<id>.json` for each place. `celler.json`, `celler/<date>.bin` and `celler-index.<versjon>.bin` hold the 400 cells around Oppdal; live
 data has no index there (the web's is in `web/public/terreng/`). Run the command again when the model, a source module or `pipeline/` changes:
 `tests/py/test_kilder_kjor.py` fails until the two agree.
 

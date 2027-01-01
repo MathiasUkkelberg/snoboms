@@ -7,6 +7,9 @@ The sources are fetched at the same time, one thread each, and one that fails, i
 A dead source never stops a run: its last good answer is used and meta.json says how old it is. The run stops with
 exit code 1, and leaves --ut untouched, only when NVE has no usable data at all or the ranking table is broken.
 
+The snow profiles (profil/<id>.json) and the areas (omrader.json) can't stop anything either: a crash prints a line and
+leaves out the file(s).
+
 The terrain cells (data-static/celler.npz) come after the places and can't stop anything: whatever goes wrong with them
 prints a line and leaves out celler.json and celler/. --cellefrist <seconds> is their NVE budget (default 330).
 
@@ -51,7 +54,8 @@ FAKTA = ("id", "navn", "type", "omrade", "land", "lat", "lon", "status", "parker
          "hensyn", "stengt", "kilder", "kontrollert")
 TERRENG = ("topp", "skiHoyde", "heng", "kjoretid", "varsomRegion")
 TERRENG_VALGFRI = ("ferje", "skog")      # passed on when the row has them
-SVERIGE = 9001                           # contracts.ts: the "region" of the Swedish cells, which has no Varsom warning
+SVERIGE = 9001                           # contracts.ts: the "region" of Sweden (cells and areas), which has no Varsom warning
+SVERIGE_NAVN = "Sverige"
 CELLE_MANGLER, CELLE_VENT = 127, 128     # contracts.ts
 
 
@@ -223,6 +227,33 @@ def lag_skann(celler: dict, sett: nve_celler.Sett, vaer: ecmwf.Vaer, datoer: lis
     return filer, sjanse.tobytes()
 
 
+# ───────────────────────── The place page and the areas ─────────────────────────
+
+def lag_profiler(rader: list[tuple[dict, dict, dict]], dager: list[str], modell: dict, kjort: str) -> dict:
+    """{profil/<id>.json} for the places on the site, or {} if the model crashes. rader: (sted, inn, StedPrognose)."""
+    try:
+        return {f"profil/{s['id']}.json": {"id": s["id"], "kjort": kjort, "dager": m.lag_profil(s, inn, dager, modell)}
+                for s, inn, _ in rader}
+    except Exception as e:  # noqa: BLE001
+        si_feil("snow profiles left out", e)
+        return {}
+
+
+def lag_omraader(rader: list[tuple[dict, dict, list]], varsler: dict, dager: list[str], modell: dict) -> list[dict] | None:
+    """Omrade[] from every place that isn't `avvist`, or None if the model crashes. rader: (sted, StedPrognose, score).
+    An area is a Varsom region, under Varsom's own name, or all of Sweden."""
+    try:
+        inn = []
+        for sted, prognose, score in rader:
+            region = sted["varsomRegion"]
+            navn = SVERIGE_NAVN if region is None else varsom.regionnavn(varsler, region, dager[0])[0]
+            inn.append({"region": SVERIGE if region is None else region, "navn": navn, "prognose": prognose, "score": score})
+        return m.lag_omrader(inn, modell)
+    except Exception as e:  # noqa: BLE001
+        si_feil("omrader.json left out", e)
+        return None
+
+
 # ───────────────────────── The sources ─────────────────────────
 
 def hent_kilde(kilde: str, hent, nett: Nett, tom):
@@ -312,6 +343,7 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
     modell = m.les_modell()
     i = data.datoer().index(dager[0])
     rader, med_data, byttet = {}, 0, []
+    sider, i_omrader = [], []                    # for the place pages (approved only) and the areas (all)
     for sted, (inn, n) in zip(steder, lag_alle_inn(steder, data, blokker, vaer, dager)):
         med_data += all(inn[t][i:i + 2].size == 2 and not any(x != x for x in inn[t][i:i + 2]) for t in nve.BAERENDE)
         if n and sted["status"] == "godkjent":
@@ -321,6 +353,9 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
         sjekk_rangering(sted, prognose, dager)
         vind_topp = [round(float(x), 1) if np.isfinite(x) else None for x in inn["dagvaer"]["vindTopp"]]
         rader[sted["id"]] = (prognose, score, sted["status"] == "godkjent", vind_topp)
+        i_omrader.append((sted, prognose, score))
+        if sted["status"] == "godkjent":
+            sider.append((sted, inn, prognose))
     if not med_data:
         raise Stopp(f"NVE has no usable data for today and tomorrow ({st_nve['feil']})")
     print(f"places: {len(steder)}, with NVE data for today: {med_data}", flush=True)
@@ -330,7 +365,9 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
         tekst = (f"{sum(byttet)} of {len(publisert) * nve.FRAM} forecast temperatures at {len(byttet)} of {len(publisert)} "
                  f"published places replaced by ECMWF (NVE more than {nve.EC_AVVIK:.0f} K off)")
         st_nve["feil"] = "; ".join(x for x in (st_nve["feil"], tekst) if x)
+    omrader = lag_omraader(i_omrader, varsler, dager, modell)
     i_bruk = {s["varsomRegion"] for s in publisert if s["varsomRegion"] is not None} | celle_regioner
+    i_bruk |= {o["region"] for o in omrader or []} - {SVERIGE}      # an area's best day is shown with its danger beside it
     meta = {"kontrakt": KONTRAKT, "kjort": kjort, "modell": modell["versjon"], "kilder": [st_nve, st_ec, st_varsom, st_regobs]}
     if fixture:
         meta["fixture"] = True
@@ -342,6 +379,9 @@ def kjor(nett: Nett, na: dt.datetime, cache: Path, steder: list[dict], fixture: 
         "varsom.json": varsom.fil({r: v for r, v in varsler.items() if r in i_bruk}, dager, i_dag, kjort),
         "obs.json": regobs.fil(obs, publisert, kjort),
     }
+    filer |= lag_profiler(sider, dager, modell, kjort)
+    if omrader is not None:
+        filer["omrader.json"] = {"kjort": kjort, "omrader": omrader}
     treff = lag_treff(kjort, modell)
     if treff is not None:
         filer["treff.json"] = treff

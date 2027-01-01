@@ -19,7 +19,7 @@ ROT = Path(__file__).resolve().parents[2]
 OPPTAK = ROT / "tests" / "fixtures" / "pipeline"
 NA = "2026-12-31T15:45:00Z"
 SKJEMA = json.loads((ROT / "schema" / "kontrakt.schema.json").read_text(encoding="utf-8"))
-TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "obs": "ObsFil", "treff": "Treff"}
+TYPER = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "obs": "ObsFil", "treff": "Treff", "omrader": "OmraderFil"}
 
 
 def valider(obj, type_):
@@ -34,6 +34,15 @@ def kjoer(ut: Path, *ekstra: str) -> int:
 
 def les(ut: Path, navn: str):
     return json.loads((ut / f"{navn}.json").read_text(encoding="utf-8"))
+
+
+def valider_profiler(ut: Path) -> dict:
+    """{id: Profil}, each one checked."""
+    profiler = {f.stem: les(ut, f"profil/{f.stem}") for f in sorted((ut / "profil").glob("*.json"))}
+    for i, p in profiler.items():
+        valider(p, "Profil")
+        assert p["id"] == i
+    return profiler
 
 
 def innhold(mappe: Path) -> dict:
@@ -62,10 +71,51 @@ def test_output_follows_the_contract_and_holds_approved_places_only(normal):
     assert prognose["dager"][0] == "2026-12-31" and len(prognose["dager"]) == 9
     with np.load(OPPTAK / "celler.npz") as c:                    # every region with cells too
         celleregioner = {int(r) for r in c["region"]} - {9001}
-    assert {r["id"] for r in v["regioner"]} == {s["varsomRegion"] for s in steder if s["varsomRegion"]} | celleregioner
+    omraderegioner = {o["region"] for o in les(ut, "omrader")["omrader"]} - {9001}
+    assert {r["id"] for r in v["regioner"]} == {s["varsomRegion"] for s in steder if s["varsomRegion"]} | celleregioner | omraderegioner
     valider(les(ut, "celler"), "CellerMeta")
     dager = [d for s in prognose["steder"].values() for d in s["dager"]]
     assert all(d["sjanse"] is not None and d["sprik"] and d["vind"] is not None and d["temp"] is not None for d in dager)
+
+
+def test_every_place_has_a_profile_that_adds_up_to_its_depth(normal):
+    ut = normal[0] / "data"
+    prognose, profiler = les(ut, "prognose"), valider_profiler(ut)
+    assert set(profiler) == {s["id"] for s in les(ut, "steder")}
+    forste = dt.date.fromisoformat(prognose["dager"][0])
+    for i, p in profiler.items():
+        assert p["kjort"] == NA
+        assert [d["dato"] for d in p["dager"]] == [str(forste + dt.timedelta(q)) for q in range(-6, 9)]
+        for lag, dag in zip(p["dager"][6:], prognose["steder"][i]["dager"]):     # also catches a shift of a day
+            assert lag["dato"] == dag["dato"] and round(sum(x["cm"] for x in lag["lag"]), 6) == dag["sale"]
+
+
+def test_areas_count_every_place_that_is_not_rejected_and_carry_varsoms_names(normal):
+    ut = normal[0] / "data"
+    fil, v = les(ut, "omrader"), les(ut, "varsom")
+    assert fil["kjort"] == NA
+    fakta = json.loads((OPPTAK / "steder.json").read_text(encoding="utf-8"))
+    terreng = {t["id"]: t for t in json.loads((OPPTAK / "steder-terreng.json").read_text(encoding="utf-8"))}
+    antall = {}
+    for f in fakta:
+        if f["status"] != "avvist" and f["id"] in terreng:
+            region = terreng[f["id"]]["varsomRegion"] if f["land"] == "NO" else 9001
+            antall[region] = antall.get(region, 0) + 1
+    navn = {r["id"]: r["navn"] for r in v["regioner"]} | {9001: "Sverige"}
+    assert {o["region"]: (o["navn"], o["antall"]) for o in fil["omrader"]} == {r: (navn[r], n) for r, n in antall.items() if n >= 3}
+    assert 9001 in antall and sum(antall.values()) > len(les(ut, "steder"))      # Sweden, and places that are only `sjekkes`
+
+
+@pytest.mark.parametrize("funksjon,borte", [("lag_profil", "profil"), ("lag_omrader", "omrader.json")])
+def test_a_crash_in_the_profiles_or_areas_leaves_them_out_and_nothing_else(tmp_path, monkeypatch, capsys, funksjon, borte):
+    def krasj(*a):
+        raise KeyError("x")
+
+    monkeypatch.setattr(kjor.m, funksjon, krasj)
+    assert kjoer(tmp_path / "data") == 0
+    assert not (tmp_path / "data" / borte).exists() and "left out: KeyError" in capsys.readouterr().err
+    assert {"prognose.json", "celler.json"} <= {f.name for f in (tmp_path / "data").iterdir()}
+    assert (tmp_path / "data" / ("omrader.json" if borte == "profil" else "profil")).exists()
 
 
 def test_web_normal_is_this_output(normal):
@@ -88,6 +138,9 @@ def test_the_archive_has_every_place_and_only_approved_ones_are_ranked(normal, t
     assert set(dag["steder"]) == {i for i, f in fakta.items() if f["status"] != "avvist"}
     ikke = [i for i in dag["steder"] if fakta[i]["status"] != "godkjent"]
     assert ikke and not any(any(dag["steder"][i]["rangert"]) for i in ikke)
+    for i, p in les(normal[0] / "data", "prognose")["steder"].items():
+        for modus in ("blatur", "stormdag"):
+            assert dag["steder"][i][modus] == [d["modus"][modus] for d in p["dager"]]
     assert all(len(dag["steder"][ikke[0]][k]) == 9 for k in ("score", "sjanse", "losSno", "niva", "rangert", "sprik"))
     foer = fil.read_bytes()
     assert kjoer(tmp_path / "data", "--arkiv", str(normal[0] / "arkiv")) == 0 and fil.read_bytes() == foer   # never overwritten
@@ -110,6 +163,8 @@ def test_a_dead_source_with_and_without_cache(tmp_path, kilde, art):
         assert kode == 1 and not ny.exists()
         return
     assert kode == 0
+    valider(les(ny, "omrader"), "OmraderFil")
+    assert valider_profiler(ny)
     st = {k["id"]: k for k in les(ny, "meta")["kilder"]}
     assert st[kilde]["hentet"] is None
     steder = {s["id"]: s for s in les(ny, "steder")}

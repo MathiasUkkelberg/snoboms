@@ -19,6 +19,7 @@ def lag_dag(kontrakt: int, kjort: str, modell: str, dager: list[str], mangler: l
             "score": score,
             **{navn: [x[navn] for x in d] for navn in ("sjanse", "losSno", "nysno24", "sale", "temp", "vind", "sprik", "sky")},
             "vindTopp": vind_topp,
+            **{navn: [x["modus"][navn] for x in d] for navn in ("blatur", "stormdag")},
             "niva": [x["fare"]["niva"] for x in d],
             "rangert": [godkjent and x["rangering"]["rangert"] for x in d],
         }

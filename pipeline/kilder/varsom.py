@@ -46,6 +46,12 @@ def lenke(region: int, dato: str) -> str:
     return f"https://www.varsom.no/snoskred/varsling/varsel/{quote(navn(region)[0])}/{dato}"
 
 
+def regionnavn(data: dict, region: int, dato: str) -> tuple[str, str]:
+    """(name, type) as the fetched warnings give them, for that date if there is one."""
+    poster = data.get(region, {}).get("nb", {})
+    return navn(region, poster.get(dato) or next(iter(poster.values()), None))
+
+
 # ───────────────────────── Validate ─────────────────────────
 
 def les_post(v, region: int) -> tuple[str, dict] | None:
@@ -197,7 +203,6 @@ def fil(data: dict, dager: list[str], i_dag: dt.date, kjort: str) -> dict:
                           "nb": tekst(nb) if vurdert else None,
                           # an English text for another level or publication would contradict the badge
                           "en": tekst(en) if vurdert and en and en.get("DangerLevel") == nb["DangerLevel"] else None})
-        siste = post["nb"].get(dager[0]) or next(iter(post["nb"].values()), None)
-        n, t = navn(region, siste)
+        n, t = regionnavn(data, region, dager[0])
         regioner.append({"id": region, "navn": n, "type": t, "hentet": post["hentet"], "dager": rader})
     return {"kjort": kjort, "kreditering": KREDIT, "regioner": regioner}

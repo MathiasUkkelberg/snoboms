@@ -6,7 +6,8 @@
 - Neighbouring messages of one file are fetched in one Range request (bolker). Each is still checked and decoded on its own.
 - At most 3 requests at once (nett.py). On 503: wait 2-4-8-16 s, then switch between S3 and data.ecmwf.int.
 - Fetch order, because the time budget (nett.py) can run out: required fields, then earlier days' wind (newest first; it
-  sets the NVE/ECMWF ratio behind days 5-8), then 09 UTC (ski hours only). The status never hides a missing field: `feil`
+  sets the NVE/ECMWF ratio behind days 5-8), then 09 UTC (ski hours only), then, for ski days in the Vårføre season,
+  temperature and cloud at 00 and 06 UTC (the night before). The status never hides a missing field: `feil`
   says how many, also when `ok`. `Vaer.mangler` says what was lost of what the archived record depends on (tapt).
 - S3 answers 503 SlowDown for single old objects, sometimes for minutes, and only S3 keeps them. Earlier wind still missing
   at the end is asked for once more, with the full back-off, and what is missing after that is named in the log.
@@ -24,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from pipeline.kilder.nett import Feil, Nett
+from pipeline.modell.modus import SESONG
 from pipeline.modell.usikkerhet import naermest_50
 
 UTC = dt.timezone.utc
@@ -37,6 +39,7 @@ NIVAA = ("925", "850", "700")
 UVG = tuple(f"{p}{n}" for n in NIVAA for p in ("u", "v", "gh"))
 TT = (*(f"t{n}" for n in NIVAA), "tcc")
 SKITIMER = (9, 12)                       # UTC inside ski hours 10-15 Oslo time
+NATTIMER = (0, 6)                        # UTC on the ski day: the night before, for Vårføre
 HISTORIE = 7                             # days of earlier wind, for the NVE/ECMWF ratio
 MAKS_STEG = 240
 DATA_HAR = dt.timedelta(hours=48)        # data.ecmwf.int keeps a few days; its 404 says nothing about an older run
@@ -324,8 +327,8 @@ def siste_tid(i_dag: dt.date) -> dt.datetime:
 
 def behov(kjoring: dt.datetime, i_dag: dt.date) -> tuple[list, list]:
     """(required, optional) fields as (run, stream, step, name), both in the order they are fetched. Optional ones are
-    earlier days (historikk) and then 09 UTC."""
-    krav, ekstra = [], []
+    earlier days (historikk), then 09 UTC, then the nights of the ski days in SESONG."""
+    krav, ekstra, natt = [], [], []
     v = kjoring
     while v <= siste_tid(i_dag):
         krav += [(kjoring, "oper", str(timer(v, kjoring)), n) for n in UVG]
@@ -339,10 +342,13 @@ def behov(kjoring: dt.datetime, i_dag: dt.date) -> tuple[list, list]:
                 continue
             navn = TT + UVG
             (krav if h == 12 and r == kjoring else ekstra).extend((r, "oper", str(steg), n) for n in navn)
+        for v in (utc_kl(d, h) for h in NATTIMER if d.month in SESONG):    # the wind fields have gh already
+            r = kjoring if v >= kjoring else tolvte(v)
+            natt.extend((r, "oper", str(timer(v, r)), n) for n in TT)
         steg = timer(utc_kl(d, 12), kjoring)
         krav += [(kjoring, "enfo", str(max(0, steg)), n) for n in ("es_t850", "es_ws850")]
         krav += [(kjoring, "enfo", f"{a}-{a + 24}", n) for a in vinduer(kjoring, d) for n in ("tpg5", "tpg10")]
-    return list(dict.fromkeys(krav)), list(dict.fromkeys(historikk(kjoring, i_dag) + ekstra))
+    return list(dict.fromkeys(krav)), list(dict.fromkeys(historikk(kjoring, i_dag) + ekstra + natt))
 
 
 def historikk(kjoring: dt.datetime, i_dag: dt.date) -> list:
@@ -513,9 +519,11 @@ def hent(nett: Nett, mappe: Path, na: dt.datetime, i_dag: dt.date) -> tuple["Vae
         borte = _mangler(lager, ekstra)
         _logg_borte(borte)
         gamle_borte = sum(f in tidligere for f in borte)
+        natt_borte = sum(n in TT and (r + dt.timedelta(hours=int(st))).hour in NATTIMER for r, _, st, n in borte)
         if borte:
             hull = (f"{len(borte)} of {len(ekstra)} optional fields missing ({gamle_borte} earlier wind, "
-                    f"{len(borte) - gamle_borte} at 09 UTC)" + (", time budget used up" if nett.igjen("ecmwf") <= 0 else ""))
+                    f"{len(borte) - gamle_borte - natt_borte} at 09 UTC" + (f", {natt_borte} at night" if natt_borte else "") + ")"
+                    + (", time budget used up" if nett.igjen("ecmwf") <= 0 else ""))
     lager.lagre()       # also after a run that was not completed: the next one goes on from here
     tider = _samle(lager, valgt, na, i_dag)
     tider.mangler = tapt(lager, valgt, i_dag)
@@ -637,14 +645,22 @@ class Vaer:
         return middel, maks
 
     def dagvaer(self, serie: dict, dager: list[str]) -> dict[str, np.ndarray]:
-        """Ski hours: 12 UTC, averaged with 09 UTC where it exists. Real wind; direction it comes FROM, via u and v."""
+        """Ski hours: 12 UTC, averaged with 09 UTC where it exists. Real wind; direction it comes FROM, via u and v.
+        For Vårføre: temp12 is 12 UTC alone, nattTemp the lowest and nattSky the mean of 00 and 06 UTC on the date (both
+        times or NaN; only fetched for SESONG)."""
         fart = np.hypot(serie["u"], serie["v"])
-        ut = {k: np.full((*fart.shape[:-1], len(dager)), np.nan) for k in ("temp", "vind", "vindFra", "sky")}
+        ut = {k: np.full((*fart.shape[:-1], len(dager)), np.nan)
+              for k in ("temp", "vind", "vindFra", "sky", "nattTemp", "nattSky", "temp12")}
         for q, d in enumerate(dager):
             dato = dt.date.fromisoformat(d)
+            natt = [self.plass.get(utc_kl(dato, h)) for h in NATTIMER]
+            if None not in natt:
+                ut["nattTemp"][..., q] = serie["temp"][..., natt].min(axis=-1)      # NaN if either is
+                ut["nattSky"][..., q] = serie["sky"][..., natt].mean(axis=-1)
             tolv = self.plass.get(utc_kl(dato, 12))
             if tolv is None:
                 continue
+            ut["temp12"][..., q] = serie["temp"][..., tolv]
             ni = self.plass.get(utc_kl(dato, 9))
 
             def snitt(verdier, har_ni):

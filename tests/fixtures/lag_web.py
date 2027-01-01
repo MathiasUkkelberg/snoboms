@@ -292,7 +292,7 @@ def validator(skjema, type_):
 
 def valider(skjema):
     typer = {"meta": "Meta", "prognose": "Prognose", "varsom": "VarsomFil", "obs": "ObsFil", "treff": "Treff", "celler": "CellerMeta",
-             "steder": "Sted"}
+             "omrader": "OmraderFil", "steder": "Sted"}
     v = {t: validator(skjema, t) for t in [*typer.values(), "Profil"]}
     n = 0
     for f in sorted((FX / "web").rglob("*.json")):
