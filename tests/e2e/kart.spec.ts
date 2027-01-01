@@ -1,7 +1,9 @@
 // The map on the screen (spec phase-2 §4 and criteria 3, 7). The colours are judged on the painted pixels. Every cell
 // state is also judged pixel by pixel in check:sikkerhet:kart; here it is the page as a whole.
 import type { Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { FAST, type Datasett } from '../../scripts/lib/forventet.ts';
+import { fulltSett, type Fareverdi, type Region } from '../../scripts/lib/fullsett.ts';
 import {
   ensartet, expect, fargede, farget, hentetFor, kunMobil, les, ordtest, overflyt, server, skannet, test, velgDag, visBratte, type Server, type Vakt,
 } from './hjelp.ts';
@@ -200,5 +202,227 @@ test.describe('the terrain map', () => {
     await expect(page.locator('.kart [data-type="bratt"].kartsymbol, .kart .maplibregl-marker [data-type="bratt"]')).toHaveCount(0);
     await visBratte(page);
     await expect(page.locator('.kart .maplibregl-marker [data-type="bratt"]').first()).toBeAttached();
+  });
+});
+
+// ── Every approved place and every region (review 2a round 1, must-fix 1, 3 and 4) ─────────────────────────────────────
+// The small fixtures have four regions and a handful of places, and there the strip, the panel and the scroll all looked
+// fine. These gates run on phones, on the full set.
+
+const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
+const FOR_13_TIMER = '2026-12-31T03:45:00Z';                  // data fetched then are 13 h old at NA
+const utstedt = (niva: 1 | 2 | 3 | 4 | 5, status: 'varslet' | 'tendens' = 'varslet'): Fareverdi =>
+  ({ status, niva, publisert: '2026-12-31T14:36:39Z' });
+const IKKE: Fareverdi = { status: 'ikke-vurdert', niva: null, publisert: null };
+/** Three statuses: level 2, level 1 and not assessed (Sweden with it). */
+const TRE = (r: Region): Fareverdi => (r.id === 3023 || r.id === 3024 ? utstedt(2) : r.id === 3022 ? utstedt(1) : IKKE);
+/** Five statuses: level 4, 3 and 2, a tendency and not assessed. */
+const FEM = (r: Region): Fareverdi => (r.id === 3023 ? utstedt(4) : r.id === 3024 ? utstedt(3)
+  : r.id === 3022 ? utstedt(2, 'tendens') : r.id === 3018 ? utstedt(2) : IKKE);
+
+/** The page with all places and regions. `bit` is set on every chance byte (128 = rule 5). */
+async function apneFullt(side: Page, vakt: Vakt, fare: (r: Region) => Fareverdi, o: { gammel?: boolean; sti?: string; bit?: number } = {}) {
+  const full = fulltSett(DIST, normal(), fare);
+  const data = hentetFor(full.data, o.gammel ? FOR_13_TIMER : NA);
+  expect(data.steder.length, 'all approved places').toBeGreaterThanOrEqual(75);
+  expect(full.omrader.length, 'all regions with an outline').toBe(11);
+  const celler = full.skann.filer['celler.json'] as { versjon: string; antall: number };
+  await apne(side, vakt, data, (s) => {
+    s.skann = {
+      versjon: celler.versjon, antall: celler.antall,
+      dag: (i) => {
+        const bytes = Uint8Array.from(full.skann.filer[`celler/${data.prognose.dager[i]}.bin`] as Uint8Array);
+        if (o.bit) for (let c = 0; c < celler.antall; c++) bytes[c]! |= o.bit;
+        return bytes;
+      },
+    };
+  }, o.sti ?? VIS_KART);
+  return { data, omrader: full.omrader };
+}
+/** The map is there, its colours are asked for and the layout has settled. */
+async function ferdig(side: Page): Promise<void> {
+  await expect(side.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
+  await expect(kart(side)).toHaveAttribute('data-snolag', /^\d{4}-/, { timeout: 20_000 });
+  await expect(side.locator('.kart .kart-melding[role="status"]').filter({ hasText: /Laster/ })).toHaveCount(0);
+  await side.waitForLoadState('networkidle');
+  await side.waitForTimeout(800);
+}
+const kunTelefon = (navn: string): void => {
+  test.skip(navn.endsWith('-1440x900'), 'the phone layout');
+  test.setTimeout(60_000);
+};
+
+test.describe('the map with every place and every region, on a phone', () => {
+  for (const [hva, fare, grense] of [['three statuses', TRE, 0.25], ['five statuses', FEM, 0.35]] as const) {
+    for (const gammel of [false, true]) {
+      test(`badges: ${hva}, ${gammel ? '13 h old' : 'fresh'}, at most ${grense * 100} % of the map`, async ({ page, vakt }, info) => {
+        kunTelefon(info.project.name);
+        const { data, omrader } = await apneFullt(page, vakt, fare, { gammel });
+        await ferdig(page);
+        await page.locator('.kart-ramme').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+        const ider = () => page.$$eval('.kart [data-region]', (alle) => alle.map((e) => Number((e as HTMLElement).dataset.region)).sort((a, b) => a - b));
+        await expect.poll(ider, { message: 'every region once, in the strip or on the map' }).toEqual(omrader.map((o) => o.id).sort((a, b) => a - b));
+
+        const malt = await page.evaluate(() => {
+          const ramme = document.querySelector('.kart-ramme')!.getBoundingClientRect();
+          const bokser = Array.from(document.querySelectorAll('.kart-stripe *'), (e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+          const bunn = Math.max(ramme.top, ...bokser.map((r) => r.bottom));
+          const symboler = Array.from(document.querySelectorAll('.kart .maplibregl-marker button[data-type]'));
+          return {
+            andel: (bunn - ramme.top) / ramme.height,
+            symboler: symboler.length,
+            under: symboler.filter((s) => s.getBoundingClientRect().top < bunn - 0.5).map((s) => s.getAttribute('aria-label')),
+            brutt: Array.from(document.querySelectorAll('.kart .fm-navn'))
+              .filter((n) => n.getClientRects().length !== 1 || n.getBoundingClientRect().right > ramme.right + 0.5).map((n) => n.textContent),
+            navnIStripen: document.querySelectorAll('.kart-stripe .fm-navn').length,
+            iStripen: document.querySelectorAll('.kart-stripe [data-region]').length,
+            // Each badge in the strip: what is on top in its middle?
+            tar: Array.from(document.querySelectorAll('.kart-stripe .fm-gruppe, .kart-stripe > [data-region]'), (e) => {
+              const r = e.getBoundingClientRect();
+              return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.tagName;
+            }),
+            gammelt: document.querySelector('.kart-stripe')!.textContent!.match(/Gammelt varsel/g)?.length ?? 0,
+          };
+        });
+        expect.soft(malt.andel, 'how far down the strip reaches, as a share of the map').toBeLessThanOrEqual(grense);
+        expect(malt.symboler, 'place symbols on the map').toBe(data.steder.filter((s) => s.type !== 'bratt').length);
+        expect.soft(malt.under, 'place symbols that start under the strip').toEqual([]);
+        expect.soft(malt.navnIStripen, 'every region in the strip is named').toBe(malt.iStripen);
+        expect.soft(malt.brutt, 'names that break or are cut').toEqual([]);
+        expect.soft(malt.tar.filter((t) => t !== 'CANVAS'), 'touches go through the strip to the map').toEqual([]);
+        if (gammel) expect.soft(malt.gammelt, '«Gammelt varsel» is said once').toBe(1);
+        // Every region carries its own status, not a neighbour's.
+        const vist = await page.$$eval('.kart [data-region]', (alle) => alle.map((e) => {
+          const d = (e as HTMLElement).dataset;
+          return `${d.region} ${d.fare} ${d.niva ?? '-'}`;
+        }).sort());
+        const ventet = omrader.map((o) => {
+          const f = o.id === 9001 ? { status: 'utenfor-norge', niva: null } : data.varsom.regioner.find((r) => r.id === o.id)!.dager.find((d) => d.dato === '2026-12-31')!.fare;
+          return `${o.id} ${f.status} ${f.niva ?? '-'}`;
+        }).sort();
+        expect.soft(vist).toEqual(ventet);
+        await ordtest(page, data);
+      });
+    }
+  }
+
+  // ── The tapped square kilometre (must-fix 3) ──
+  // A wild reindeer cell in Romsdal (the review's point), tapped from a map that opens on the nearest open place.
+  const RUTE = { lat: 62.4518, lon: 7.7505 };
+  const VED = 'storhesten';
+  const piksel = (lon: number, lat: number): [number, number] => {      // Web Mercator at zoom 9, 512 px tiles
+    const b = 512 * 2 ** 9;
+    return [(lon + 180) / 360 * b, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * b];
+  };
+  async function trykk(side: Page, data: Datasett) {
+    const sted = data.steder.find((s) => s.id === VED)!;
+    await side.getByRole('button', { name: 'Kart', exact: true }).click();
+    await ferdig(side);
+    const symbol = side.locator('.kart .maplibregl-marker button[aria-pressed="true"]');
+    await expect(symbol).toBeVisible();
+    const [x, y] = piksel(RUTE.lon, RUTE.lat), [sx, sy] = piksel(Number(sted.lon), Number(sted.lat));
+    const mal = async () => {
+      const s = (await symbol.boundingBox())!;
+      return { x: s.x + s.width / 2 + x - sx, y: s.y + s.height / 2 + y - sy };
+    };
+    // With a notice above the map the cell can lie below a small screen: scroll to it, as a thumb would.
+    const under = (await mal()).y - (side.viewportSize()!.height - 10);
+    if (under > 0) await side.evaluate((dy) => scrollBy(0, dy), under + 40);
+    const paaKartet = (p: { x: number; y: number }) => side.evaluate((q) => document.elementFromPoint(q.x, q.y)?.tagName === 'CANVAS', p);
+    const punkt = await mal();
+    // A place's card over the map (as it was on fdb5968) is closed first, as a thumb would have to.
+    if (!await paaKartet(punkt) && await side.locator('.kartark-lukk').count()) await side.locator('.kartark-lukk').click();
+    expect(await paaKartet(punkt), 'the map is on top where the cell is').toBe(true);
+    await side.mouse.click(punkt.x, punkt.y);
+    const panel = side.locator('.rutepanel');
+    await expect(panel.locator('.rp-villrein'), 'the tap hit the reindeer cell').toBeAttached();
+    await side.waitForTimeout(500);
+    return panel;
+  }
+  /** Which of these are on the screen as they stand: whole, and not covered or scrolled out of sight. No scrolling. */
+  const usett = (side: Page, velgere: string[]) => side.evaluate((alle) => alle.filter((velger) => {
+    const e = document.querySelector(`.rutepanel ${velger}`);
+    if (!e) return true;
+    const r = e.getBoundingClientRect();
+    return r.height === 0 || r.top < -0.5 || r.bottom > innerHeight + 0.5
+      || ![r.top + 2, r.top + r.height / 2, r.bottom - 2].every((y) => e.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  }), velgere);
+
+  test('tapped reindeer cell, level 2: danger, reindeer, chance, reasons and rule 10 without scrolling', async ({ page, vakt }, info) => {
+    kunTelefon(info.project.name);
+    const { data } = await apneFullt(page, vakt, TRE, { sti: `./#${VED}` });
+    const panel = await trykk(page, data);
+    // Reasons may be below the edge on the small phone.
+    const liten = info.project.name.endsWith('-375x667');
+    const maa = ['.farefelt', '.rp-villrein', '.sjanse-tall', ...(liten ? [] : ['.grunner']), '.fast-linje'];
+    expect.soft(await usett(page, maa), 'not on the screen').toEqual([]);
+    const plass = await panel.evaluate((p) => {
+      const r = (v: string) => p.querySelector(v)!.getBoundingClientRect();
+      return {
+        hoyde: p.getBoundingClientRect().height, vindu: innerHeight,
+        rekke: ['.farefelt', '.rp-villrein', '.sjanse-tall', '.grunner'].map((v) => r(v).top),
+        lukk: r('.rp-lukk'), fare: r('.farefelt'),
+      };
+    });
+    expect.soft(plass.rekke, 'danger, reindeer, chance, reasons').toEqual([...plass.rekke].sort((a, b) => a - b));
+    expect.soft(Math.abs(plass.lukk.top - plass.fare.top), '«Lukk» stands on the row of the danger').toBeLessThan(24);
+    expect.soft(plass.hoyde, 'the panel keeps its height').toBeLessThanOrEqual(Math.max(0.45 * plass.vindu, 288) + 2);
+    await ordtest(page, data);
+  });
+
+  for (const [hva, fare, o] of [
+    ['a tendency', (r: Region): Fareverdi => (r.id === 3023 ? utstedt(2, 'tendens') : TRE(r)), {}],
+    ['rule 5', TRE, { bit: 128 }],
+    ['an old warning', TRE, { gammel: true }],
+  ] as const) {
+    test(`tapped cell with ${hva}: the warning first, and the panel says when there is more`, async ({ page, vakt }, info) => {
+      kunTelefon(info.project.name);
+      const { data } = await apneFullt(page, vakt, fare, { ...o, sti: `./#${VED}` });
+      const panel = await trykk(page, data);
+      expect.soft(await usett(page, ['.farefelt', '.fast-linje']), 'not on the screen').toEqual([]);
+      const rest = () => panel.evaluate((p) => {
+        const rull = p.querySelector('.rp-rull') ?? p.closest('.kart-panel') ?? p;
+        return rull.scrollHeight - rull.clientHeight - rull.scrollTop;
+      });
+      if (await rest() > 4) {
+        expect(await usett(page, ['.rp-mer']), 'there is more below, and nothing says so').toEqual([]);
+        await panel.locator('.rp-rull').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+        await expect(panel.locator('.rp-mer'), 'gone at the end').toHaveCount(0);
+        expect(await usett(page, ['.rp-rull > :last-child', '.fast-linje']), 'the end can be reached').toEqual([]);
+      } else {
+        await expect(panel.locator('.rp-mer')).toHaveCount(0);
+      }
+      await ordtest(page, data);
+    });
+  }
+
+  // ── A tap on «Kart» shows the map (must-fix 4) ──
+  for (const valgt of [false, true]) {
+    for (const gammel of [false, true]) {
+      test(`a tap on Kart brings the map up, ${gammel ? '13 h old' : 'fresh'}${valgt ? ', with a place chosen' : ''}`, async ({ page, vakt }, info) => {
+        kunTelefon(info.project.name);
+        await apneFullt(page, vakt, TRE, { gammel, sti: valgt ? `./#${VED}` : './' });
+        await expect(page.locator('#lista article.kort').first()).toBeVisible();
+        await page.getByRole('button', { name: 'Kart', exact: true }).click();
+        await ferdig(page);
+        const malt = await page.evaluate(() => {
+          const kart = document.querySelector('.kart-ramme')!.getBoundingClientRect();
+          const ark = document.querySelector('.kartark')?.getBoundingClientRect();
+          // A chosen place's card must not lie over the map.
+          const bunn = Math.min(kart.bottom, innerHeight, ark && ark.top < kart.bottom ? ark.top : Infinity);
+          return { velger: document.querySelector('.visvelger')!.getBoundingClientRect().top, andel: Math.max(0, bunn - Math.max(kart.top, 0)) / kart.height };
+        });
+        expect.soft(Math.abs(malt.velger), 'the Liste | Kart switch is at the top of the screen').toBeLessThanOrEqual(1);
+        expect.soft(malt.andel, 'share of the map in view').toBeGreaterThanOrEqual(0.6);
+      });
+    }
+  }
+
+  test('a link to the map opens at the top, with the answer and its danger', async ({ page, vakt }, info) => {
+    kunTelefon(info.project.name);
+    await apneFullt(page, vakt, TRE);
+    await ferdig(page);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator('.svar')).toBeInViewport();
   });
 });

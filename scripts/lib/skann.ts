@@ -17,16 +17,19 @@ export function fulltSkann(dist: string, kjort: string, dager: string[]): FulltS
     regioner.add(ix.readUInt16LE(6 * antall + 2 * i) & 0x7fff);
     // Smooth over the map, so all five colour steps show in patches.
     dag[i] = Math.round(58 + 30 * Math.sin((gts % 1195) / 37) * Math.cos(Math.floor(gts / 1195) / 53));
+    // One reason for and one against in every cell (new snow, wind damage): a tapped cell then has its full panel.
+    dag[antall + i] = 1 | (1 << 4);
   }
   const filer: Record<string, unknown> = { 'celler.json': { kjort, hentet: kjort, versjon: navn[0]!.split('.')[1], antall, dager } };
   for (const d of dager) filer[`celler/${d}.bin`] = dag;
   return { filer, antall, regioner: [...regioner] };
 }
 
-/** varsom.json with every region of the cells: a region it doesn't have gets the days of the first one. */
+/** varsom.json with every region of the cells: a region it doesn't have gets a copy of the days of the first one. */
 export function medRegioner<T extends { regioner: { id: number }[] }>(varsom: T, ider: number[]): T {
   const har = new Set(varsom.regioner.map((r) => r.id));
   const mal = varsom.regioner[0]!;
-  const nye = ider.filter((id) => id !== 9001 && !har.has(id)).map((id) => ({ ...mal, id }));
+  // A deep copy each: a test that gives one region a warning must not give it to the others.
+  const nye = ider.filter((id) => id !== 9001 && !har.has(id)).map((id) => ({ ...structuredClone(mal), id }));
   return { ...varsom, regioner: [...varsom.regioner, ...nye] };
 }

@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { fulltSett } from './lib/fullsett.ts';
 import { fulltSkann, medRegioner } from './lib/skann.ts';
 import { tjener } from './lib/tjener.ts';
 
@@ -42,6 +43,42 @@ const medKart = (farer, skann = true) => () => {
 };
 const utstedt = (niva) => ({ status: 'varslet', niva, publisert: '2026-12-31T14:36:39Z' });
 const FARER = [utstedt(2), utstedt(3), utstedt(4), { status: 'ikke-vurdert', niva: null, publisert: null }];
+/** Every approved place and all regions, with invented warnings: A regions level 2 (Trollheimen 1), or five statuses. */
+const fullt = (fem = false) => () => {
+  const d = Object.fromEntries(['meta', 'steder', 'prognose', 'varsom', 'treff'].map((n) => [n, json(`normal/${n}.json`)]));
+  const ikke = { status: 'ikke-vurdert', niva: null, publisert: null };
+  const tre = (r) => (r.id === 3023 || r.id === 3024 ? utstedt(2) : r.id === 3022 ? utstedt(1) : ikke);
+  const farer = (r) => (r.id === 3023 ? utstedt(4) : r.id === 3024 ? utstedt(3) : r.id === 3018 ? utstedt(2)
+    : r.id === 3022 ? { ...utstedt(2), status: 'tendens' } : ikke);
+  const f = fulltSett(join(rot, 'dist'), d, fem ? farer : tre);
+  return {
+    ...Object.fromEntries(Object.entries(f.data).map(([k, v]) => [`${k}.json`, v])),
+    'obs.json': { ...json('normal/obs.json'), kjort: d.meta.kjort }, ...f.skann.filer,
+  };
+};
+const paaKart = async (side) => {
+  await side.getByRole('button', { name: 'Kart', exact: true }).click();
+  await side.locator('.kart[data-snolag] .maplibregl-canvas').waitFor();
+  await side.waitForTimeout(2500);
+};
+/** A tap on the wild reindeer cell in Romsdal that the review used, from a map opened on Storhesten (zoom 9). */
+const reinsdyr = async (side) => {
+  await paaKart(side);
+  const symbol = side.locator('.kart .maplibregl-marker button[aria-pressed="true"]');
+  const piksel = (lon, lat) => [(lon + 180) / 360 * 512 * 2 ** 9, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 512 * 2 ** 9];
+  const sted = json('../../../data-static/steder.json').find((s) => s.id === 'storhesten');
+  const [x, y] = piksel(7.7505, 62.4518), [sx, sy] = piksel(sted.lon, sted.lat);
+  const mal = async () => {
+    const r = await symbol.boundingBox();
+    return { x: r.x + r.width / 2 + x - sx, y: r.y + r.height / 2 + y - sy };
+  };
+  const under = (await mal()).y - (side.viewportSize().height - 10);
+  if (under > 0) await side.evaluate((dy) => scrollBy(0, dy), under + 40);
+  const punkt = await mal();
+  await side.mouse.click(punkt.x, punkt.y);
+  await side.locator('.rutepanel .rp-villrein').waitFor();
+  await side.waitForTimeout(800);
+};
 const kartet = async (side) => {
   await side.locator('.kart[data-snolag] .maplibregl-canvas').waitFor();
   await side.waitForTimeout(2500);
@@ -83,6 +120,7 @@ const bratte = async (side) => {
 const STORRELSER = [[375, 667], [390, 844], [1440, 900]];
 const ALLE = { storrelser: STORRELSER, temaer: ['light', 'dark'] };
 const TELEFON = { storrelser: [[390, 844]], temaer: ['light', 'dark'] };
+const TELEFONER = { storrelser: [[375, 667], [390, 844]], temaer: ['light', 'dark'] };
 
 const BILDER = live
   ? [
@@ -113,6 +151,11 @@ const BILDER = live
       { navn: 'kart-trykk-syntetisk', data: medKart([utstedt(2)]), na: NORMAL, sti: '?vis=kart', gjor: trykket, ...TELEFON, hele: true },
       { navn: 'kart-13t-syntetisk', data: medKart(), na: '2027-01-01T04:45:00Z', sti: '?vis=kart', gjor: kartet, ...TELEFON },
       { navn: 'kart-31t-syntetisk', data: medKart(), na: '2027-01-01T22:45:00Z', sti: '?vis=kart', gjor: kartet, ...TELEFON },
+      { navn: 'alle-kart', data: fullt(), na: NORMAL, gjor: paaKart, ...TELEFONER },
+      { navn: 'alle-kart-fem-statuser', data: fullt(true), na: NORMAL, gjor: paaKart, ...TELEFONER },
+      { navn: 'alle-kart-13t', data: fullt(), na: '2027-01-01T04:45:00Z', gjor: paaKart, ...TELEFONER },
+      { navn: 'alle-trykk-reinsdyr', data: fullt(), na: NORMAL, sti: '#storhesten', gjor: reinsdyr, ...TELEFONER },
+      { navn: 'alle-trykk-reinsdyr-13t', data: fullt(), na: '2027-01-01T04:45:00Z', sti: '#storhesten', gjor: reinsdyr, ...TELEFONER },
       { navn: 'kart-ikke-klar', data: medKart(null, false), na: NORMAL, sti: '?vis=kart', gjor: kartet, ...TELEFON },
     ];
 
